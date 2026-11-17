@@ -120,6 +120,9 @@ The app uses `@sveltejs/adapter-node`. Put it behind a reverse proxy that termin
 | `pnpm test:unit` | Run Vitest unit tests. |
 | `pnpm test:e2e` | Run Playwright end-to-end tests. |
 | `pnpm test` | Run both. |
+| `pnpm lint` / `pnpm lint:fix` | ESLint (errors and unused code); `lint:fix` applies safe fixes. |
+| `pnpm format` / `pnpm format:check` | Prettier: rewrite or verify formatting. |
+| `pnpm check` | `svelte-check` type and template diagnostics. |
 
 For the first end-to-end run, install the browsers with `pnpm exec playwright install --with-deps`.
 

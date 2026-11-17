@@ -17,14 +17,28 @@
 		"test:unit": "vitest run",
 		"test:watch": "vitest",
 		"test": "pnpm test:unit && pnpm test:e2e",
-		"test:e2e": "playwright test"
+		"test:e2e": "playwright test",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json"
 	},
 	"devDependencies": {
+		"@eslint/js": "^10.0.1",
 		"@playwright/test": "^1.60.0",
 		"@sveltejs/adapter-node": "^5.5.4",
 		"@sveltejs/kit": "^2.63.0",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
+		"eslint": "^10.15.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.14.0",
+		"lint-staged": "^17.6.1",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
+		"simple-git-hooks": "^2.14.0",
 		"svelte": "^5.56.1",
+		"svelte-check": "^4.7.8",
 		"vite": "^8.0.16",
 		"vitest": "^4.1.8"
 	},
@@ -33,5 +47,15 @@
 		"argon2": "^0.45.1",
 		"better-sqlite3": "^13.0.3"
 	},
-	"packageManager": "pnpm@12.3.4+sha512.961aa41fb077da3a04a441d9f8e15ebc0c96da8ef710b2eb67bf9ee7cb0610eabd48f1fd85f51cffe73846785fa0f87c56a3a872a1d893f8446741b5cce45457"
+	"packageManager": "pnpm@12.3.4+sha512.961aa41fb077da3a04a441d9f8e15ebc0c96da8ef710b2eb67bf9ee7cb0610eabd48f1fd85f51cffe73846785fa0f87c56a3a872a1d893f8446741b5cce45457",
+	"simple-git-hooks": {
+		"pre-commit": "pnpm lint-staged"
+	},
+	"lint-staged": {
+		"*.{js,svelte}": [
+			"eslint --fix",
+			"prettier --write"
+		],
+		"*.{json,css,html}": "prettier --write"
+	}
 }

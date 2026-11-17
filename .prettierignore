@@ -1,0 +1,17 @@
+build/
+.svelte-kit/
+node_modules/
+data/
+test-results/
+pnpm-lock.yaml
+documentation/
+*.md
+.agent/
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.hermes/
+.impeccable/
+skills-lock.json
