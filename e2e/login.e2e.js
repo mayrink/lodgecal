@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('first-run setup, login, upcoming birthdays, family, brothers actions, and admin', async ({ page }) => {
+test('first-run setup, login, upcoming birthdays, family, brothers actions, and admin', async ({
+	page
+}) => {
 	await page.goto('/setup');
 	const heading = page.locator('h1');
 	await expect(heading).toBeVisible();
@@ -70,7 +72,10 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await expect(page.locator('.generated-password')).toContainText(email);
 
 	// Navigate to Brothers directory and test Sortable Table, Edit slide-in pane, Sleep toggle, View, and Purge Delete modal
-	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Brothers' }).click();
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'Brothers' })
+		.click();
 	await expect(page.locator('h1')).toHaveText('Brothers');
 	await expect(page.getByRole('button', { name: 'Sort by Name' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Sort by Birthday' })).toBeVisible();

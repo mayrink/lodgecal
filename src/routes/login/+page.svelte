@@ -24,11 +24,7 @@
 	<div class="field-block">
 		<div class="pw-head">
 			<label for="password">Password</label>
-			<button
-				type="button"
-				class="pw-toggle"
-				onclick={() => (showPassword = !showPassword)}
-			>
+			<button type="button" class="pw-toggle" onclick={() => (showPassword = !showPassword)}>
 				{showPassword ? 'Hide' : 'Show'}
 			</button>
 		</div>

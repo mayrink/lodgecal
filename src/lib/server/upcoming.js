@@ -201,13 +201,7 @@ export function collectUpcoming(db, opts) {
 				title: person.full_name,
 				displayName,
 				context: itemContext(raw, opts.terminology),
-				relation: formatRelationForViewer(
-					person,
-					meta,
-					opts.terminology,
-					viewerPersonId,
-					locale
-				),
+				relation: formatRelationForViewer(person, meta, opts.terminology, viewerPersonId, locale),
 				turns: canSeeAge ? t(locale, 'home.turns', { age: ageTurning }) : null,
 				ageTurning: canSeeAge ? ageTurning : null,
 				canSee,
@@ -232,11 +226,7 @@ export function collectUpcoming(db, opts) {
 		);
 		for (const date of dates) {
 			const daysAway = daysBetween(startPlain, date);
-			const localizedTypeLabel = translateEventTypeLabel(
-				locale,
-				event.type_key,
-				event.type_label
-			);
+			const localizedTypeLabel = translateEventTypeLabel(locale, event.type_key, event.type_label);
 			items.push({
 				id: `evt-${event.id}-${date.toString()}`,
 				kind: 'event',

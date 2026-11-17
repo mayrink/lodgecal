@@ -108,7 +108,13 @@ describe('household privacy', () => {
 
 		const dash = dashboardData(db, {
 			upcomingWeeks: 52,
-			terminology: { brother: 'Bro∴', spouse: 'Spouse', child: 'Child', son: 'Son', daughter: 'Daughter' },
+			terminology: {
+				brother: 'Bro∴',
+				spouse: 'Spouse',
+				child: 'Child',
+				son: 'Son',
+				daughter: 'Daughter'
+			},
 			isAdmin: true
 		});
 		const grown = dash.upcoming.filter((i) => i.personId === childMember && i.kind === 'birthday');
@@ -290,9 +296,7 @@ describe('household privacy', () => {
 		expect(res.deletedPeopleCount).toBe(2);
 		expect(db.prepare('SELECT COUNT(*) AS n FROM users WHERE id = ?').get(userId).n).toBe(0);
 		expect(
-			db
-				.prepare('SELECT COUNT(*) AS n FROM people WHERE id IN (?, ?)')
-				.get(broId, spouseId).n
+			db.prepare('SELECT COUNT(*) AS n FROM people WHERE id IN (?, ?)').get(broId, spouseId).n
 		).toBe(0);
 		expect(
 			db
@@ -336,8 +340,18 @@ describe('knowledge history', () => {
 			passwordHash: hash,
 			role: ROLES.USER
 		});
-		insertKnowledge(db, { personId, body: 'First', authorUserId: userId, effectiveDate: '2024-01-01' });
-		insertKnowledge(db, { personId, body: 'Second', authorUserId: userId, effectiveDate: '2024-06-01' });
+		insertKnowledge(db, {
+			personId,
+			body: 'First',
+			authorUserId: userId,
+			effectiveDate: '2024-01-01'
+		});
+		insertKnowledge(db, {
+			personId,
+			body: 'Second',
+			authorUserId: userId,
+			effectiveDate: '2024-06-01'
+		});
 		const entries = listKnowledge(db, personId);
 		expect(entries.map((e) => e.body)).toEqual(['Second', 'First']);
 	});

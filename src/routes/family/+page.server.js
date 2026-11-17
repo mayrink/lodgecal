@@ -1,12 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
-import {
-	ageOn,
-	formatDateShortYear,
-	formatDayMonthLong,
-	plainDate,
-	today
-} from '$lib/dates.js';
+import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
 import { recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';

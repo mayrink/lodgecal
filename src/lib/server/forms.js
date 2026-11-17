@@ -28,9 +28,11 @@ export function formNumberList(form, name) {
  * @returns {string}
  */
 export function slugKey(label) {
-	return asString(label)
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '_')
-		.replace(/^_|_$/g, '')
-		.slice(0, 40) || 'event';
+	return (
+		asString(label)
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '_')
+			.replace(/^_|_$/g, '')
+			.slice(0, 40) || 'event'
+	);
 }

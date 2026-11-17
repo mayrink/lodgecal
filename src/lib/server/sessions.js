@@ -119,9 +119,7 @@ export function setSessionCookie(cookies, sessionId, expiresAt) {
 	const remainingSeconds = Math.max(
 		0,
 		Math.floor(
-			(Temporal.Instant.from(expiresAt).epochMilliseconds -
-				nowInstant().epochMilliseconds) /
-				1000
+			(Temporal.Instant.from(expiresAt).epochMilliseconds - nowInstant().epochMilliseconds) / 1000
 		)
 	);
 	cookies.set(SESSION_COOKIE, sessionId, {

@@ -1,35 +1,35 @@
 :root {
-	--font-serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-	--font-sans: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-	--font-ui: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+	--font-serif: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	--font-sans: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+	--font-ui: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
 	/* Masonic Lecture Palette — Light Mode */
-	--primary: #2E3A8C;
-	--primary-hover: #232D70;
-	--on-primary: #FFFFFF;
-	--header-bg: #2E3A8C;
-	--header-text: #FFFFFF;
-	--accent: #C1912E;
-	--accent-hover: #A87C24;
-	--accent-text: #1A1B1E;
-	--bg: #F9FAFC;
-	--bg-elevated: #F1F3F9;
-	--bg-muted: #EEF0FA;
-	--surface: #FFFFFF;
+	--primary: #2e3a8c;
+	--primary-hover: #232d70;
+	--on-primary: #ffffff;
+	--header-bg: #2e3a8c;
+	--header-text: #ffffff;
+	--accent: #c1912e;
+	--accent-hover: #a87c24;
+	--accent-text: #1a1b1e;
+	--bg: #f9fafc;
+	--bg-elevated: #f1f3f9;
+	--bg-muted: #eef0fa;
+	--surface: #ffffff;
 	--text: #212529;
 	--text2: #495057;
 	--text-muted: #495057;
-	--border: #E2E5E9;
-	--tint: #EEF0FA;
-	--goldtint: #FBF3E0;
-	--success: #28A745;
-	--success-bg: #ECF8EF;
-	--warn: #D9534F;
-	--warntint: #FDF2F2;
-	--danger: #D9534F;
-	--danger-bg: #FDF2F2;
-	--focus: #C1912E;
+	--border: #e2e5e9;
+	--tint: #eef0fa;
+	--goldtint: #fbf3e0;
+	--success: #28a745;
+	--success-bg: #ecf8ef;
+	--warn: #d9534f;
+	--warntint: #fdf2f2;
+	--danger: #d9534f;
+	--danger-bg: #fdf2f2;
+	--focus: #c1912e;
 	--shadow: 0 1px 3px rgba(33, 37, 41, 0.06), 0 8px 24px rgba(33, 37, 41, 0.05);
 	--radius: 8px;
 	--radius-lg: 14px;
@@ -38,31 +38,31 @@
 }
 
 html[data-theme='dark'] {
-	--primary: #6A78D9;
-	--primary-hover: #7E8BE2;
-	--on-primary: #10122A;
-	--header-bg: #1F2658;
-	--header-text: #F1F3F9;
-	--accent: #E8C86A;
-	--accent-hover: #F0D584;
-	--accent-text: #1A1B1E;
-	--bg: #1A1B1E;
+	--primary: #6a78d9;
+	--primary-hover: #7e8be2;
+	--on-primary: #10122a;
+	--header-bg: #1f2658;
+	--header-text: #f1f3f9;
+	--accent: #e8c86a;
+	--accent-hover: #f0d584;
+	--accent-text: #1a1b1e;
+	--bg: #1a1b1e;
 	--bg-elevated: #202226;
-	--bg-muted: #2D3050;
-	--surface: #25272B;
-	--text: #E1E3E8;
-	--text2: #A1A3A8;
-	--text-muted: #A1A3A8;
-	--border: #3A3C42;
-	--tint: #2D3050;
-	--goldtint: #3A3322;
-	--success: #5FC27E;
-	--success-bg: #1E3326;
-	--warn: #E57373;
-	--warntint: #3A2424;
-	--danger: #E57373;
-	--danger-bg: #3A2424;
-	--focus: #E8C86A;
+	--bg-muted: #2d3050;
+	--surface: #25272b;
+	--text: #e1e3e8;
+	--text2: #a1a3a8;
+	--text-muted: #a1a3a8;
+	--border: #3a3c42;
+	--tint: #2d3050;
+	--goldtint: #3a3322;
+	--success: #5fc27e;
+	--success-bg: #1e3326;
+	--warn: #e57373;
+	--warntint: #3a2424;
+	--danger: #e57373;
+	--danger-bg: #3a2424;
+	--focus: #e8c86a;
 	--shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28);
 	color-scheme: dark;
 }
@@ -163,7 +163,10 @@ button,
 	gap: 0.5rem;
 	text-decoration: none;
 	white-space: nowrap;
-	transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
+	transition:
+		background-color 140ms ease,
+		border-color 140ms ease,
+		transform 100ms ease;
 }
 
 button:hover,
@@ -218,7 +221,7 @@ button.danger,
 .button.danger {
 	background: var(--danger);
 	border-color: var(--danger);
-	color: #FFFFFF;
+	color: #ffffff;
 }
 
 button.danger-outline,
@@ -380,7 +383,7 @@ svg.icon {
 }
 
 .brand-link .brand-emblem {
-	color: #E8C86A;
+	color: #e8c86a;
 	width: 1.375rem;
 	height: 1.375rem;
 }
@@ -418,7 +421,7 @@ svg.icon {
 }
 
 .top-nav-link[aria-current='page'] {
-	border-bottom-color: #E8C86A;
+	border-bottom-color: #e8c86a;
 	font-weight: 600;
 }
 
@@ -502,7 +505,7 @@ svg.icon {
 }
 
 .auth-hero-brand .brand-emblem {
-	color: #E8C86A;
+	color: #e8c86a;
 	width: 1.75rem;
 	height: 1.75rem;
 }
@@ -510,7 +513,7 @@ svg.icon {
 .auth-gold-rule {
 	width: 3.5rem;
 	height: 3px;
-	background: #E8C86A;
+	background: #e8c86a;
 	margin-bottom: 1.75rem;
 }
 

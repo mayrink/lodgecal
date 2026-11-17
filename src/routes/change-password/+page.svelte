@@ -29,7 +29,13 @@
 	</div>
 	<div>
 		<label for="newPasswordConfirm">Confirm new password</label>
-		<input id="newPasswordConfirm" name="newPasswordConfirm" type="password" minlength="10" required />
+		<input
+			id="newPasswordConfirm"
+			name="newPasswordConfirm"
+			type="password"
+			minlength="10"
+			required
+		/>
 	</div>
 	<button type="submit">Update password</button>
 </form>

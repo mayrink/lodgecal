@@ -78,12 +78,8 @@
 	}
 
 	const peopleList = $derived(data.people ?? []);
-	const activePeopleCount = $derived(
-		peopleList.filter((p) => !p.sleeping).length
-	);
-	const sleepingPeopleCount = $derived(
-		peopleList.filter((p) => p.sleeping).length
-	);
+	const activePeopleCount = $derived(peopleList.filter((p) => !p.sleeping).length);
+	const sleepingPeopleCount = $derived(peopleList.filter((p) => p.sleeping).length);
 
 	const currentEditTarget = $derived(
 		editTarget ? (peopleList.find((p) => p.id === editTarget.id) ?? editTarget) : null
@@ -124,8 +120,8 @@
 <div class="admin-page">
 	<h1>Lodge administration</h1>
 	<p class="page-lead">
-		Only the superadmin can create or remove brothers and family members, mark brothers as
-		sleeping, and manage lodge events.
+		Only the superadmin can create or remove brothers and family members, mark brothers as sleeping,
+		and manage lodge events.
 	</p>
 
 	{#if form?.error}
@@ -192,11 +188,7 @@
 						aria-label="Filter people"
 					/>
 				</div>
-				<button
-					type="button"
-					class="accent"
-					onclick={() => (newBrotherOpen = !newBrotherOpen)}
-				>
+				<button type="button" class="accent" onclick={() => (newBrotherOpen = !newBrotherOpen)}>
 					{newBrotherOpen ? 'Close' : 'New brother'}
 				</button>
 			</div>
@@ -264,10 +256,7 @@
 					</thead>
 					<tbody>
 						{#each filteredPeople as person (person.id)}
-							<tr
-								class="admin-person-row"
-								class:is-sleeping={person.sleeping}
-							>
+							<tr class="admin-person-row" class:is-sleeping={person.sleeping}>
 								<td data-sort-value={person.categoryOrder} class="role-cell">
 									<span
 										class="role-dot dot-{person.category.toLowerCase()}"
@@ -292,20 +281,37 @@
 									<div class="meta-cell">
 										{#if person.category === 'SPOUSE' && person.householdBrotherName}
 											<div class="meta-top-line">
-												<span class="household-badge">{person.relationLabel || 'Wife'} of {person.householdBrotherName}</span>
+												<span class="household-badge"
+													>{person.relationLabel || 'Wife'} of {person.householdBrotherName}</span
+												>
 											</div>
 											<div class="meta-sub-line">
-												{#if person.email}<span>{person.email}</span><span class="sep">&middot;</span>{/if}
-												{#if person.phone}<span>{person.phone}</span><span class="sep">&middot;</span>{/if}
+												{#if person.email}<span>{person.email}</span><span class="sep"
+														>&middot;</span
+													>{/if}
+												{#if person.phone}<span>{person.phone}</span><span class="sep"
+														>&middot;</span
+													>{/if}
 												<span class="bday-text">born {person.birthShort} (age {person.age})</span>
 											</div>
 										{:else if person.category === 'CHILD' && person.householdBrotherName}
 											<div class="meta-top-line">
-												<span class="household-badge">{person.relationLabel || (person.gender === 'FEMALE' ? 'Daughter' : person.gender === 'MALE' ? 'Son' : 'Child')} of {person.householdBrotherName}</span>
+												<span class="household-badge"
+													>{person.relationLabel ||
+														(person.gender === 'FEMALE'
+															? 'Daughter'
+															: person.gender === 'MALE'
+																? 'Son'
+																: 'Child')} of {person.householdBrotherName}</span
+												>
 											</div>
 											<div class="meta-sub-line">
-												{#if person.email}<span>{person.email}</span><span class="sep">&middot;</span>{/if}
-												{#if person.phone}<span>{person.phone}</span><span class="sep">&middot;</span>{/if}
+												{#if person.email}<span>{person.email}</span><span class="sep"
+														>&middot;</span
+													>{/if}
+												{#if person.phone}<span>{person.phone}</span><span class="sep"
+														>&middot;</span
+													>{/if}
 												<span class="bday-text">born {person.birthShort} (age {person.age})</span>
 											</div>
 										{:else}
@@ -313,7 +319,9 @@
 												{#if person.email}<span>{person.email}</span>{/if}
 												{#if person.email && person.phone}<span class="sep">&middot;</span>{/if}
 												{#if person.phone}<span>{person.phone}</span>{/if}
-												{#if !person.email && !person.phone}<span class="muted">No contact info</span>{/if}
+												{#if !person.email && !person.phone}<span class="muted"
+														>No contact info</span
+													>{/if}
 											</div>
 											<div class="meta-sub-line">
 												<span class="bday-text">born {person.birthShort} (age {person.age})</span>
@@ -360,8 +368,12 @@
 													class="icon-button sleep-btn"
 													class:is-sleeping={person.sleeping}
 													aria-pressed={person.sleeping}
-													aria-label={person.sleeping ? `Wake ${person.fullName}` : `Mark ${person.fullName} sleeping`}
-													title={person.sleeping ? 'Sleeping (click to reactivate)' : 'Active (click to mark sleeping)'}
+													aria-label={person.sleeping
+														? `Wake ${person.fullName}`
+														: `Mark ${person.fullName} sleeping`}
+													title={person.sleeping
+														? 'Sleeping (click to reactivate)'
+														: 'Active (click to mark sleeping)'}
 												>
 													<Icon name="moon" />
 												</button>
@@ -392,8 +404,8 @@
 													type="button"
 													class="tag-close-btn"
 													onclick={() => (openNotePersonId = null)}
-													aria-label="Close notes"
-												>&times;</button>
+													aria-label="Close notes">&times;</button
+												>
 											</div>
 											{#if person.knowledge.length}
 												<div class="drawer-notes-pills">
@@ -404,7 +416,11 @@
 															<form method="POST" action="?/removeNote" use:enhance>
 																<input type="hidden" name="csrf" value={data.csrf} />
 																<input type="hidden" name="knowledgeId" value={k.id} />
-																<button type="submit" class="tag-remove-btn" aria-label="Remove note">&times;</button>
+																<button
+																	type="submit"
+																	class="tag-remove-btn"
+																	aria-label="Remove note">&times;</button
+																>
 															</form>
 														</span>
 													{/each}
@@ -445,9 +461,7 @@
 							{/if}
 						{:else}
 							<tr>
-								<td colspan="4" class="empty-people">
-									No person matches that filter.
-								</td>
+								<td colspan="4" class="empty-people"> No person matches that filter. </td>
 							</tr>
 						{/each}
 					</tbody>
@@ -460,19 +474,13 @@
 		<section class="admin-section">
 			<div class="admin-bar">
 				<div class="admin-bar-left">
-					<p class="admin-counts">
-						Events appear beside the birthday list for every brother.
-					</p>
+					<p class="admin-counts">Events appear beside the birthday list for every brother.</p>
 					<label>
 						<input type="checkbox" bind:checked={showArchivedEvents} />
 						Show archived events
 					</label>
 				</div>
-				<button
-					type="button"
-					class="accent"
-					onclick={() => (newEventOpen = !newEventOpen)}
-				>
+				<button type="button" class="accent" onclick={() => (newEventOpen = !newEventOpen)}>
 					{newEventOpen ? 'Close' : 'New event'}
 				</button>
 			</div>
@@ -509,12 +517,7 @@
 						</div>
 						<div class="f-col-1">
 							<label class="muted-label" for="ev-type">Category</label>
-							<select
-								id="ev-type"
-								name="eventTypeId"
-								bind:value={selectedEventTypeId}
-								required
-							>
+							<select id="ev-type" name="eventTypeId" bind:value={selectedEventTypeId} required>
 								{#each data.types as t}
 									<option value={t.id}>{t.label}</option>
 								{/each}
@@ -568,9 +571,8 @@
 						<div class="admin-brother-row">
 							<div class="brother-summary">
 								<div class="brother-title-line">
-									<span
-										class="brother-title"
-										class:sleeping={ev.status !== 'ACTIVE'}>{ev.title}</span
+									<span class="brother-title" class:sleeping={ev.status !== 'ACTIVE'}
+										>{ev.title}</span
 									>
 									<span class="pill">{ev.type_label}</span>
 									{#if ev.status !== 'ACTIVE'}
@@ -578,7 +580,9 @@
 									{/if}
 								</div>
 								<div class="brother-meta-line">
-									{ev.dateFormatted}{#if ev.person_name} &middot; {ev.person_name}{/if}{#if ev.details} &middot; {ev.details}{/if}
+									{ev.dateFormatted}{#if ev.person_name}
+										&middot; {ev.person_name}{/if}{#if ev.details}
+										&middot; {ev.details}{/if}
 								</div>
 							</div>
 
@@ -598,17 +602,13 @@
 									<form method="POST" action="?/archiveEvent" use:enhance>
 										<input type="hidden" name="csrf" value={data.csrf} />
 										<input type="hidden" name="eventId" value={ev.id} />
-										<button type="submit" class="danger-outline action-btn">
-											Delete
-										</button>
+										<button type="submit" class="danger-outline action-btn"> Delete </button>
 									</form>
 								{:else}
 									<form method="POST" action="?/reactivateEvent" use:enhance>
 										<input type="hidden" name="csrf" value={data.csrf} />
 										<input type="hidden" name="eventId" value={ev.id} />
-										<button type="submit" class="secondary action-btn">
-											Reactivate
-										</button>
+										<button type="submit" class="secondary action-btn"> Reactivate </button>
 									</form>
 								{/if}
 							</div>
@@ -625,12 +625,7 @@
 									<div class="admin-form-row">
 										<div class="f-col-2">
 											<label class="muted-label" for="ed-ev-title-{ev.id}">Title</label>
-											<input
-												id="ed-ev-title-{ev.id}"
-												name="title"
-												value={ev.title}
-												required
-											/>
+											<input id="ed-ev-title-{ev.id}" name="title" value={ev.title} required />
 										</div>
 										<div class="f-col-1">
 											<label class="muted-label" for="ed-ev-type-{ev.id}">Category</label>
@@ -672,9 +667,7 @@
 											</label>
 										</div>
 										<div class="f-col-1">
-											<label class="muted-label" for="ed-ev-person-{ev.id}"
-												>Related person</label
-											>
+											<label class="muted-label" for="ed-ev-person-{ev.id}">Related person</label>
 											<input
 												id="ed-ev-person-{ev.id}"
 												name="personName"
@@ -683,23 +676,13 @@
 											/>
 										</div>
 										<div class="f-col-2">
-											<label class="muted-label" for="ed-ev-details-{ev.id}"
-												>Time / details</label
-											>
-											<input
-												id="ed-ev-details-{ev.id}"
-												name="details"
-												value={ev.details}
-											/>
+											<label class="muted-label" for="ed-ev-details-{ev.id}">Time / details</label>
+											<input id="ed-ev-details-{ev.id}" name="details" value={ev.details} />
 										</div>
 									</div>
 									<div class="drawer-actions-bar">
 										<button type="submit">Save changes</button>
-										<button
-											type="button"
-											class="secondary"
-											onclick={() => (editEventId = null)}
-										>
+										<button type="button" class="secondary" onclick={() => (editEventId = null)}>
 											Cancel
 										</button>
 									</div>
@@ -718,9 +701,7 @@
 					class="secondary"
 					onclick={() => (showEventCategories = !showEventCategories)}
 				>
-					{showEventCategories
-						? 'Hide event categories'
-						: 'Manage custom event categories'}
+					{showEventCategories ? 'Hide event categories' : 'Manage custom event categories'}
 				</button>
 
 				{#if showEventCategories}
@@ -728,8 +709,7 @@
 						<h3>Event categories</h3>
 						<p class="muted" style="margin:0.25rem 0 1rem;font-size:0.875rem">
 							System categories (Initiation, Elevation, Exaltation, Wedding anniversary, Lodge
-							anniversary, Other) are built in. You can add custom categories for your
-							lodge below.
+							anniversary, Other) are built in. You can add custom categories for your lodge below.
 						</p>
 						<div class="categories-chips">
 							{#each data.allTypes as t (t.id)}
@@ -742,12 +722,12 @@
 										<form method="POST" action="?/toggleEventType" use:enhance>
 											<input type="hidden" name="csrf" value={data.csrf} />
 											<input type="hidden" name="id" value={t.id} />
-											<input
-												type="hidden"
-												name="active"
-												value={t.is_active ? '0' : '1'}
-											/>
-											<button type="submit" class="tag-remove-btn" title={t.is_active ? 'Archive category' : 'Reactivate category'}>
+											<input type="hidden" name="active" value={t.is_active ? '0' : '1'} />
+											<button
+												type="submit"
+												class="tag-remove-btn"
+												title={t.is_active ? 'Archive category' : 'Reactivate category'}
+											>
 												{t.is_active ? '×' : 'Restore'}
 											</button>
 										</form>
@@ -860,25 +840,15 @@
 						</div>
 						<div class="field field-full">
 							<label for="s-address">Address</label>
-							<textarea id="s-address" name="address" rows="2"
-								>{data.settings.address}</textarea
-							>
+							<textarea id="s-address" name="address" rows="2">{data.settings.address}</textarea>
 						</div>
 						<div class="field">
 							<label for="t-bro">Brother prefix</label>
-							<input
-								id="t-bro"
-								name="termBrother"
-								value={data.settings.terminology.brother}
-							/>
+							<input id="t-bro" name="termBrother" value={data.settings.terminology.brother} />
 						</div>
 						<div class="field">
 							<label for="t-sp">Spouse label</label>
-							<input
-								id="t-sp"
-								name="termSpouse"
-								value={data.settings.terminology.spouse}
-							/>
+							<input id="t-sp" name="termSpouse" value={data.settings.terminology.spouse} />
 						</div>
 						<div class="field">
 							<label for="t-son">Son label</label>
@@ -886,11 +856,7 @@
 						</div>
 						<div class="field">
 							<label for="t-dau">Daughter label</label>
-							<input
-								id="t-dau"
-								name="termDaughter"
-								value={data.settings.terminology.daughter}
-							/>
+							<input id="t-dau" name="termDaughter" value={data.settings.terminology.daughter} />
 						</div>
 					</div>
 					<div style="margin-top:1.5rem">
@@ -918,7 +884,9 @@
 		<div class="pane-header">
 			<div>
 				<h2>{currentEditTarget.category === 'BROTHER' ? 'Edit brother' : 'Edit family member'}</h2>
-				<p class="muted" style="margin:0.15rem 0 0;font-size:0.875rem">{currentEditTarget.displayName}</p>
+				<p class="muted" style="margin:0.15rem 0 0;font-size:0.875rem">
+					{currentEditTarget.displayName}
+				</p>
 			</div>
 			<button
 				type="button"
@@ -964,7 +932,14 @@
 				<div class="field-grid">
 					<div class="field">
 						<label for="eb-birth">Birth date</label>
-						<input id="eb-birth" name="birthDate" type="date" value={currentEditTarget.birthDate} max={data.today} required />
+						<input
+							id="eb-birth"
+							name="birthDate"
+							type="date"
+							value={currentEditTarget.birthDate}
+							max={data.today}
+							required
+						/>
 					</div>
 					<div class="field">
 						<label for="eb-gender">Gender</label>
@@ -1072,7 +1047,9 @@
 						{/each}
 					</ul>
 				{:else}
-					<p class="muted" style="font-size:0.875rem;margin:0.5rem 0 0">No family members registered yet.</p>
+					<p class="muted" style="font-size:0.875rem;margin:0.5rem 0 0">
+						No family members registered yet.
+					</p>
 				{/if}
 			</div>
 
@@ -1083,9 +1060,7 @@
 				<form method="POST" action="?/resetPassword" use:enhance>
 					<input type="hidden" name="csrf" value={data.csrf} />
 					<input type="hidden" name="userId" value={currentEditTarget.userId} />
-					<button type="submit" class="secondary action-btn">
-						Issue temporary password
-					</button>
+					<button type="submit" class="secondary action-btn"> Issue temporary password </button>
 				</form>
 			</div>
 		{:else}
@@ -1107,7 +1082,10 @@
 				<input type="hidden" name="personId" value={currentEditTarget.personId} />
 
 				{#if currentEditTarget.householdBrotherName}
-					<div class="gold-callout" style="padding:0.75rem 1rem;font-size:0.875rem;margin-bottom:1rem">
+					<div
+						class="gold-callout"
+						style="padding:0.75rem 1rem;font-size:0.875rem;margin-bottom:1rem"
+					>
 						Belongs to the household of <strong>{currentEditTarget.householdBrotherName}</strong>.
 					</div>
 				{/if}
@@ -1119,7 +1097,14 @@
 				<div class="field-grid">
 					<div class="field">
 						<label for="ef-birth">Birth date</label>
-						<input id="ef-birth" name="birthDate" type="date" value={currentEditTarget.birthDate} max={data.today} required />
+						<input
+							id="ef-birth"
+							name="birthDate"
+							type="date"
+							value={currentEditTarget.birthDate}
+							max={data.today}
+							required
+						/>
 					</div>
 					<div class="field">
 						<label for="ef-gender">Gender</label>
@@ -1174,7 +1159,9 @@
 				<p style="margin:0">
 					His login account will be removed.
 					{#if deleteTarget.family?.length}
-						His {deleteTarget.family.length} family {deleteTarget.family.length === 1 ? 'member remains' : 'members remain'} on record.
+						His {deleteTarget.family.length} family {deleteTarget.family.length === 1
+							? 'member remains'
+							: 'members remain'} on record.
 					{/if}
 					If he is simply taking leave from lodge activity, mark him as <strong>sleeping</strong> instead.
 				</p>
@@ -1555,15 +1542,15 @@
 	}
 
 	.role-dot.dot-brother {
-		background-color: #2563EB;
+		background-color: #2563eb;
 	}
 
 	.role-dot.dot-spouse {
-		background-color: #A855F7;
+		background-color: #a855f7;
 	}
 
 	.role-dot.dot-child {
-		background-color: #EAB308;
+		background-color: #eab308;
 	}
 
 	.admin-person-row.is-sleeping {

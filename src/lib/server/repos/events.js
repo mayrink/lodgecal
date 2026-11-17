@@ -56,7 +56,10 @@ export function updateEvent(db, id, input, eventType) {
  * @param {number} id
  */
 export function archiveEvent(db, id) {
-	db.prepare(`UPDATE events SET status = 'ARCHIVED', updated_at = ? WHERE id = ?`).run(nowIso(), id);
+	db.prepare(`UPDATE events SET status = 'ARCHIVED', updated_at = ? WHERE id = ?`).run(
+		nowIso(),
+		id
+	);
 }
 
 /**

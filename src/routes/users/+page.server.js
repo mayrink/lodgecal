@@ -4,7 +4,12 @@ import { recordAudit } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
 import { generateTemporaryPassword, hashPassword } from '$lib/server/passwords.js';
-import { getPersonByEmail, insertPerson, setPersonStatus, updatePerson } from '$lib/server/repos/people.js';
+import {
+	getPersonByEmail,
+	insertPerson,
+	setPersonStatus,
+	updatePerson
+} from '$lib/server/repos/people.js';
 import {
 	getUserById,
 	insertUser,
@@ -14,7 +19,13 @@ import {
 	setUserRole
 } from '$lib/server/repos/users.js';
 import { deleteUserSessions } from '$lib/server/sessions.js';
-import { asString, isValidEmail, isValidRole, normalizeEmail, validatePersonInput } from '$lib/server/validation.js';
+import {
+	asString,
+	isValidEmail,
+	isValidRole,
+	normalizeEmail,
+	validatePersonInput
+} from '$lib/server/validation.js';
 
 function readPersonInput(form, status = PERSON_STATUS.ACTIVE) {
 	return validatePersonInput({
@@ -108,7 +119,10 @@ export const actions = {
 			readPersonInput(form, asString(form.get('status')) || user.person_status)
 		);
 		if (!parsed.ok) return fail(400, { error: parsed.error });
-		if (user.id === admin.id && (role !== ROLES.ADMIN || parsed.value.status !== PERSON_STATUS.ACTIVE)) {
+		if (
+			user.id === admin.id &&
+			(role !== ROLES.ADMIN || parsed.value.status !== PERSON_STATUS.ACTIVE)
+		) {
 			return fail(400, { error: 'You cannot remove your own administrator access.' });
 		}
 		const duplicate = getPersonByEmail(locals.db, parsed.value.email);

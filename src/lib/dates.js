@@ -169,10 +169,7 @@ export function occurrencesInRange(event, from, to) {
 	const dates = [];
 	for (let year = start.year; year <= end.year; year += 1) {
 		const occ = occurrenceInYear(year, origin.month, origin.day);
-		if (
-			Temporal.PlainDate.compare(occ, start) >= 0 &&
-			Temporal.PlainDate.compare(occ, end) <= 0
-		) {
+		if (Temporal.PlainDate.compare(occ, start) >= 0 && Temporal.PlainDate.compare(occ, end) <= 0) {
 			dates.push(occ);
 		}
 	}

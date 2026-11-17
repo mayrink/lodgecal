@@ -172,7 +172,9 @@
 											aria-label={row.sleeping
 												? `Mark ${row.name} active (wake from sleep)`
 												: `Mark ${row.name} as sleeping`}
-											title={row.sleeping ? 'Sleeping (click to reactivate)' : 'Active (click to mark sleeping)'}
+											title={row.sleeping
+												? 'Sleeping (click to reactivate)'
+												: 'Active (click to mark sleeping)'}
 										>
 											<Icon name="moon" />
 										</button>
@@ -202,7 +204,8 @@
 	</div>
 
 	<p class="brothers-count">
-		Showing {rows.length} {rows.length === 1 ? 'brother' : 'brothers'}.
+		Showing {rows.length}
+		{rows.length === 1 ? 'brother' : 'brothers'}.
 	</p>
 </div>
 

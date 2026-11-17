@@ -1,12 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
-import {
-	ageOn,
-	formatDateShortYear,
-	formatDayMonthLong,
-	plainDate,
-	today
-} from '$lib/dates.js';
+import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
 import { childLabel, honorificName } from '$lib/display.js';
 import { recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
@@ -25,7 +19,6 @@ import {
 	getPersonById,
 	insertPerson,
 	listHouseholdHeads,
-	setPersonStatus,
 	updatePerson
 } from '$lib/server/repos/people.js';
 import { asString, validatePersonInput } from '$lib/server/validation.js';
@@ -139,7 +132,7 @@ export const actions = {
 		if (!userRow) return fail(400, { error: 'Only a Lodge Brother can head a household.' });
 
 		const relationChoice = asString(form.get('relationChoice') || 'Wife');
-		let relationship = RELATIONSHIPS.CHILD;
+		let relationship;
 		let gender = asString(form.get('gender')).toUpperCase();
 		if (relationChoice === 'Wife') {
 			relationship = RELATIONSHIPS.SPOUSE;
@@ -250,7 +243,7 @@ export const actions = {
 	},
 
 	editKnowledge: async ({ request, locals }) => {
-		const admin = requireAdmin(locals);
+		requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
@@ -270,7 +263,7 @@ export const actions = {
 	},
 
 	deleteKnowledge: async ({ request, locals }) => {
-		const admin = requireAdmin(locals);
+		requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });

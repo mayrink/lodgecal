@@ -33,7 +33,10 @@ export const actions = {
 		const id = insertPerson(locals.db, parsed.value);
 		const attachUserId = Number(asString(form.get('householdUserId')));
 		const relationship = asString(form.get('relationship')).toUpperCase();
-		if (attachUserId && (relationship === RELATIONSHIPS.SPOUSE || relationship === RELATIONSHIPS.CHILD)) {
+		if (
+			attachUserId &&
+			(relationship === RELATIONSHIPS.SPOUSE || relationship === RELATIONSHIPS.CHILD)
+		) {
 			const attached = addHouseholdMember(locals.db, attachUserId, id, relationship);
 			if (!attached.ok) return fail(400, { error: attached.error, id });
 		}

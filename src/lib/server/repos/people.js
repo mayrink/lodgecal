@@ -215,9 +215,7 @@ export function endHouseholdMembership(db, membershipId) {
  */
 export function householdPersonIds(db, userId, personId) {
 	const ids = db
-		.prepare(
-			`SELECT person_id FROM household_memberships WHERE user_id = ? AND ended_at IS NULL`
-		)
+		.prepare(`SELECT person_id FROM household_memberships WHERE user_id = ? AND ended_at IS NULL`)
 		.all(userId)
 		.map((r) => r.person_id);
 	return [personId, ...ids];

@@ -10,7 +10,11 @@ const discoveredLocales = [];
 
 for (const [path, mod] of Object.entries(modules)) {
 	const data = mod.default ?? mod;
-	const fileCode = path.split('/').pop()?.replace(/\.json$/, '') || '';
+	const fileCode =
+		path
+			.split('/')
+			.pop()
+			?.replace(/\.json$/, '') || '';
 	const meta = data?._meta ?? {};
 	const code = meta.code || fileCode;
 	if (!code) continue;
@@ -107,7 +111,21 @@ export function translateEventTypeLabel(locale, typeKey, fallbackLabel) {
 	if (!typeKey) return fallbackLabel;
 	const resolved = resolveLocale(locale);
 	const fromDict = lookupPath(DICTIONARIES[resolved], `eventTypes.${typeKey}`);
-	if (fromDict && ( fallbackLabel === lookupPath(DICTIONARIES.en, `eventTypes.${typeKey}`) || fallbackLabel === 'General event' || fallbackLabel === 'Other' || ['birthday', 'initiation', 'elevation', 'exaltation', 'wedding_anniversary', 'lodge_anniversary', 'general'].includes(typeKey) )) {
+	if (
+		fromDict &&
+		(fallbackLabel === lookupPath(DICTIONARIES.en, `eventTypes.${typeKey}`) ||
+			fallbackLabel === 'General event' ||
+			fallbackLabel === 'Other' ||
+			[
+				'birthday',
+				'initiation',
+				'elevation',
+				'exaltation',
+				'wedding_anniversary',
+				'lodge_anniversary',
+				'general'
+			].includes(typeKey))
+	) {
 		return fromDict;
 	}
 	return fallbackLabel;

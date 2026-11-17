@@ -125,8 +125,7 @@
 			</a>
 			<nav class="top-nav" aria-label="Main">
 				<a class="top-nav-link" href="/" aria-current={isBirthdaysActive(data.path)}>Birthdays</a>
-				<a class="top-nav-link" href="/family" aria-current={isFamilyActive(data.path)}
-					>My family</a
+				<a class="top-nav-link" href="/family" aria-current={isFamilyActive(data.path)}>My family</a
 				>
 				<a class="top-nav-link" href="/brothers" aria-current={isBrothersActive(data.path)}
 					>Brothers</a

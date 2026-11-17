@@ -34,7 +34,9 @@
 				{#if data.userRow}Brother of the lodge{:else}Household member{/if}
 				&middot; Age {data.age}
 				{#if data.person.status !== 'ACTIVE'}
-					&middot; <span class="pill">{data.person.status === 'DEPARTED' ? 'Departed' : 'Sleeping'}</span>
+					&middot; <span class="pill"
+						>{data.person.status === 'DEPARTED' ? 'Departed' : 'Sleeping'}</span
+					>
 				{/if}
 			</p>
 		</div>
@@ -62,7 +64,9 @@
 					</div>
 				</div>
 				<div class="card-meta-list">
-					<div><span class="muted">Birthday</span> <strong>{data.person.birthdayFormatted}</strong></div>
+					<div>
+						<span class="muted">Birthday</span> <strong>{data.person.birthdayFormatted}</strong>
+					</div>
 					<div><span class="muted">Phone</span> {data.person.phone || 'Not provided'}</div>
 					<div><span class="muted">Email</span> {data.person.email || 'Not provided'}</div>
 				</div>
@@ -78,7 +82,14 @@
 						</div>
 						<div class="field">
 							<label for="p-bd">Birth date</label>
-							<input id="p-bd" name="birthDate" type="date" value={data.person.birth_date} max={data.today} required />
+							<input
+								id="p-bd"
+								name="birthDate"
+								type="date"
+								value={data.person.birth_date}
+								max={data.today}
+								required
+							/>
 						</div>
 						<div class="field">
 							<label for="p-gn">Gender</label>
@@ -107,7 +118,9 @@
 					</div>
 					<div style="margin-top:1rem;display:flex;gap:0.75rem">
 						<button type="submit">Save details</button>
-						<button type="button" class="secondary" onclick={() => (editingSelf = false)}>Cancel</button>
+						<button type="button" class="secondary" onclick={() => (editingSelf = false)}
+							>Cancel</button
+						>
 					</div>
 				</form>
 			{/if}
@@ -125,7 +138,12 @@
 								<form method="POST" action="?/retireKnowledge" use:enhance={enhanceDone()}>
 									<input type="hidden" name="csrf" value={data.csrf} />
 									<input type="hidden" name="knowledgeId" value={entry.id} />
-									<button type="submit" class="icon-button" aria-label="Remove note" title="Remove note">
+									<button
+										type="submit"
+										class="icon-button"
+										aria-label="Remove note"
+										title="Remove note"
+									>
 										<Icon name="close" />
 									</button>
 								</form>
@@ -136,10 +154,20 @@
 					<p class="muted" style="font-size:0.875rem">No notes yet.</p>
 				{/if}
 
-				<form method="POST" action="?/addKnowledge" class="add-note-bar" use:enhance={enhanceDone()}>
+				<form
+					method="POST"
+					action="?/addKnowledge"
+					class="add-note-bar"
+					use:enhance={enhanceDone()}
+				>
 					<input type="hidden" name="csrf" value={data.csrf} />
 					<input type="hidden" name="personId" value={data.person.id} />
-					<input name="body" type="text" placeholder="Add a note for {data.person.full_name}..." required />
+					<input
+						name="body"
+						type="text"
+						placeholder="Add a note for {data.person.full_name}..."
+						required
+					/>
 					<input name="effectiveDate" type="date" value={data.today} class="date-input" required />
 					<button type="submit" class="accent">Add note</button>
 				</form>
@@ -156,7 +184,12 @@
 		</div>
 
 		{#if addingFamily}
-			<form method="POST" action="?/addFamilyMember" class="surface-card gold-top" use:enhance={enhanceDone()}>
+			<form
+				method="POST"
+				action="?/addFamilyMember"
+				class="surface-card gold-top"
+				use:enhance={enhanceDone()}
+			>
 				<h3>New family member</h3>
 				<input type="hidden" name="csrf" value={data.csrf} />
 				<div class="field-grid" style="margin-top:0.75rem">
@@ -199,14 +232,25 @@
 						</div>
 					</div>
 					<div class="card-meta-list">
-						<div><span class="muted">Birthday</span> <strong>{member.birthdayFormatted}</strong></div>
+						<div>
+							<span class="muted">Birthday</span> <strong>{member.birthdayFormatted}</strong>
+						</div>
 						{#if member.phone}<div><span class="muted">Phone</span> {member.phone}</div>{/if}
 						{#if member.email}<div><span class="muted">Email</span> {member.email}</div>{/if}
 						{#if member.membership_id}
-							<form method="POST" action="?/endRelationship" style="margin-top:0.5rem" use:enhance={enhanceDone()}>
+							<form
+								method="POST"
+								action="?/endRelationship"
+								style="margin-top:0.5rem"
+								use:enhance={enhanceDone()}
+							>
 								<input type="hidden" name="csrf" value={data.csrf} />
 								<input type="hidden" name="membershipId" value={member.membership_id} />
-								<button type="submit" class="danger-outline" style="min-height:2.25rem;padding:0 0.75rem;font-size:0.8125rem">
+								<button
+									type="submit"
+									class="danger-outline"
+									style="min-height:2.25rem;padding:0 0.75rem;font-size:0.8125rem"
+								>
 									Remove from household
 								</button>
 							</form>
@@ -238,11 +282,27 @@
 						<p class="muted" style="font-size:0.875rem">No notes yet.</p>
 					{/if}
 
-					<form method="POST" action="?/addKnowledge" class="add-note-bar" use:enhance={enhanceDone()}>
+					<form
+						method="POST"
+						action="?/addKnowledge"
+						class="add-note-bar"
+						use:enhance={enhanceDone()}
+					>
 						<input type="hidden" name="csrf" value={data.csrf} />
 						<input type="hidden" name="personId" value={member.id} />
-						<input name="body" type="text" placeholder="Add a note for {member.full_name}..." required />
-						<input name="effectiveDate" type="date" value={data.today} class="date-input" required />
+						<input
+							name="body"
+							type="text"
+							placeholder="Add a note for {member.full_name}..."
+							required
+						/>
+						<input
+							name="effectiveDate"
+							type="date"
+							value={data.today}
+							class="date-input"
+							required
+						/>
 						<button type="submit" class="accent">Add note</button>
 					</form>
 				</div>

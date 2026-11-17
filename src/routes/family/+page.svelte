@@ -65,7 +65,9 @@
 
 					<div class="member-meta-wrap">
 						<div class="member-meta">
-							<div><span class="muted">Birthday</span> <strong>{member.birthdayFormatted}</strong></div>
+							<div>
+								<span class="muted">Birthday</span> <strong>{member.birthdayFormatted}</strong>
+							</div>
 							{#if member.phone}
 								<div><span class="muted">Phone</span> {member.phone}</div>
 							{/if}
@@ -77,8 +79,7 @@
 							<button
 								type="button"
 								class="secondary edit-person-btn"
-								onclick={() =>
-									(editingPersonId = editingPersonId === member.id ? null : member.id)}
+								onclick={() => (editingPersonId = editingPersonId === member.id ? null : member.id)}
 							>
 								{editingPersonId === member.id ? 'Close' : 'Edit details'}
 							</button>
@@ -153,11 +154,7 @@
 						</div>
 						<div class="inline-edit-actions">
 							<button type="submit">Save details</button>
-							<button
-								type="button"
-								class="secondary"
-								onclick={() => (editingPersonId = null)}
-							>
+							<button type="button" class="secondary" onclick={() => (editingPersonId = null)}>
 								Cancel
 							</button>
 						</div>
@@ -175,7 +172,12 @@
 							{#each member.notes as note (note.id)}
 								<li class="note-item">
 									{#if editingNoteId === note.id}
-										<form method="POST" action="?/editNote" class="note-edit-form" use:enhance={enhanceSave()}>
+										<form
+											method="POST"
+											action="?/editNote"
+											class="note-edit-form"
+											use:enhance={enhanceSave()}
+										>
 											<input type="hidden" name="csrf" value={data.csrf} />
 											<input type="hidden" name="knowledgeId" value={note.id} />
 											<input
@@ -300,7 +302,12 @@
 	</div>
 
 	{#if addingMember}
-		<form method="POST" action="?/addMember" class="surface-card gold-top add-member-card" use:enhance={enhanceSave()}>
+		<form
+			method="POST"
+			action="?/addMember"
+			class="surface-card gold-top add-member-card"
+			use:enhance={enhanceSave()}
+		>
 			<h2>Add family member</h2>
 			<input type="hidden" name="csrf" value={data.csrf} />
 			<div class="field-grid">

@@ -90,16 +90,17 @@ export function runMigrations(db) {
 	}
 
 	const applied = new Set(
-		db.prepare('SELECT filename FROM schema_migrations').all().map((row) => row.filename)
+		db
+			.prepare('SELECT filename FROM schema_migrations')
+			.all()
+			.map((row) => row.filename)
 	);
 
 	const files = readdirSync(MIGRATIONS_DIR)
 		.filter((name) => name.endsWith('.sql'))
 		.sort();
 
-	const insert = db.prepare(
-		'INSERT INTO schema_migrations (filename, applied_at) VALUES (?, ?)'
-	);
+	const insert = db.prepare('INSERT INTO schema_migrations (filename, applied_at) VALUES (?, ?)');
 
 	for (const filename of files) {
 		if (applied.has(filename)) continue;

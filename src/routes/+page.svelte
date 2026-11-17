@@ -26,6 +26,7 @@
 	const weekGroups = $derived.by(() => {
 		const startPlain = Temporal.PlainDate.from(data.from);
 		/** @type {Map<number, object[]>} */
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- local, not reactive state
 		const byWeek = new Map();
 		for (const item of filteredBirthdays) {
 			const g = Math.floor(item.daysAway / 7);
@@ -70,12 +71,7 @@
 		<div class="filter-bar">
 			<div class="search-box">
 				<label class="muted-label" for="find-name">Find a name</label>
-				<input
-					id="find-name"
-					type="search"
-					bind:value={searchQuery}
-					placeholder="Search by name"
-				/>
+				<input id="find-name" type="search" bind:value={searchQuery} placeholder="Search by name" />
 			</div>
 			<div class="lookahead-box">
 				<div class="lookahead-label">Look ahead</div>
@@ -200,7 +196,8 @@
 						<div class="aside-event-item">
 							<div class="aside-event-title">{ev.title}</div>
 							<div class="aside-event-meta">
-								{ev.weekday} {ev.dateText} &middot; {ev.countdown}
+								{ev.weekday}
+								{ev.dateText} &middot; {ev.countdown}
 							</div>
 							<div class="aside-event-sub">
 								{ev.typeLabel}{ev.personName ? ` (${ev.personName})` : ''} &middot; {ev.repeatLabel}

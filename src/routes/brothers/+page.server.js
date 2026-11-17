@@ -11,11 +11,7 @@ import {
 	setPersonStatus,
 	updatePerson
 } from '$lib/server/repos/people.js';
-import {
-	getUserById,
-	purgeBrotherAndFamily,
-	setUserRole
-} from '$lib/server/repos/users.js';
+import { getUserById, purgeBrotherAndFamily, setUserRole } from '$lib/server/repos/users.js';
 import { deleteUserSessions } from '$lib/server/sessions.js';
 import {
 	asString,
@@ -130,9 +126,7 @@ export const actions = {
 			return fail(400, { error: 'You cannot mark your own account as sleeping.' });
 		}
 		const nextStatus =
-			user.person_status === PERSON_STATUS.ACTIVE
-				? PERSON_STATUS.INACTIVE
-				: PERSON_STATUS.ACTIVE;
+			user.person_status === PERSON_STATUS.ACTIVE ? PERSON_STATUS.INACTIVE : PERSON_STATUS.ACTIVE;
 		setPersonStatus(locals.db, user.person_id, nextStatus);
 		if (nextStatus !== PERSON_STATUS.ACTIVE) deleteUserSessions(locals.db, userId);
 		recordAudit(locals.db, {

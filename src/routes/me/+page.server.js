@@ -4,7 +4,12 @@ import { plainDate } from '$lib/dates.js';
 import { recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
-import { correctKnowledge, getKnowledgeById, insertKnowledge, retireKnowledge } from '$lib/server/repos/knowledge.js';
+import {
+	correctKnowledge,
+	getKnowledgeById,
+	insertKnowledge,
+	retireKnowledge
+} from '$lib/server/repos/knowledge.js';
 import {
 	addHouseholdMember,
 	getPersonById,
@@ -89,7 +94,11 @@ export const actions = {
 		const body = asString(form.get('body'));
 		const effectiveDate = asString(form.get('effectiveDate'));
 		if (!body) return fail(400, { error: 'Knowledge text is required.' });
-		try { plainDate(effectiveDate); } catch { return fail(400, { error: 'A valid date is required.' }); }
+		try {
+			plainDate(effectiveDate);
+		} catch {
+			return fail(400, { error: 'A valid date is required.' });
+		}
 		const id = insertKnowledge(locals.db, {
 			personId: user.personId,
 			body,
@@ -116,9 +125,14 @@ export const actions = {
 		const body = asString(form.get('body'));
 		const effectiveDate = asString(form.get('effectiveDate'));
 		const entry = getKnowledgeById(locals.db, id);
-		if (!entry || entry.person_id !== user.personId) return fail(404, { error: 'Knowledge entry not found.' });
+		if (!entry || entry.person_id !== user.personId)
+			return fail(404, { error: 'Knowledge entry not found.' });
 		if (!body) return fail(400, { error: 'Knowledge text is required.' });
-		try { plainDate(effectiveDate); } catch { return fail(400, { error: 'A valid date is required.' }); }
+		try {
+			plainDate(effectiveDate);
+		} catch {
+			return fail(400, { error: 'A valid date is required.' });
+		}
 		correctKnowledge(locals.db, id, body, effectiveDate);
 		return { saved: true };
 	},
@@ -130,7 +144,8 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('knowledgeId')));
 		const entry = getKnowledgeById(locals.db, id);
-		if (!entry || entry.person_id !== user.personId) return fail(404, { error: 'Knowledge entry not found.' });
+		if (!entry || entry.person_id !== user.personId)
+			return fail(404, { error: 'Knowledge entry not found.' });
 		retireKnowledge(locals.db, id);
 		return { saved: true };
 	}

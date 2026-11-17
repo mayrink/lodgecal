@@ -28,7 +28,14 @@
 		</div>
 		<div class="field">
 			<label for="upcomingWeeks">Upcoming window (weeks)</label>
-			<input id="upcomingWeeks" name="upcomingWeeks" type="number" min="1" max="52" value={s.upcomingWeeks} />
+			<input
+				id="upcomingWeeks"
+				name="upcomingWeeks"
+				type="number"
+				min="1"
+				max="52"
+				value={s.upcomingWeeks}
+			/>
 		</div>
 		<div class="field">
 			<label for="contactEmail">Contact email</label>

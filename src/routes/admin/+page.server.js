@@ -1,10 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import {
-	DEFAULT_UPCOMING_WEEKS,
-	PERSON_STATUS,
-	RELATIONSHIPS,
-	ROLES
-} from '$lib/constants.js';
+import { DEFAULT_UPCOMING_WEEKS, PERSON_STATUS, RELATIONSHIPS, ROLES } from '$lib/constants.js';
 import {
 	addWeeks,
 	ageOn,
@@ -348,9 +343,7 @@ export const actions = {
 			return fail(400, { error: 'You cannot mark your own account as sleeping.' });
 		}
 		const nextStatus =
-			user.person_status === PERSON_STATUS.ACTIVE
-				? PERSON_STATUS.INACTIVE
-				: PERSON_STATUS.ACTIVE;
+			user.person_status === PERSON_STATUS.ACTIVE ? PERSON_STATUS.INACTIVE : PERSON_STATUS.ACTIVE;
 		setPersonStatus(locals.db, user.person_id, nextStatus);
 		if (nextStatus !== PERSON_STATUS.ACTIVE) deleteUserSessions(locals.db, userId);
 		recordAudit(locals.db, {
@@ -417,7 +410,7 @@ export const actions = {
 		const userId = Number(asString(form.get('userId')));
 		const relationChoice = asString(form.get('relationChoice') || 'Wife');
 
-		let relationship = RELATIONSHIPS.CHILD;
+		let relationship;
 		let gender = asString(form.get('gender')).toUpperCase();
 		if (relationChoice === 'Wife') {
 			relationship = RELATIONSHIPS.SPOUSE;
@@ -595,8 +588,7 @@ export const actions = {
 		const details = asString(form.get('details'));
 		const personName = asString(form.get('personName'));
 		const recurring =
-			asString(form.get('recurring')) === 'on' ||
-			asString(form.get('repeats')) === 'annual';
+			asString(form.get('recurring')) === 'on' || asString(form.get('repeats')) === 'annual';
 
 		if (!title) return fail(400, { error: 'Event title is required.' });
 		if (!isValidIsoDate(isoDate)) return fail(400, { error: 'A valid date is required.' });
@@ -635,8 +627,7 @@ export const actions = {
 		const details = asString(form.get('details'));
 		const personName = asString(form.get('personName'));
 		const recurring =
-			asString(form.get('recurring')) === 'on' ||
-			asString(form.get('repeats')) === 'annual';
+			asString(form.get('recurring')) === 'on' || asString(form.get('repeats')) === 'annual';
 
 		if (!title) return fail(400, { error: 'Event title is required.' });
 		if (!isValidIsoDate(isoDate)) return fail(400, { error: 'A valid date is required.' });
@@ -772,9 +763,7 @@ export const actions = {
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
-		const upcomingWeeks = Number(
-			asString(form.get('upcomingWeeks')) || DEFAULT_UPCOMING_WEEKS
-		);
+		const upcomingWeeks = Number(asString(form.get('upcomingWeeks')) || DEFAULT_UPCOMING_WEEKS);
 		if (!isValidUpcomingWeeks(upcomingWeeks)) {
 			return fail(400, { error: 'Upcoming window must be between 1 and 52 weeks.' });
 		}

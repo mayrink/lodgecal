@@ -64,7 +64,7 @@ export function validatePersonInput(input) {
 	const status = asString(input.status || PERSON_STATUS.ACTIVE).toUpperCase();
 
 	// Normalise flexible date formats (e.g. DD/MM/YYYY or DD-MM-YYYY) into ISO YYYY-MM-DD using Temporal.PlainDate
-	const dmyMatch = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(birthDate);
+	const dmyMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(birthDate);
 	if (dmyMatch) {
 		try {
 			const day = Number(dmyMatch[1]);

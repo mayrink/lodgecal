@@ -15,7 +15,13 @@
 <div class="field-grid">
 	<div class="field field-full">
 		<label for="fullName">Full name</label>
-		<input id="fullName" name="fullName" value={person?.full_name ?? person?.fullName ?? ''} required autocomplete="name" />
+		<input
+			id="fullName"
+			name="fullName"
+			value={person?.full_name ?? person?.fullName ?? ''}
+			required
+			autocomplete="name"
+		/>
 	</div>
 	<div class="field">
 		<label for="gender">Gender</label>

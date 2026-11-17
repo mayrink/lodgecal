@@ -54,7 +54,10 @@ export function sortableTable(table) {
 				const rows = Array.from(body.rows);
 				const sortableRows = rows.filter((row) => row.cells[columnIndex]?.colSpan === 1);
 				const fixedRows = rows.filter((row) => row.cells[columnIndex]?.colSpan !== 1);
-			sortableRows.sort((left, right) => direction * compareCells(left.cells[columnIndex], right.cells[columnIndex]));
+				sortableRows.sort(
+					(left, right) =>
+						direction * compareCells(left.cells[columnIndex], right.cells[columnIndex])
+				);
 				body.append(...sortableRows, ...fixedRows);
 			}
 		};

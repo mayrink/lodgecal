@@ -1,5 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
-import { LOGIN_MAX_FAILURES, LOGIN_WINDOW_MS, PERSON_STATUS, ROLES, SESSION_COOKIE } from '../constants.js';
+import {
+	LOGIN_MAX_FAILURES,
+	LOGIN_WINDOW_MS,
+	PERSON_STATUS,
+	ROLES,
+	SESSION_COOKIE
+} from '../constants.js';
 import { nowInstant } from '../dates.js';
 import { recordAudit, recordLoginAttempt } from './audit.js';
 import { getDb } from './db.js';

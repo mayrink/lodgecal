@@ -28,13 +28,15 @@ export function insertUser(db, input) {
  * @param {number} id
  */
 export function getUserById(db, id) {
-	return db
-		.prepare(
-			`SELECT u.*, p.email, p.full_name, p.gender, p.status AS person_status
+	return (
+		db
+			.prepare(
+				`SELECT u.*, p.email, p.full_name, p.gender, p.status AS person_status
 			 FROM users u JOIN people p ON p.id = u.person_id
 			 WHERE u.id = ? AND u.deleted_at IS NULL`
-		)
-		.get(id) ?? null;
+			)
+			.get(id) ?? null
+	);
 }
 
 /**
