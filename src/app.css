@@ -386,6 +386,14 @@ svg.icon {
 	color: #e8c86a;
 	width: 1.375rem;
 	height: 1.375rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.brand-link .brand-emblem .icon {
+	width: 100%;
+	height: 100%;
 }
 
 .brand-logo-img {
@@ -508,6 +516,14 @@ svg.icon {
 	color: #e8c86a;
 	width: 1.75rem;
 	height: 1.75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.auth-hero-brand .brand-emblem .icon {
+	width: 100%;
+	height: 100%;
 }
 
 .auth-gold-rule {

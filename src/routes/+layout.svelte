@@ -65,7 +65,7 @@
 
 <svelte:head>
 	<title>{data.lodge?.name || 'LodgeCal'}</title>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/svg+xml" href={favicon} />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link
@@ -83,7 +83,7 @@
 				{#if data.lodge?.logoUrl}
 					<img class="brand-logo-img" src={data.lodge.logoUrl} alt="" />
 				{:else}
-					<span class="brand-emblem" aria-hidden="true"><Icon name="flame" /></span>
+					<span class="brand-emblem" aria-hidden="true"><Icon name="temple" /></span>
 				{/if}
 				<span>{data.lodge?.name || 'Lodge Birthdays'}</span>
 			</div>
@@ -119,7 +119,7 @@
 				{#if data.lodge?.logoUrl}
 					<img class="brand-logo-img" src={data.lodge.logoUrl} alt="" />
 				{:else}
-					<span class="brand-emblem" aria-hidden="true"><Icon name="flame" /></span>
+					<span class="brand-emblem" aria-hidden="true"><Icon name="temple" /></span>
 				{/if}
 				<span>{data.lodge?.name || 'Lodge Birthdays'}</span>
 			</a>
