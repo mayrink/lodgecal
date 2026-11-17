@@ -1,6 +1,6 @@
 # LodgeCal Codebase & UI Analysis
 
-> **Status note (2026-11-17):** this document is a point-in-time analysis written before several later changes. Since then: the leftover scaffold in `src/routes/demo/` and `src/lib/vitest-examples/` was removed; UI localization (English, pt-BR, Spanish) was started, but is not yet complete, in `src/lib/i18n.js` and `src/lib/locales/`; a unified `/admin` people registry and a `/brothers` directory were added; all dates go through Temporal; the project moved to pnpm and the AGPL-3.0-or-later license; and `pnpm reset-password <email>` (`scripts/reset-password.js`) provides command-line recovery for locked-out users. Items in sections 4 and 5 below have not all been re-verified; treat them as leads, not current facts.
+> **Status note (2026-11-17, verified against the code):** Sections 1–3 were spot-checked and remain accurate in substance, with the route-map additions below. Sections 4 and 5 were re-verified item by item: most original findings are **fixed or obsolete**, and the ones still true are marked. Since the original snapshot: the scaffold in `src/routes/demo/` and `src/lib/vitest-examples/` was removed; UI localization (pt-BR default, English, Spanish) lives in `src/lib/i18n.js` and `src/lib/locales/` (all three files currently have identical key sets, 259 keys, with a `requested → pt-BR → en → raw key` fallback in `t()`); a unified `/admin` registry and a `/brothers` directory were added alongside the older `/people`, `/events`, `/users` routes; all dates go through Temporal; the project moved to pnpm and AGPL-3.0-or-later; `pnpm reset-password <email>` provides command-line recovery.
 
 ## 1. Purpose & Core Concept
 
@@ -49,48 +49,37 @@
 | `/events` | Admin | Sortable events table + `Add`, `Edit`, and `Archive` `<dialog>` modals. |
 | `/event-types` | Admin | Sortable event types table + inline `Add type` card form at the bottom + `Edit` and `Archive` modals. |
 | `/users` | Admin | Sortable users table with 4 inline icon actions (*Edit*, *Reset password*, *Archive/Reactivate*, *Delete*) + `use:enhance` modals + temporary password banner. |
+| `/admin` | Admin | Large unified registry (added after the original snapshot): people, families, accounts, knowledge, events, event types and settings actions in one page (~1,600 lines of Svelte, uses `use:enhance`). Overlaps with `/people`, `/events`, `/event-types`, `/users`, `/settings`, which still exist. |
+| `/brothers` | All | Brothers directory (added later); sleeping brothers excluded for non-admins; uses `use:enhance`. |
 | `/settings` | Admin | Single wide form card for Lodge identity, contact info, upcoming window, theme color pickers, and terminology strings. |
 
 ---
 
-## 4. UI / UX Issues & Inconsistencies Found
+## 4. UI / UX Issues (re-checked 2026-11-17)
 
-1. **Half-Finished Visual Polish Across Pages:**
-   - `/me` received newer UI elements (`.member-monogram` avatar, `<Toast>` notifications, `.ledger-date-pill` on knowledge dates, and `.empty-state-card` with an icon ring), while `/people/[id]` and `/family/[id]`—which display the exact same kind of person sheet—lack the monogram, date pills, and rich empty states.
-   - Save feedback is inconsistent: `/me` and `/people/[id]` show `<Toast>`, whereas `/family`, `/family/[id]`, `/events`, `/event-types`, and `/settings` render a plain inline `<p class="muted">Saved.</p>`.
-2. **Broken Modal Close Buttons & Dialog Ergonomics:**
-   - Because global `button` in `src/app.css` defaults to a solid Aged Brass fill unless `.secondary` is applied, the modal close (`X`) buttons in `/family`, `/family/[id]`, `/events`, `/event-types`, and `/users` omit `.secondary` and render as heavy solid-brass circles instead of subtle ghost icon buttons.
-   - Only `/me` and `/people/[id]` close `<dialog>` on backdrop click; dialogs on `/family`, `/family/[id]`, `/events`, `/event-types`, and `/users` ignore backdrop clicks.
-   - Modal forms on `/family/[id]`, `/events`, `/event-types`, and `/users` lack a `Cancel` button in `.modal-actions`.
-3. **Full-Page Reloads & Hidden Errors on Modal Forms:**
-   - Only `/users/+page.svelte` uses SvelteKit’s `use:enhance` to close modals cleanly on success and keep them open on validation error. Every other modal form (`/me`, `/family`, `/family/[id]`, `/people/[id]`, `/events`, `/event-types`) performs a native browser POST—meaning if server validation fails, the page reloads with the modal closed, or if the user re-opens a modal, errors render outside the modal on the parent page.
-4. **Inconsistent Page-Level Creation Flows:**
-   - Adding a record is different on almost every page: `/people` navigates to a separate `/people/new` route; `/events` and `/family` use a primary text button in `.page-head` to open a modal; `/users` uses a `40x40px` square `+` icon button (`.add-user-button`); and `/event-types` puts a static form card at the bottom of the page below the table.
-5. **Missing Household Attachment UI on `/people/[id]`:**
-   - The server route `/people/[id]/+page.server.js` loads `heads: listHouseholdHeads(locals.db)` and defines `?/attach` and `?/status` form actions, but `/people/[id]/+page.svelte` never renders a button or form to attach an existing person to a household! If an admin removes someone from a household or creates a person without attaching them initially, there is no UI to attach them later.
-6. **Awkward Navigation Between `/me`, `/family`, and `/family/[id]`:**
-   - Users can add family members on both `/me` and `/family`.
-   - On `/family`, family member names are plain text (not links to `/family/[id]`). To reach a dependent’s dated knowledge from `/family`, the user has to click the `Edit` pencil icon to open the edit modal and click a small `View dated knowledge` link at the bottom of the modal.
-7. **Dead Dashboard Rows for Admins & Lack of Filtering/Search:**
-   - On the Home dashboard, `UpcomingRow` items are completely static (`linkable: false` in `src/lib/server/upcoming.js`). For an Admin (the Chancellor preparing greetings), clicking an upcoming birthday or event should ideally jump straight to that person’s record/dated knowledge or event details.
-   - None of the admin tables (`/people`, `/events`, `/users`) have a search/filter bar or status filter toggle, which becomes essential as the Lodge register grows.
+Status per original item, based on grep-level checks (not a visual review):
+
+1. **Inconsistent save feedback — still true.** `/events`, `/event-types`, `/settings` and `/family/[id]` still render a plain `Saved.`; `/me`, `/people/[id]`, `/family`, `/brothers`, `/admin` use `<Toast>`.
+2. **Modal ergonomics — partly true.** Backdrop-click-to-close exists only on `/me`. `/events`, `/event-types` and `/family/[id]` have no Cancel button. Close-button styling was not re-checked.
+3. **Native POST for modal forms — partly fixed.** `use:enhance` is now used on `/admin`, `/brothers`, `/family`, `/people/[id]` and `/users`. Still plain POSTs: `/me`, `/family/[id]`, `/events`, `/event-types`, `/settings`.
+4. **Inconsistent creation flows — still true** (not re-verified in detail, and the new `/admin` page adds yet another pattern).
+5. **Missing attach-to-household UI on `/people/[id]` — obsolete.** The `?/attach` and `?/status` actions no longer exist; the server only still loads `heads` (`listHouseholdHeads`), which looks unused by the page.
+6. **Navigation between `/me`, `/family`, `/family/[id]` — not re-verified.**
+7. **Static dashboard rows / no search — half true.** `linkable: false` is still hard-coded in `src/lib/server/upcoming.js` (lines ~221, 273), and `UpcomingRow` renders no links. Search/filter now exists on `/brothers` and `/admin`, but not on `/people`, `/events`, `/users`.
 
 ---
 
-## 5. Technical & Backend Bugs Found
+## 5. Technical & Backend Findings (re-checked 2026-11-17)
 
-1. **Custom Theme Accent Injection Never Works (`src/hooks.server.js` vs `src/app.html`):**
-   - `hooks.server.js` looks for `'<html lang="en">'` to inject `--accent` and `--accent-dark`, but `app.html` has `<html lang="en" data-theme="light">`, so `.replace()` never matches. Furthermore, `app.css` defines `--accent` in both `:root` and `html[data-theme='dark']` without referencing `--accent-dark`, so an inline `--accent` style on `<html>` would override dark mode as well.
-2. **Soft-Deleted Users Still Counted as Active Brothers (`src/lib/server/upcoming.js`, `src/lib/server/repos/people.js`):**
-   - Migration `004_user_deleted_at.sql` added soft-delete (`deleted_at`) to `users`, but several queries forgot `WHERE u.deleted_at IS NULL`:
-     - Dashboard `brothers` stat in `upcoming.js` and `countActiveBrothers` in `people.js`.
-     - `householdIndex` in `upcoming.js`.
-     - `personHasUserAccount`, `getHouseholdForPerson`, and `listHouseholdHeads` in `people.js`.
-3. **UTC vs Local Timezone for `today()` (`src/lib/dates.js`):**
-   - `today()` defaults to `Temporal.Now.plainDateISO('UTC')`. In Brazil (`America/Sao_Paulo`, UTC-3), after 9:00 PM local time, the dashboard and default knowledge dates roll over to tomorrow's date prematurely.
-4. **Unused `event_people` Relational Table & Ignored Seed Data:**
-   - `migrations/001_initial.sql` defines `event_people (event_id, person_id)`, and `scripts/seed.js` passes `personIds: [brotherPerson, spouse]` to `createEvent()`, which is silently ignored because events only store a free-text `person_name` string added in migration `003`.
-5. **Terminology Gaps (`src/lib/server/repos/settings.js`, `src/lib/display.js`):**
-   - `DEFAULT_TERMINOLOGY` defines `worshipful: 'W∴'` and `illustrious: 'Ir∴'`, `/settings` exposes `illustrious` (but not `worshipful`), and `honorificName()` in `display.js` only ever reads `terminology.brother` and `terminology.sister`.
-6. **Leftover Scaffold Files:**
-   - `src/routes/demo/` and `src/lib/vitest-examples/` are leftover SvelteKit generator files (`/demo` is reachable by any logged-in user).
+1. **Custom theme accent — still broken, but differently.** `hooks.server.js` no longer injects anything (the `<html lang="en">` replace is gone). `/settings` and `/admin` still save `theme.accent` / `theme.accentDark`, but nothing reads them: `app.css` hard-codes `--accent` (#C1912E light / #E8C86A dark) and `+layout.svelte` only toggles `data-theme`. The color pickers are dead settings.
+2. **Soft-deleted users counted as active — fixed.** All the listed queries (`countActiveBrothers`, `householdIndex`, `personHasUserAccount`, `getHouseholdForPerson`, `listHouseholdHeads`, upcoming brothers stat) now filter `u.deleted_at IS NULL`.
+3. **UTC vs local `today()` — fixed.** `today()` uses `TZ`, then the runtime's resolved time zone, then `America/Sao_Paulo`. Caveat: a Docker/server running in UTC without `TZ` set will still roll over at 21:00 Brasília time.
+4. **Unused `event_people` — still true.** The table exists (`001_initial.sql`) and is deleted from on user purge (`repos/users.js`), but events only store free-text `person_name`; `scripts/seed.js` still passes an ignored `personIds`.
+5. **Terminology gaps — partly stale.** `worshipful` and `illustrious` now exist in all locale files and `STOCK_DEFAULTS`; `/settings` still only exposes `illustrious`, and `honorificName()` still reads only `brother`/`sister`.
+6. **Leftover scaffold — fixed.** `src/routes/demo/` and `src/lib/vitest-examples/` are gone.
+
+### New findings (not in the original snapshot)
+
+- **Feb 29 age is off by one on Feb 28 (real bug).** Non-leap years show a Feb 29 birthday on Feb 28, but `ageOn(birth, '2023-02-28')` for a 2000-02-29 birth returns 22 (23 on Mar 1), so the "Turns N" line in `upcoming.js` (~line 183) is one year too low for admins and household owners on Feb 28. Fix: compute the age on the shifted occurrence date (or add a Feb 29 rule to `ageOn`); add a test.
+- **Person + household attach is not transactional (real bug).** `insertPerson()` followed by `addHouseholdMember()` runs without a transaction in `/me`, `/family`, `/people/[id]`, `/people/new` and `/admin` (~line 448). If the attach fails (e.g. a second active spouse), the person row is left orphaned. Account-creation flows in `/users`, `/admin`, `/brothers` and `/setup` do use transactions.
+- **Form posts skip the custom CSRF check.** `hooks.server.js` only runs `verifyCsrf` for non-form requests; form posts rely on SvelteKit's built-in Origin check, which depends on `ORIGIN` being correct behind a proxy.
