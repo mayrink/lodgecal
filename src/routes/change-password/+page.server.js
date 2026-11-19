@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { t } from '$lib/i18n.js';
 import { recordAudit } from '$lib/server/audit.js';
 import { requireAuthenticated } from '$lib/server/auth.js';
 import { hashPassword, validatePasswordStrength, verifyPassword } from '$lib/server/passwords.js';
@@ -11,7 +12,8 @@ export function load({ locals }) {
 	return {
 		csrf: locals.csrf,
 		forced: user.mustChangePassword,
-		lodge: locals.lodge
+		lodge: locals.lodge,
+		locale: locals.locale
 	};
 }
 
@@ -22,7 +24,10 @@ export const actions = {
 		const form = await request.formData();
 		const csrf = asString(form.get('csrf'));
 		if (csrf !== locals.csrf) {
-			return fail(403, { error: 'Invalid CSRF token.' });
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
 		}
 
 		const current = asString(form.get('currentPassword'));
@@ -30,16 +35,39 @@ export const actions = {
 		const confirm = asString(form.get('newPasswordConfirm'));
 
 		const row = getUserById(locals.db, user.id);
-		if (!row) return fail(400, { error: 'Account not found.' });
+		if (!row) {
+			return fail(400, {
+				errorKey: 'auth.accountNotFound',
+				error: t(locals.locale, 'auth.accountNotFound')
+			});
+		}
 
 		const currentOk = await verifyPassword(row.password_hash, current);
-		if (!currentOk) return fail(400, { error: 'Current password is incorrect.' });
+		if (!currentOk) {
+			return fail(400, {
+				errorKey: 'auth.currentPasswordWrong',
+				error: t(locals.locale, 'auth.currentPasswordWrong')
+			});
+		}
 
 		const pwError = validatePasswordStrength(next);
-		if (pwError) return fail(400, { error: pwError });
-		if (next !== confirm) return fail(400, { error: 'Passwords do not match.' });
+		if (pwError) {
+			return fail(400, {
+				errorKey: 'auth.passwordMinLength',
+				error: t(locals.locale, 'auth.passwordMinLength')
+			});
+		}
+		if (next !== confirm) {
+			return fail(400, {
+				errorKey: 'auth.passwordMismatch',
+				error: t(locals.locale, 'auth.passwordMismatch')
+			});
+		}
 		if (current === next) {
-			return fail(400, { error: 'New password must be different from the current password.' });
+			return fail(400, {
+				errorKey: 'auth.passwordSameAsCurrent',
+				error: t(locals.locale, 'auth.passwordSameAsCurrent')
+			});
 		}
 
 		const hash = await hashPassword(next);
@@ -50,8 +78,9 @@ export const actions = {
 			action: 'password_changed',
 			entityType: 'user',
 			entityId: user.id,
-			summary: 'Password changed'
+			summary: 'Password updated'
 		});
+
 		redirect(303, '/');
 	}
 };

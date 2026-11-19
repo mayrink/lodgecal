@@ -72,7 +72,19 @@
 		"currentPassword": "Current password",
 		"newPassword": "New password",
 		"confirmNewPassword": "Confirm new password",
-		"updatePassword": "Update password"
+		"updatePassword": "Update password",
+		"invalidCredentials": "Invalid email or password.",
+		"invalidCsrf": "Invalid CSRF token.",
+		"lodgeNameRequired": "Lodge name is required.",
+		"adminNameRequired": "Administrator name is required.",
+		"genderRequired": "Gender is required.",
+		"birthDateRequired": "A valid date of birth is required.",
+		"emailRequired": "A valid email is required.",
+		"passwordMinLength": "Password must be at least 10 characters.",
+		"passwordMismatch": "Passwords do not match.",
+		"currentPasswordWrong": "Current password is incorrect.",
+		"passwordSameAsCurrent": "New password must be different from the current password.",
+		"accountNotFound": "Account not found."
 	},
 	"home": {
 		"title": "Upcoming birthdays",

@@ -1,17 +1,20 @@
 <script>
+	import { createTranslator } from '$lib/i18n.js';
+
 	let { form, data } = $props();
 	let showPassword = $state(false);
+	const t = $derived(createTranslator(data.locale));
 </script>
 
 <form method="POST" class="auth-card">
-	<h1>Sign in</h1>
-	<p class="auth-sub">Use the account the lodge created for you.</p>
+	<h1>{t('auth.signInTitle')}</h1>
+	<p class="auth-sub">{t('auth.signInSub')}</p>
 	<input type="hidden" name="csrf" value={data.csrf} />
 	{#if form?.error}
-		<p class="error" role="alert">{form.error}</p>
+		<p class="error" role="alert">{form.errorKey ? t(form.errorKey) : form.error}</p>
 	{/if}
 	<div class="field-block">
-		<label for="email">Email</label>
+		<label for="email">{t('auth.email')}</label>
 		<input
 			id="email"
 			name="email"
@@ -23,9 +26,9 @@
 	</div>
 	<div class="field-block">
 		<div class="pw-head">
-			<label for="password">Password</label>
+			<label for="password">{t('auth.password')}</label>
 			<button type="button" class="pw-toggle" onclick={() => (showPassword = !showPassword)}>
-				{showPassword ? 'Hide' : 'Show'}
+				{showPassword ? t('auth.hide') : t('auth.show')}
 			</button>
 		</div>
 		<input
@@ -36,10 +39,9 @@
 			required
 		/>
 	</div>
-	<button type="submit" class="auth-submit">Sign in</button>
+	<button type="submit" class="auth-submit">{t('auth.signInBtn')}</button>
 	<div class="auth-foot-note">
-		Forgot your password, or no account yet? Accounts are created by the lodge superadmin. Ask the
-		secretary to reset it for you.
+		{t('auth.forgotNote')}
 	</div>
 </form>
 

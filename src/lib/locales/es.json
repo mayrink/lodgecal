@@ -72,7 +72,19 @@
 		"currentPassword": "Contraseña actual",
 		"newPassword": "Nueva contraseña",
 		"confirmNewPassword": "Confirmar nueva contraseña",
-		"updatePassword": "Actualizar contraseña"
+		"updatePassword": "Actualizar contraseña",
+		"invalidCredentials": "Correo electrónico o contraseña no válidos.",
+		"invalidCsrf": "Token CSRF no válido.",
+		"lodgeNameRequired": "El nombre de la Logia es obligatorio.",
+		"adminNameRequired": "El nombre del administrador es obligatorio.",
+		"genderRequired": "El género es obligatorio.",
+		"birthDateRequired": "Se requiere una fecha de nacimiento válida.",
+		"emailRequired": "Se requiere un correo electrónico válido.",
+		"passwordMinLength": "La contraseña debe tener al menos 10 caracteres.",
+		"passwordMismatch": "Las contraseñas no coinciden.",
+		"currentPasswordWrong": "La contraseña actual es incorrecta.",
+		"passwordSameAsCurrent": "La nueva contraseña debe ser diferente de la contraseña actual.",
+		"accountNotFound": "Cuenta no encontrada."
 	},
 	"home": {
 		"title": "Próximos cumpleaños",

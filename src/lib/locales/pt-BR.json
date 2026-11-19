@@ -72,7 +72,19 @@
 		"currentPassword": "Senha atual",
 		"newPassword": "Nova senha",
 		"confirmNewPassword": "Confirmar nova senha",
-		"updatePassword": "Atualizar senha"
+		"updatePassword": "Atualizar senha",
+		"invalidCredentials": "E-mail ou senha inválidos.",
+		"invalidCsrf": "Token CSRF inválido.",
+		"lodgeNameRequired": "O nome da Loja é obrigatório.",
+		"adminNameRequired": "O nome do administrador é obrigatório.",
+		"genderRequired": "O gênero é obrigatório.",
+		"birthDateRequired": "Uma data de nascimento válida é obrigatória.",
+		"emailRequired": "Um e-mail válido é obrigatório.",
+		"passwordMinLength": "A senha deve ter pelo menos 10 caracteres.",
+		"passwordMismatch": "As senhas não coincidem.",
+		"currentPasswordWrong": "A senha atual está incorreta.",
+		"passwordSameAsCurrent": "A nova senha deve ser diferente da senha atual.",
+		"accountNotFound": "Conta não encontrada."
 	},
 	"home": {
 		"title": "Próximos aniversários",

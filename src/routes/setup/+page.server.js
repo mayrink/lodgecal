@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { GENDERS, PERSON_STATUS, ROLES } from '$lib/constants.js';
+import { t } from '$lib/i18n.js';
 import { recordAudit } from '$lib/server/audit.js';
 import { transaction } from '$lib/server/db.js';
 import { hashPassword, validatePasswordStrength } from '$lib/server/passwords.js';
@@ -15,7 +16,7 @@ export function load({ locals }) {
 	if (isSetupComplete(locals.db)) {
 		redirect(303, '/login');
 	}
-	return { csrf: locals.csrf, lodge: locals.lodge };
+	return { csrf: locals.csrf, lodge: locals.lodge, locale: locals.locale };
 }
 
 /** @type {import('./$types').Actions} */
@@ -28,7 +29,10 @@ export const actions = {
 		const form = await request.formData();
 		const csrf = asString(form.get('csrf'));
 		if (csrf !== locals.csrf) {
-			return fail(403, { error: 'Invalid CSRF token.' });
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
 		}
 
 		const lodgeName = asString(form.get('lodgeName'));
@@ -41,18 +45,49 @@ export const actions = {
 		const password = asString(form.get('password'));
 		const passwordConfirm = asString(form.get('passwordConfirm'));
 
-		if (!lodgeName) return fail(400, { error: 'Lodge name is required.' });
-		if (!fullName) return fail(400, { error: 'Administrator name is required.' });
+		if (!lodgeName) {
+			return fail(400, {
+				errorKey: 'auth.lodgeNameRequired',
+				error: t(locals.locale, 'auth.lodgeNameRequired')
+			});
+		}
+		if (!fullName) {
+			return fail(400, {
+				errorKey: 'auth.adminNameRequired',
+				error: t(locals.locale, 'auth.adminNameRequired')
+			});
+		}
 		if (!Object.values(GENDERS).includes(gender)) {
-			return fail(400, { error: 'Gender is required.' });
+			return fail(400, {
+				errorKey: 'auth.genderRequired',
+				error: t(locals.locale, 'auth.genderRequired')
+			});
 		}
 		if (!birthDate || !isValidIsoDate(birthDate)) {
-			return fail(400, { error: 'A valid date of birth is required.' });
+			return fail(400, {
+				errorKey: 'auth.birthDateRequired',
+				error: t(locals.locale, 'auth.birthDateRequired')
+			});
 		}
-		if (!isValidEmail(email)) return fail(400, { error: 'A valid email is required.' });
+		if (!isValidEmail(email)) {
+			return fail(400, {
+				errorKey: 'auth.emailRequired',
+				error: t(locals.locale, 'auth.emailRequired')
+			});
+		}
 		const pwError = validatePasswordStrength(password);
-		if (pwError) return fail(400, { error: pwError });
-		if (password !== passwordConfirm) return fail(400, { error: 'Passwords do not match.' });
+		if (pwError) {
+			return fail(400, {
+				errorKey: 'auth.passwordMinLength',
+				error: t(locals.locale, 'auth.passwordMinLength')
+			});
+		}
+		if (password !== passwordConfirm) {
+			return fail(400, {
+				errorKey: 'auth.passwordMismatch',
+				error: t(locals.locale, 'auth.passwordMismatch')
+			});
+		}
 
 		const passwordHash = await hashPassword(password);
 		const db = locals.db;
