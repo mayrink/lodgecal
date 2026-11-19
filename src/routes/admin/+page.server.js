@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { t } from '$lib/i18n.js';
 import { DEFAULT_UPCOMING_WEEKS, PERSON_STATUS, RELATIONSHIPS, ROLES } from '$lib/constants.js';
 import {
 	addWeeks,
@@ -87,7 +88,7 @@ export function load({ locals, url }) {
 		displayName: honorificName(b, terminology),
 		gender: b.gender,
 		birthDate: b.birth_date,
-		birthShort: formatDayMonthShort(b.birth_date),
+		birthShort: formatDayMonthShort(b.birth_date, locals.locale),
 		age: ageOn(b.birth_date, todayPlain),
 		email: b.email || '',
 		phone: b.phone || '',
@@ -95,7 +96,7 @@ export function load({ locals, url }) {
 		sleeping: b.person_status !== 'ACTIVE',
 		knowledge: b.knowledge.map((k) => ({
 			...k,
-			dateFormatted: formatDateShortYear(k.effective_date)
+			dateFormatted: formatDateShortYear(k.effective_date, locals.locale)
 		})),
 		family: b.family.map((f) => ({
 			membershipId: f.membership_id,
@@ -105,7 +106,7 @@ export function load({ locals, url }) {
 			fullName: f.full_name,
 			gender: f.gender,
 			birthDate: f.birth_date,
-			birthShort: formatDayMonthShort(f.birth_date),
+			birthShort: formatDayMonthShort(f.birth_date, locals.locale),
 			age: ageOn(f.birth_date, todayPlain),
 			email: f.email || '',
 			phone: f.phone || '',
@@ -113,7 +114,7 @@ export function load({ locals, url }) {
 			hasAccount: f.hasAccount,
 			knowledge: f.knowledge.map((k) => ({
 				...k,
-				dateFormatted: formatDateShortYear(k.effective_date)
+				dateFormatted: formatDateShortYear(k.effective_date, locals.locale)
 			}))
 		}))
 	}));
@@ -185,7 +186,7 @@ export function load({ locals, url }) {
 
 	const events = listEvents(locals.db).map((e) => ({
 		...e,
-		dateFormatted: formatDateShortYear(e.iso_date),
+		dateFormatted: formatDateShortYear(e.iso_date, locals.locale),
 		recurringBool: Boolean(e.recurring),
 		repLabel: e.recurring ? 'Every year' : 'One time'
 	}));
@@ -198,6 +199,7 @@ export function load({ locals, url }) {
 	const untilPlain = addWeeks(todayPlain, settings?.upcomingWeeks ?? DEFAULT_UPCOMING_WEEKS);
 
 	return {
+		locale: locals.locale,
 		csrf: locals.csrf,
 		today: todayPlain.toString(),
 		initialTab,
@@ -208,7 +210,7 @@ export function load({ locals, url }) {
 		allTypes: allTypes.filter((t) => !t.derived),
 		peopleNames: allPeopleNames,
 		settings,
-		untilFormatted: formatDateLongYear(untilPlain)
+		untilFormatted: formatDateLongYear(untilPlain, locals.locale)
 	};
 }
 
@@ -221,7 +223,12 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 
 		const role = asString(form.get('role')).toUpperCase() || ROLES.USER;
-		if (!isValidRole(role)) return fail(400, { error: 'Invalid role.' });
+		if (!isValidRole(role)) {
+			return fail(400, {
+				errorKey: 'admin.errors.invalidRole',
+				error: t(locals.locale, 'admin.errors.invalidRole')
+			});
+		}
 
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
@@ -233,7 +240,10 @@ export const actions = {
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
 		if (!parsed.value.email || !isValidEmail(parsed.value.email)) {
-			return fail(400, { error: 'A Brother account requires a valid email login.' });
+			return fail(400, {
+				errorKey: 'admin.errors.brotherEmailRequired',
+				error: t(locals.locale, 'admin.errors.brotherEmailRequired')
+			});
 		}
 		parsed.value.email = normalizeEmail(parsed.value.email);
 
@@ -246,7 +256,10 @@ export const actions = {
 			)
 			.get(parsed.value.email);
 		if (existing?.user_id && !existing.deleted_at) {
-			return fail(400, { error: 'An account with that email already exists.' });
+			return fail(400, {
+				errorKey: 'admin.errors.emailAlreadyExists',
+				error: t(locals.locale, 'admin.errors.emailAlreadyExists')
+			});
 		}
 
 		const temp = generateTemporaryPassword();
@@ -285,9 +298,19 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const userId = Number(asString(form.get('userId')));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'admin.errors.brotherNotFound',
+				error: t(locals.locale, 'admin.errors.brotherNotFound')
+			});
+		}
 		const role = asString(form.get('role')).toUpperCase() || user.role;
-		if (!isValidRole(role)) return fail(400, { error: 'Invalid role.' });
+		if (!isValidRole(role)) {
+			return fail(400, {
+				errorKey: 'admin.errors.invalidRole',
+				error: t(locals.locale, 'admin.errors.invalidRole')
+			});
+		}
 
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
@@ -299,7 +322,10 @@ export const actions = {
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
 		if (!parsed.value.email || !isValidEmail(parsed.value.email)) {
-			return fail(400, { error: 'A valid email login is required.' });
+			return fail(400, {
+				errorKey: 'admin.errors.validEmailRequired',
+				error: t(locals.locale, 'admin.errors.validEmailRequired')
+			});
 		}
 		parsed.value.email = normalizeEmail(parsed.value.email);
 
@@ -307,11 +333,17 @@ export const actions = {
 			user.id === admin.id &&
 			(role !== ROLES.ADMIN || parsed.value.status !== PERSON_STATUS.ACTIVE)
 		) {
-			return fail(400, { error: 'You cannot remove your own administrator access.' });
+			return fail(400, {
+				errorKey: 'admin.errors.cannotRemoveOwnAdmin',
+				error: t(locals.locale, 'admin.errors.cannotRemoveOwnAdmin')
+			});
 		}
 		const duplicate = getPersonByEmail(locals.db, parsed.value.email);
 		if (duplicate && duplicate.id !== user.person_id) {
-			return fail(400, { error: 'Another person already uses that email address.' });
+			return fail(400, {
+				errorKey: 'admin.errors.emailInUse',
+				error: t(locals.locale, 'admin.errors.emailInUse')
+			});
 		}
 
 		const save = locals.db.transaction(() => {
@@ -338,9 +370,17 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const userId = Number(asString(form.get('userId')));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'admin.errors.brotherNotFound',
+				error: t(locals.locale, 'admin.errors.brotherNotFound')
+			});
+		}
 		if (user.id === admin.id && user.person_status === PERSON_STATUS.ACTIVE) {
-			return fail(400, { error: 'You cannot mark your own account as sleeping.' });
+			return fail(400, {
+				errorKey: 'admin.errors.cannotSleepSelf',
+				error: t(locals.locale, 'admin.errors.cannotSleepSelf')
+			});
 		}
 		const nextStatus =
 			user.person_status === PERSON_STATUS.ACTIVE ? PERSON_STATUS.INACTIVE : PERSON_STATUS.ACTIVE;
@@ -364,7 +404,12 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const userId = Number(asString(form.get('userId')));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'admin.errors.brotherNotFound',
+				error: t(locals.locale, 'admin.errors.brotherNotFound')
+			});
+		}
 		const temp = generateTemporaryPassword();
 		const passwordHash = await hashPassword(temp);
 		setTemporaryPassword(locals.db, userId, passwordHash);
@@ -386,9 +431,17 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const userId = Number(asString(form.get('userId')));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'admin.errors.brotherNotFound',
+				error: t(locals.locale, 'admin.errors.brotherNotFound')
+			});
+		}
 		if (user.id === admin.id) {
-			return fail(400, { error: 'You cannot delete your own account.' });
+			return fail(400, {
+				errorKey: 'admin.errors.cannotDeleteSelf',
+				error: t(locals.locale, 'admin.errors.cannotDeleteSelf')
+			});
 		}
 		const purged = purgeBrotherAndFamily(locals.db, userId);
 		recordAudit(locals.db, {
@@ -459,7 +512,12 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const personId = Number(asString(form.get('personId')));
 		const before = getPersonById(locals.db, personId);
-		if (!before) return fail(404, { error: 'Person not found.' });
+		if (!before) {
+			return fail(404, {
+				errorKey: 'admin.errors.personNotFound',
+				error: t(locals.locale, 'admin.errors.personNotFound')
+			});
+		}
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
 			gender: form.get('gender') || before.gender,
@@ -487,7 +545,12 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const membershipId = Number(asString(form.get('membershipId')));
-		if (!membershipId) return fail(400, { error: 'Missing membership.' });
+		if (!membershipId) {
+			return fail(400, {
+				errorKey: 'admin.errors.missingMembership',
+				error: t(locals.locale, 'admin.errors.missingMembership')
+			});
+		}
 		endHouseholdMembership(locals.db, membershipId);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
@@ -508,11 +571,19 @@ export const actions = {
 		const personId = Number(asString(form.get('personId')));
 		const body = asString(form.get('body'));
 		const effectiveDate = asString(form.get('effectiveDate')) || today().toString();
-		if (!body) return fail(400, { error: 'Note text is required.' });
+		if (!body) {
+			return fail(400, {
+				errorKey: 'admin.errors.noteRequired',
+				error: t(locals.locale, 'admin.errors.noteRequired')
+			});
+		}
 		try {
 			plainDate(effectiveDate);
 		} catch {
-			return fail(400, { error: 'A valid date is required.' });
+			return fail(400, {
+				errorKey: 'admin.errors.validDateRequired',
+				error: t(locals.locale, 'admin.errors.validDateRequired')
+			});
 		}
 		const id = insertKnowledge(locals.db, {
 			personId,
@@ -538,14 +609,27 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const knowledgeId = Number(asString(form.get('knowledgeId')));
 		const entry = getKnowledgeById(locals.db, knowledgeId);
-		if (!entry) return fail(404, { error: 'Note not found.' });
+		if (!entry) {
+			return fail(404, {
+				errorKey: 'admin.errors.noteNotFound',
+				error: t(locals.locale, 'admin.errors.noteNotFound')
+			});
+		}
 		const body = asString(form.get('body'));
 		const effectiveDate = asString(form.get('effectiveDate')) || entry.effective_date;
-		if (!body) return fail(400, { error: 'Note text is required.' });
+		if (!body) {
+			return fail(400, {
+				errorKey: 'admin.errors.noteRequired',
+				error: t(locals.locale, 'admin.errors.noteRequired')
+			});
+		}
 		try {
 			plainDate(effectiveDate);
 		} catch {
-			return fail(400, { error: 'A valid date is required.' });
+			return fail(400, {
+				errorKey: 'admin.errors.validDateRequired',
+				error: t(locals.locale, 'admin.errors.validDateRequired')
+			});
 		}
 		correctKnowledge(locals.db, knowledgeId, body, effectiveDate);
 		recordAudit(locals.db, {

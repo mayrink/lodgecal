@@ -3,10 +3,12 @@
 	import { fly, fade } from 'svelte/transition';
 	import { sortableTable } from '$lib/sortable-table.js';
 	import { Temporal, addWeeks, formatDateLongYear } from '$lib/dates.js';
+	import { createTranslator } from '$lib/i18n.js';
 	import Icon from '$lib/components/Icon.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 
 	let { data, form } = $props();
+	const t = $derived(createTranslator(data.locale));
 
 	let activeTab = $state('members');
 	let newBrotherOpen = $state(false);
@@ -111,36 +113,35 @@
 	const weeksValue = $derived(sliderWeeks ?? data.settings?.upcomingWeeks ?? 4);
 	const untilPreview = $derived.by(() => {
 		const start = Temporal.PlainDate.from(data.today);
-		return formatDateLongYear(addWeeks(start, Number(weeksValue)));
+		return formatDateLongYear(addWeeks(start, Number(weeksValue)), data.locale);
 	});
 </script>
 
 <svelte:window onkeydown={onKeydown} />
 
 <div class="admin-page">
-	<h1>Lodge administration</h1>
+	<h1>{t('admin.title')}</h1>
 	<p class="page-lead">
-		Only the superadmin can create or remove brothers and family members, mark brothers as sleeping,
-		and manage lodge events.
+		{t('admin.lead')}
 	</p>
 
 	{#if form?.error}
-		<p class="error" role="alert">{form.error}</p>
+		<p class="error" role="alert">{form.errorKey ? t(form.errorKey) : form.error}</p>
 	{/if}
 	{#if form?.generatedPassword}
 		<p class="generated-password" role="status">
-			Temporary password for <strong>{form.newUserEmail}</strong>:
+			{t('admin.tempPasswordMsg', { email: form.newUserEmail })}
 			<code>{form.generatedPassword}</code>
-			— share it once with the brother. It will not be shown again.
+			{t('admin.tempPasswordHint')}
 		</p>
 	{/if}
 	{#if form?.saved && !form?.generatedPassword}
 		{#key toastKey}
-			<Toast message="Changes saved." duration={3500} />
+			<Toast message={t('admin.savedToast')} duration={3500} />
 		{/key}
 	{/if}
 
-	<div class="admin-tablist" role="tablist" aria-label="Administration">
+	<div class="admin-tablist" role="tablist" aria-label={t('nav.admin')}>
 		<button
 			type="button"
 			role="tab"
@@ -149,7 +150,7 @@
 			aria-selected={activeTab === 'members'}
 			onclick={() => (activeTab = 'members')}
 		>
-			Brothers and families
+			{t('admin.tabMembers')}
 		</button>
 		<button
 			type="button"
@@ -159,7 +160,7 @@
 			aria-selected={activeTab === 'events'}
 			onclick={() => (activeTab = 'events')}
 		>
-			Lodge events
+			{t('admin.tabEvents')}
 		</button>
 		<button
 			type="button"
@@ -169,7 +170,7 @@
 			aria-selected={activeTab === 'settings'}
 			onclick={() => (activeTab = 'settings')}
 		>
-			Settings
+			{t('admin.tabSettings')}
 		</button>
 	</div>
 
@@ -178,18 +179,18 @@
 			<div class="admin-bar">
 				<div class="admin-bar-left">
 					<p class="admin-counts">
-						{activePeopleCount} active, {sleepingPeopleCount} sleeping.
+						{t('admin.counts', { active: activePeopleCount, sleeping: sleepingPeopleCount })}
 					</p>
 					<input
 						type="search"
 						class="admin-search"
 						bind:value={memberQuery}
-						placeholder="Filter by name, email, phone or brother..."
-						aria-label="Filter people"
+						placeholder={t('admin.filterPlaceholder')}
+						aria-label={t('admin.filterAriaLabel')}
 					/>
 				</div>
 				<button type="button" class="accent" onclick={() => (newBrotherOpen = !newBrotherOpen)}>
-					{newBrotherOpen ? 'Close' : 'New brother'}
+					{newBrotherOpen ? t('admin.close') : t('admin.newBrother')}
 				</button>
 			</div>
 
@@ -200,45 +201,45 @@
 					class="surface-card gold-top inline-create-card"
 					use:enhance={enhanceAction()}
 				>
-					<h2>New brother</h2>
+					<h2>{t('admin.newBrother')}</h2>
 					<input type="hidden" name="csrf" value={data.csrf} />
 					<div class="admin-form-row">
 						<div class="f-col-2">
-							<label class="muted-label" for="nb-name">Full name</label>
+							<label class="muted-label" for="nb-name">{t('brothers.fullName')}</label>
 							<input id="nb-name" name="fullName" type="text" required />
 						</div>
 						<div class="f-col-2">
-							<label class="muted-label" for="nb-email">Email (used to sign in)</label>
+							<label class="muted-label" for="nb-email">{t('family.emailSignIn')}</label>
 							<input id="nb-email" name="email" type="email" required />
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="nb-birth">Birth date</label>
+							<label class="muted-label" for="nb-birth">{t('brothers.birthDate')}</label>
 							<input id="nb-birth" name="birthDate" type="date" max={data.today} required />
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="nb-phone">Phone (optional)</label>
+							<label class="muted-label" for="nb-phone">{t('family.phoneOptional')}</label>
 							<input id="nb-phone" name="phone" type="tel" />
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="nb-gender">Gender</label>
+							<label class="muted-label" for="nb-gender">{t('brothers.gender')}</label>
 							<select id="nb-gender" name="gender">
-								<option value="MALE">Male</option>
-								<option value="FEMALE">Female</option>
-								<option value="OTHER">Other</option>
+								<option value="MALE">{t('brothers.male')}</option>
+								<option value="FEMALE">{t('brothers.female')}</option>
+								<option value="OTHER">{t('brothers.other')}</option>
 							</select>
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="nb-role">Role</label>
+							<label class="muted-label" for="nb-role">{t('brothers.role')}</label>
 							<select id="nb-role" name="role">
-								<option value="USER">Brother (USER)</option>
-								<option value="ADMIN">Superadmin (ADMIN)</option>
+								<option value="USER">{t('brothers.roleUser')}</option>
+								<option value="ADMIN">{t('brothers.roleAdmin')}</option>
 							</select>
 						</div>
 					</div>
 					<div class="create-brother-foot">
-						<button type="submit">Create brother</button>
+						<button type="submit">{t('admin.createBrother')}</button>
 						<span class="muted">
-							A temporary password will be generated so he can sign in and set his own password.
+							{t('admin.createBrotherHint')}
 						</span>
 					</div>
 				</form>
@@ -248,10 +249,11 @@
 				<table use:sortableTable>
 					<thead>
 						<tr>
-							<th scope="col" class="role-column" aria-label="Role">Role</th>
-							<th scope="col">Name</th>
-							<th scope="col">Details</th>
-							<th scope="col" class="actions-column">Actions</th>
+							<th scope="col" class="role-column" aria-label={t('admin.role')}>{t('admin.role')}</th
+							>
+							<th scope="col">{t('admin.name')}</th>
+							<th scope="col">{t('admin.details')}</th>
+							<th scope="col" class="actions-column">{t('admin.actions')}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -270,10 +272,10 @@
 											{person.displayName}
 										</span>
 										{#if person.role === 'ADMIN'}
-											<span class="pill tint">Superadmin</span>
+											<span class="pill tint">{t('nav.superadmin')}</span>
 										{/if}
 										{#if person.status === 'DEPARTED'}
-											<span class="pill">Departed</span>
+											<span class="pill">{t('brothers.departed')}</span>
 										{/if}
 									</div>
 								</td>
@@ -282,7 +284,10 @@
 										{#if person.category === 'SPOUSE' && person.householdBrotherName}
 											<div class="meta-top-line">
 												<span class="household-badge"
-													>{person.relationLabel || 'Wife'} of {person.householdBrotherName}</span
+													>{t('admin.relationOf', {
+														relation: person.relationLabel || t('relations.wife'),
+														name: person.householdBrotherName
+													})}</span
 												>
 											</div>
 											<div class="meta-sub-line">
@@ -292,17 +297,23 @@
 												{#if person.phone}<span>{person.phone}</span><span class="sep"
 														>&middot;</span
 													>{/if}
-												<span class="bday-text">born {person.birthShort} (age {person.age})</span>
+												<span class="bday-text"
+													>{t('admin.bornMeta', { date: person.birthShort, age: person.age })}</span
+												>
 											</div>
 										{:else if person.category === 'CHILD' && person.householdBrotherName}
 											<div class="meta-top-line">
 												<span class="household-badge"
-													>{person.relationLabel ||
-														(person.gender === 'FEMALE'
-															? 'Daughter'
-															: person.gender === 'MALE'
-																? 'Son'
-																: 'Child')} of {person.householdBrotherName}</span
+													>{t('admin.relationOf', {
+														relation:
+															person.relationLabel ||
+															(person.gender === 'FEMALE'
+																? t('relations.daughter')
+																: person.gender === 'MALE'
+																	? t('relations.son')
+																	: t('relations.child')),
+														name: person.householdBrotherName
+													})}</span
 												>
 											</div>
 											<div class="meta-sub-line">
@@ -312,7 +323,9 @@
 												{#if person.phone}<span>{person.phone}</span><span class="sep"
 														>&middot;</span
 													>{/if}
-												<span class="bday-text">born {person.birthShort} (age {person.age})</span>
+												<span class="bday-text"
+													>{t('admin.bornMeta', { date: person.birthShort, age: person.age })}</span
+												>
 											</div>
 										{:else}
 											<div class="meta-top-line">
@@ -320,11 +333,13 @@
 												{#if person.email && person.phone}<span class="sep">&middot;</span>{/if}
 												{#if person.phone}<span>{person.phone}</span>{/if}
 												{#if !person.email && !person.phone}<span class="muted"
-														>No contact info</span
+														>{t('admin.noContactInfo')}</span
 													>{/if}
 											</div>
 											<div class="meta-sub-line">
-												<span class="bday-text">born {person.birthShort} (age {person.age})</span>
+												<span class="bday-text"
+													>{t('admin.bornMeta', { date: person.birthShort, age: person.age })}</span
+												>
 											</div>
 										{/if}
 									</div>
@@ -334,8 +349,8 @@
 										<a
 											class="icon-button"
 											href="/people/{person.personId}"
-											aria-label="View {person.fullName}"
-											title="View profile"
+											aria-label={t('admin.viewAria', { name: person.fullName })}
+											title={t('admin.viewProfile')}
 										>
 											<Icon name="eye" />
 										</a>
@@ -343,8 +358,8 @@
 											type="button"
 											class="icon-button"
 											onclick={() => openEditPane(person)}
-											aria-label="Edit {person.fullName}"
-											title="Edit"
+											aria-label={t('admin.editAria', { name: person.fullName })}
+											title={t('admin.editBtn')}
 										>
 											<Icon name="edit" />
 										</button>
@@ -353,8 +368,8 @@
 											class="icon-button"
 											class:active-note-btn={openNotePersonId === person.personId}
 											onclick={() => toggleNoteDrawer(person.personId)}
-											aria-label="Birthday notes for {person.fullName}"
-											title="Birthday notes ({person.knowledge.length})"
+											aria-label={t('admin.notesAria', { name: person.fullName })}
+											title={t('admin.notesTitle', { count: person.knowledge.length })}
 											aria-expanded={openNotePersonId === person.personId}
 										>
 											<Icon name="tag" />
@@ -369,11 +384,11 @@
 													class:is-sleeping={person.sleeping}
 													aria-pressed={person.sleeping}
 													aria-label={person.sleeping
-														? `Wake ${person.fullName}`
-														: `Mark ${person.fullName} sleeping`}
+														? t('admin.wakeAria', { name: person.fullName })
+														: t('admin.sleepAria', { name: person.fullName })}
 													title={person.sleeping
-														? 'Sleeping (click to reactivate)'
-														: 'Active (click to mark sleeping)'}
+														? t('admin.sleepingTitle')
+														: t('admin.activeTitle')}
 												>
 													<Icon name="moon" />
 												</button>
@@ -385,8 +400,8 @@
 											type="button"
 											class="icon-button danger-icon-btn"
 											onclick={() => openDeleteModal(person)}
-											aria-label="Delete {person.fullName}"
-											title="Delete"
+											aria-label={t('admin.deleteAria', { name: person.fullName })}
+											title={t('admin.deleteBtn')}
 										>
 											<Icon name="trash" />
 										</button>
@@ -399,12 +414,12 @@
 									<td colspan="4">
 										<div class="inline-note-drawer">
 											<div class="note-drawer-header">
-												<strong>Birthday notes for {person.displayName}</strong>
+												<strong>{t('admin.birthdayNotesFor', { name: person.displayName })}</strong>
 												<button
 													type="button"
 													class="tag-close-btn"
 													onclick={() => (openNotePersonId = null)}
-													aria-label="Close notes">&times;</button
+													aria-label={t('admin.closeNotes')}>&times;</button
 												>
 											</div>
 											{#if person.knowledge.length}
@@ -419,14 +434,14 @@
 																<button
 																	type="submit"
 																	class="tag-remove-btn"
-																	aria-label="Remove note">&times;</button
+																	aria-label={t('admin.removeNote')}>&times;</button
 																>
 															</form>
 														</span>
 													{/each}
 												</div>
 											{:else}
-												<p class="muted empty-note-hint">No birthday notes recorded yet.</p>
+												<p class="muted empty-note-hint">{t('admin.emptyNotes')}</p>
 											{/if}
 											<form
 												method="POST"
@@ -443,7 +458,7 @@
 												<input
 													name="body"
 													type="text"
-													placeholder="Add a birthday note for {person.fullName}..."
+													placeholder={t('admin.addNotePlaceholder', { name: person.fullName })}
 													required
 												/>
 												<input
@@ -453,7 +468,9 @@
 													class="compact-date"
 													required
 												/>
-												<button type="submit" class="secondary action-btn">Add note</button>
+												<button type="submit" class="secondary action-btn"
+													>{t('admin.addNoteBtn')}</button
+												>
 											</form>
 										</div>
 									</td>
@@ -461,7 +478,7 @@
 							{/if}
 						{:else}
 							<tr>
-								<td colspan="4" class="empty-people"> No person matches that filter. </td>
+								<td colspan="4" class="empty-people"> {t('admin.emptyPeople')} </td>
 							</tr>
 						{/each}
 					</tbody>
@@ -872,18 +889,22 @@
 	<button
 		type="button"
 		class="slide-scrim"
-		aria-label="Close edit pane"
+		aria-label={t('admin.closeEditPaneAria')}
 		onclick={closeEditPane}
 		transition:fade={{ duration: 140 }}
 	></button>
 	<aside
 		class="slide-pane"
-		aria-label="Edit {currentEditTarget.displayName}"
+		aria-label={t('admin.editAria', { name: currentEditTarget.displayName })}
 		transition:fly={{ x: 380, duration: 180 }}
 	>
 		<div class="pane-header">
 			<div>
-				<h2>{currentEditTarget.category === 'BROTHER' ? 'Edit brother' : 'Edit family member'}</h2>
+				<h2>
+					{currentEditTarget.category === 'BROTHER'
+						? t('admin.editBrother')
+						: t('admin.editFamilyMember')}
+				</h2>
 				<p class="muted" style="margin:0.15rem 0 0;font-size:0.875rem">
 					{currentEditTarget.displayName}
 				</p>
@@ -892,8 +913,8 @@
 				type="button"
 				class="icon-button"
 				onclick={closeEditPane}
-				aria-label="Close pane"
-				title="Close"
+				aria-label={t('admin.closePane')}
+				title={t('admin.close')}
 			>
 				<Icon name="close" />
 			</button>
@@ -918,20 +939,20 @@
 				<input type="hidden" name="userId" value={currentEditTarget.userId} />
 
 				<div>
-					<label for="eb-name">Full name</label>
+					<label for="eb-name">{t('brothers.fullName')}</label>
 					<input id="eb-name" name="fullName" value={currentEditTarget.fullName} required />
 				</div>
 				<div>
-					<label for="eb-email">Email</label>
+					<label for="eb-email">{t('family.emailLabel')}</label>
 					<input id="eb-email" name="email" type="email" value={currentEditTarget.email} required />
 				</div>
 				<div>
-					<label for="eb-phone">Phone</label>
+					<label for="eb-phone">{t('family.phoneLabel')}</label>
 					<input id="eb-phone" name="phone" type="tel" value={currentEditTarget.phone} />
 				</div>
 				<div class="field-grid">
 					<div class="field">
-						<label for="eb-birth">Birth date</label>
+						<label for="eb-birth">{t('brothers.birthDate')}</label>
 						<input
 							id="eb-birth"
 							name="birthDate"
@@ -942,45 +963,47 @@
 						/>
 					</div>
 					<div class="field">
-						<label for="eb-gender">Gender</label>
+						<label for="eb-gender">{t('brothers.gender')}</label>
 						<select id="eb-gender" name="gender" value={currentEditTarget.gender}>
-							<option value="MALE">Male</option>
-							<option value="FEMALE">Female</option>
-							<option value="OTHER">Other</option>
+							<option value="MALE">{t('brothers.male')}</option>
+							<option value="FEMALE">{t('brothers.female')}</option>
+							<option value="OTHER">{t('brothers.other')}</option>
 						</select>
 					</div>
 					<div class="field">
-						<label for="eb-role">Role</label>
+						<label for="eb-role">{t('brothers.role')}</label>
 						<select id="eb-role" name="role" value={currentEditTarget.role}>
-							<option value="USER">USER</option>
-							<option value="ADMIN">ADMIN</option>
+							<option value="USER">{t('brothers.roleUser')}</option>
+							<option value="ADMIN">{t('brothers.roleAdmin')}</option>
 						</select>
 					</div>
 					<div class="field">
-						<label for="eb-status">Status</label>
+						<label for="eb-status">{t('brothers.status')}</label>
 						<select id="eb-status" name="status" value={currentEditTarget.status}>
-							<option value="ACTIVE">Active</option>
-							<option value="INACTIVE">Sleeping (Inactive)</option>
-							<option value="DEPARTED">Departed</option>
+							<option value="ACTIVE">{t('admin.activeStatus')}</option>
+							<option value="INACTIVE">{t('admin.sleepingStatus')}</option>
+							<option value="DEPARTED">{t('brothers.departed')}</option>
 						</select>
 					</div>
 				</div>
 
 				<div class="pane-footer">
-					<button type="button" class="secondary" onclick={closeEditPane}>Cancel</button>
-					<button type="submit">Save brother</button>
+					<button type="button" class="secondary" onclick={closeEditPane}
+						>{t('admin.cancel')}</button
+					>
+					<button type="submit">{t('admin.saveBrother')}</button>
 				</div>
 			</form>
 
 			<div class="pane-section">
 				<div class="pane-section-header">
-					<h3>Household members ({currentEditTarget.family.length})</h3>
+					<h3>{t('admin.householdMembersCount', { count: currentEditTarget.family.length })}</h3>
 					<button
 						type="button"
 						class="secondary small-btn"
 						onclick={() => (showAddFamilyMemberInPanel = !showAddFamilyMemberInPanel)}
 					>
-						{showAddFamilyMemberInPanel ? 'Cancel' : '+ Add family member'}
+						{showAddFamilyMemberInPanel ? t('admin.cancel') : t('admin.addFamilyMember')}
 					</button>
 				</div>
 
@@ -1002,27 +1025,27 @@
 						<input type="hidden" name="csrf" value={data.csrf} />
 						<input type="hidden" name="userId" value={currentEditTarget.userId} />
 						<div>
-							<label class="muted-label" for="afm-name">Full name</label>
-							<input id="afm-name" name="fullName" required placeholder="Full name" />
+							<label class="muted-label" for="afm-name">{t('brothers.fullName')}</label>
+							<input id="afm-name" name="fullName" required placeholder={t('brothers.fullName')} />
 						</div>
 						<div class="field-grid">
 							<div class="field">
-								<label class="muted-label" for="afm-relation">Relation</label>
+								<label class="muted-label" for="afm-relation">{t('admin.relation')}</label>
 								<select id="afm-relation" name="relationChoice">
-									<option value="Wife">Wife</option>
-									<option value="Son">Son</option>
-									<option value="Daughter">Daughter</option>
-									<option value="Spouse">Spouse</option>
-									<option value="Child">Child</option>
+									<option value="Wife">{t('relations.wife')}</option>
+									<option value="Son">{t('relations.son')}</option>
+									<option value="Daughter">{t('relations.daughter')}</option>
+									<option value="Spouse">{t('relations.spouse')}</option>
+									<option value="Child">{t('relations.child')}</option>
 								</select>
 							</div>
 							<div class="field">
-								<label class="muted-label" for="afm-birth">Birth date</label>
+								<label class="muted-label" for="afm-birth">{t('brothers.birthDate')}</label>
 								<input id="afm-birth" name="birthDate" type="date" max={data.today} required />
 							</div>
 						</div>
 						<div style="display:flex;justify-content:flex-end;margin-top:0.5rem">
-							<button type="submit" class="small-btn">Add to household</button>
+							<button type="submit" class="small-btn">{t('admin.addToHousehold')}</button>
 						</div>
 					</form>
 				{/if}
@@ -1035,32 +1058,35 @@
 									<strong>{f.fullName}</strong>
 									<span class="muted"> ({f.relationLabel})</span>
 									<div class="muted" style="font-size:0.8125rem">
-										born {f.birthShort} (age {f.age})
+										{t('admin.bornMeta', { date: f.birthShort, age: f.age })}
 									</div>
 								</div>
 								<form method="POST" action="?/removeFamilyMember" use:enhance>
 									<input type="hidden" name="csrf" value={data.csrf} />
 									<input type="hidden" name="membershipId" value={f.membershipId} />
-									<button type="submit" class="danger-outline small-btn">Remove</button>
+									<button type="submit" class="danger-outline small-btn">{t('admin.remove')}</button
+									>
 								</form>
 							</li>
 						{/each}
 					</ul>
 				{:else}
 					<p class="muted" style="font-size:0.875rem;margin:0.5rem 0 0">
-						No family members registered yet.
+						{t('admin.noFamilyYet')}
 					</p>
 				{/if}
 			</div>
 
 			<div class="pane-section password-reset-strip">
 				<span class="muted">
-					Need to reset {currentEditTarget.displayName}'s sign-in password?
+					{t('admin.resetPasswordPrompt', { name: currentEditTarget.displayName })}
 				</span>
 				<form method="POST" action="?/resetPassword" use:enhance>
 					<input type="hidden" name="csrf" value={data.csrf} />
 					<input type="hidden" name="userId" value={currentEditTarget.userId} />
-					<button type="submit" class="secondary action-btn"> Issue temporary password </button>
+					<button type="submit" class="secondary action-btn">
+						{t('admin.issueTempPassword')}
+					</button>
 				</form>
 			</div>
 		{:else}
@@ -1086,17 +1112,18 @@
 						class="gold-callout"
 						style="padding:0.75rem 1rem;font-size:0.875rem;margin-bottom:1rem"
 					>
-						Belongs to the household of <strong>{currentEditTarget.householdBrotherName}</strong>.
+						{t('admin.belongsToHousehold')}
+						<strong>{currentEditTarget.householdBrotherName}</strong>.
 					</div>
 				{/if}
 
 				<div>
-					<label for="ef-name">Full name</label>
+					<label for="ef-name">{t('brothers.fullName')}</label>
 					<input id="ef-name" name="fullName" value={currentEditTarget.fullName} required />
 				</div>
 				<div class="field-grid">
 					<div class="field">
-						<label for="ef-birth">Birth date</label>
+						<label for="ef-birth">{t('brothers.birthDate')}</label>
 						<input
 							id="ef-birth"
 							name="birthDate"
@@ -1107,26 +1134,28 @@
 						/>
 					</div>
 					<div class="field">
-						<label for="ef-gender">Gender</label>
+						<label for="ef-gender">{t('brothers.gender')}</label>
 						<select id="ef-gender" name="gender" value={currentEditTarget.gender}>
-							<option value="FEMALE">Female</option>
-							<option value="MALE">Male</option>
-							<option value="OTHER">Other</option>
+							<option value="FEMALE">{t('brothers.female')}</option>
+							<option value="MALE">{t('brothers.male')}</option>
+							<option value="OTHER">{t('brothers.other')}</option>
 						</select>
 					</div>
 				</div>
 				<div>
-					<label for="ef-phone">Phone</label>
+					<label for="ef-phone">{t('family.phoneLabel')}</label>
 					<input id="ef-phone" name="phone" type="tel" value={currentEditTarget.phone} />
 				</div>
 				<div>
-					<label for="ef-email">Email</label>
+					<label for="ef-email">{t('family.emailLabel')}</label>
 					<input id="ef-email" name="email" type="email" value={currentEditTarget.email} />
 				</div>
 
 				<div class="pane-footer">
-					<button type="button" class="secondary" onclick={closeEditPane}>Cancel</button>
-					<button type="submit">Save changes</button>
+					<button type="button" class="secondary" onclick={closeEditPane}
+						>{t('admin.cancel')}</button
+					>
+					<button type="submit">{t('admin.saveChanges')}</button>
 				</div>
 			</form>
 		{/if}
@@ -1139,12 +1168,16 @@
 	onclose={() => (deleteTarget = null)}
 >
 	<div class="modal-heading">
-		<h2>{deleteTarget?.category === 'BROTHER' ? 'Delete brother?' : 'Remove family member?'}</h2>
+		<h2>
+			{deleteTarget?.category === 'BROTHER'
+				? t('admin.deleteBrotherTitle')
+				: t('admin.removeFamilyMemberTitle')}
+		</h2>
 		<button
 			type="button"
 			class="icon-button"
 			onclick={closeDeleteModal}
-			aria-label="Cancel and close"
+			aria-label={t('admin.cancelAndClose')}
 		>
 			<Icon name="close" />
 		</button>
@@ -1154,16 +1187,18 @@
 		{#if deleteTarget.category === 'BROTHER'}
 			<div class="purge-warning-box">
 				<p style="margin:0 0 0.75rem">
-					You are about to delete <strong>{deleteTarget.displayName}</strong>.
+					{t('admin.deleteBrotherWarningAbout')} <strong>{deleteTarget.displayName}</strong>.
 				</p>
 				<p style="margin:0">
-					His login account will be removed.
+					{t('admin.deleteBrotherLoginRemoved')}
 					{#if deleteTarget.family?.length}
-						His {deleteTarget.family.length} family {deleteTarget.family.length === 1
-							? 'member remains'
-							: 'members remain'} on record.
+						{deleteTarget.family.length === 1
+							? t('admin.deleteBrotherFamilyRemainOne')
+							: t('admin.deleteBrotherFamilyRemainMany', { count: deleteTarget.family.length })}
 					{/if}
-					If he is simply taking leave from lodge activity, mark him as <strong>sleeping</strong> instead.
+					{t('admin.deleteBrotherSleepingAlternativePart1')}
+					<strong>{t('brothers.sleeping').toLowerCase()}</strong>
+					{t('admin.deleteBrotherSleepingAlternativePart2')}
 				</p>
 			</div>
 
@@ -1186,14 +1221,17 @@
 				<input type="hidden" name="userId" value={deleteTarget.userId} />
 
 				<div class="modal-actions">
-					<button type="button" class="secondary" onclick={closeDeleteModal}>Cancel</button>
-					<button type="submit" class="danger">Delete brother</button>
+					<button type="button" class="secondary" onclick={closeDeleteModal}
+						>{t('admin.cancel')}</button
+					>
+					<button type="submit" class="danger">{t('admin.deleteBrother')}</button>
 				</div>
 			</form>
 		{:else}
 			<div class="purge-warning-box">
 				<p style="margin:0">
-					Remove <strong>{deleteTarget.fullName}</strong> from the household of
+					{t('admin.removeMemberFromHouseholdPart1')} <strong>{deleteTarget.fullName}</strong>
+					{t('admin.removeMemberFromHouseholdPart2')}
 					<strong>{deleteTarget.householdBrotherName}</strong>?
 				</p>
 			</div>
@@ -1217,8 +1255,10 @@
 				<input type="hidden" name="membershipId" value={deleteTarget.membershipId} />
 
 				<div class="modal-actions">
-					<button type="button" class="secondary" onclick={closeDeleteModal}>Cancel</button>
-					<button type="submit" class="danger">Remove member</button>
+					<button type="button" class="secondary" onclick={closeDeleteModal}
+						>{t('admin.cancel')}</button
+					>
+					<button type="submit" class="danger">{t('admin.removeMember')}</button>
 				</div>
 			</form>
 		{/if}

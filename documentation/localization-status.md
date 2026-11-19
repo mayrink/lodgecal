@@ -64,14 +64,24 @@
   - Localized `/family` household cards, inline edit forms, birthday card notes lists, add note inputs, and "Add family member" modal.
   - Localized `/me` profile view.
 
+### ✅ Batch 5A: Admin Members & Families Tab (`/admin`)
+* **Files modified:** `src/routes/admin/+page.svelte`, `src/routes/admin/+page.server.js`, `src/lib/locales/*.json`.
+* **Summary:**
+  - Localized tab navigation list and tab headers (`Brothers and families`, `Lodge events`, `Settings`).
+  - Localized active/sleeping counts, search filter input, and "New brother" button.
+  - Localized "New brother" inline card and all form fields/roles/genders/temporary password hint.
+  - Localized brothers and families registry table, columns, badges, contact metadata, and row actions.
+  - Localized inline birthday notes drawer (header, date formatting, empty notes, add note placeholder/button).
+  - Localized slide-out edit drawer for brothers and family members (roles, statuses, household members list, inline add member form, reset password strip).
+  - Localized modal dialog for deleting brothers and removing household members.
+  - Localized all server action validation and error responses (`errorKey` + `error` using active locale) for `createBrother`, `updateBrother`, `toggleSleep`, `resetPassword`, `deleteBrother`, `addFamilyMember`, `updateFamilyMember`, `removeFamilyMember`, `addNote`, `editNote`.
+
 ---
 
 ## 3. Remaining Roadmap
 
-* **Batch 5A: Admin Members & Families Tab (`/admin`)**
-  - Brothers registry table, filters, new brother modal, reset password toast, household drawer.
 * **Batch 5B: Admin Events & Settings Tabs (`/admin`)**
   - Lodge events table, event modal, custom categories manager, lookahead window slider, lodge identity & terminology settings.
 * **Batch 6: Key Parity Unit Test & Final Verification**
   - Unit test in `vitest` asserting 100% key parity across `en.json`, `pt-BR.json`, and `es.json`.
-  - Full test suite, linter, and format check.
+  - Full test suite, linter, format check, and updating `PRODUCT.md` / `README.md`.
