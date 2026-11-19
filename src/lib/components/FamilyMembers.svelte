@@ -1,16 +1,20 @@
 <script>
 	import Icon from './Icon.svelte';
+	import { t } from '$lib/i18n.js';
 
 	let {
 		household,
 		currentPersonId,
-		emptyLabel = 'No family members on record.',
+		emptyLabel = null,
 		adminLinks = false,
 		dependentLinks = false,
 		removable = false,
 		olderFirst = false,
-		onRemove = null
+		onRemove = null,
+		locale = 'pt-BR'
 	} = $props();
+
+	const resolvedEmptyLabel = $derived(emptyLabel ?? t(locale, 'relations.noMembers'));
 
 	function orderMembersByAge(items) {
 		if (!olderFirst) return items;
@@ -25,21 +29,21 @@
 
 	function relationLabel(member) {
 		if (member.relationship === 'PARENT') {
-			if (member.gender === 'FEMALE') return 'Mother';
-			if (member.gender === 'MALE') return 'Father';
-			return 'Parent';
+			if (member.gender === 'FEMALE') return t(locale, 'relations.mother');
+			if (member.gender === 'MALE') return t(locale, 'relations.father');
+			return t(locale, 'relations.parent');
 		}
 		if (member.relationship === 'SIBLING') {
-			if (member.gender === 'FEMALE') return 'Sister';
-			if (member.gender === 'MALE') return 'Brother';
-			return 'Sibling';
+			if (member.gender === 'FEMALE') return t(locale, 'relations.sister');
+			if (member.gender === 'MALE') return t(locale, 'relations.brother');
+			return t(locale, 'relations.sibling');
 		}
 		if (member.relationship === 'SPOUSE') {
-			return 'Spouse';
+			return t(locale, 'relations.spouse');
 		}
-		if (member.gender === 'MALE') return 'Son';
-		if (member.gender === 'FEMALE') return 'Daughter';
-		return 'Child';
+		if (member.gender === 'MALE') return t(locale, 'relations.son');
+		if (member.gender === 'FEMALE') return t(locale, 'relations.daughter');
+		return t(locale, 'relations.child');
 	}
 
 	function relationClass(member) {
@@ -93,7 +97,7 @@
 
 {#if members.length}
 	<div class="family-members" aria-label="Family members">
-		{#each members as member}
+		{#each members as member (member.id ?? member.membership_id)}
 			<div class="family-member">
 				{#if adminLinks}
 					<a class="family-member-link" href="/people/{member.id}">
@@ -116,8 +120,8 @@
 						type="button"
 						class="icon-button danger-icon family-member-remove"
 						onclick={() => onRemove?.(member)}
-						aria-label="Remove {member.full_name} from household"
-						title="Remove from household"
+						aria-label={t(locale, 'relations.removeAria', { name: member.full_name })}
+						title={t(locale, 'relations.removeTitle')}
 					>
 						<Icon name="trash" />
 					</button>
@@ -126,7 +130,7 @@
 		{/each}
 	</div>
 {:else}
-	<p class="muted family-empty">{emptyLabel}</p>
+	<p class="muted family-empty">{resolvedEmptyLabel}</p>
 {/if}
 
 <style>

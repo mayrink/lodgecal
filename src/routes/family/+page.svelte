@@ -3,9 +3,11 @@
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+	import { createTranslator } from '$lib/i18n.js';
 
 	let { data, form } = $props();
 	const terms = $derived(data.lodge?.terminology ?? {});
+	const t = $derived(createTranslator(data.locale));
 
 	let editingPersonId = $state(null);
 	let editingNoteId = $state(null);
@@ -30,25 +32,24 @@
 	}
 
 	function placeholderFor(member) {
-		if (member.isSelf) return 'e.g. Plays golf every Sunday, collects vinyl records';
-		if (member.relationship === 'SPOUSE') return 'e.g. Teaches piano, grows orchids';
-		return 'e.g. Draws manga, just joined the school robotics team';
+		if (member.isSelf) return t('family.placeholderSelf');
+		if (member.relationship === 'SPOUSE') return t('family.placeholderSpouse');
+		return t('family.placeholderChild');
 	}
 </script>
 
 <div class="family-page">
-	<h1>My family</h1>
+	<h1>{t('family.title')}</h1>
 	<p class="page-lead">
-		Only you and the lodge officers can see this page. The notes you add are used to make each
-		birthday card personal.
+		{t('family.lead')}
 	</p>
 
 	{#if form?.error}
-		<p class="error" role="alert">{form.error}</p>
+		<p class="error" role="alert">{form.errorKey ? t(form.errorKey) : form.error}</p>
 	{/if}
 	{#if form?.saved}
 		{#key toastKey}
-			<Toast message="Saved to the lodge register." duration={4000} />
+			<Toast message={t('family.savedToast')} duration={4000} />
 		{/key}
 	{/if}
 
@@ -59,20 +60,24 @@
 					<div class="member-identity">
 						<h2>{member.full_name}</h2>
 						<div class="member-rel">
-							{member.relLabel}{#if member.isSelf && data.isAdmin && member.age != null}, age {member.age}{/if}
+							{member.relLabel}{#if member.isSelf && data.isAdmin && member.age != null}, {t(
+									'relations.ageSuffix',
+									{ age: member.age }
+								)}{/if}
 						</div>
 					</div>
 
 					<div class="member-meta-wrap">
 						<div class="member-meta">
 							<div>
-								<span class="muted">Birthday</span> <strong>{member.birthdayFormatted}</strong>
+								<span class="muted">{t('family.birthdayLabel')}</span>
+								<strong>{member.birthdayFormatted}</strong>
 							</div>
 							{#if member.phone}
-								<div><span class="muted">Phone</span> {member.phone}</div>
+								<div><span class="muted">{t('family.phoneLabel')}</span> {member.phone}</div>
 							{/if}
 							{#if member.email}
-								<div><span class="muted">Email</span> {member.email}</div>
+								<div><span class="muted">{t('family.emailLabel')}</span> {member.email}</div>
 							{/if}
 						</div>
 						{#if member.isSelf || !member.hasAccount}
@@ -81,7 +86,7 @@
 								class="secondary edit-person-btn"
 								onclick={() => (editingPersonId = editingPersonId === member.id ? null : member.id)}
 							>
-								{editingPersonId === member.id ? 'Close' : 'Edit details'}
+								{editingPersonId === member.id ? t('family.close') : t('family.editDetails')}
 							</button>
 						{/if}
 					</div>
@@ -100,7 +105,7 @@
 						{/if}
 						<div class="field-grid">
 							<div class="field">
-								<label for="fn-{member.id}">Full name</label>
+								<label for="fn-{member.id}">{t('family.fullName')}</label>
 								<input
 									id="fn-{member.id}"
 									name="fullName"
@@ -110,7 +115,7 @@
 								/>
 							</div>
 							<div class="field">
-								<label for="bd-{member.id}">Birth date</label>
+								<label for="bd-{member.id}">{t('family.birthDate')}</label>
 								<input
 									id="bd-{member.id}"
 									name="birthDate"
@@ -121,15 +126,15 @@
 								/>
 							</div>
 							<div class="field">
-								<label for="gn-{member.id}">Gender</label>
+								<label for="gn-{member.id}">{t('family.gender')}</label>
 								<select id="gn-{member.id}" name="gender" value={member.gender} required>
-									<option value="MALE">Male</option>
-									<option value="FEMALE">Female</option>
-									<option value="OTHER">Other</option>
+									<option value="MALE">{t('auth.male')}</option>
+									<option value="FEMALE">{t('auth.female')}</option>
+									<option value="OTHER">{t('auth.other')}</option>
 								</select>
 							</div>
 							<div class="field">
-								<label for="ph-{member.id}">Phone</label>
+								<label for="ph-{member.id}">{t('family.phone')}</label>
 								<input
 									id="ph-{member.id}"
 									name="phone"
@@ -140,7 +145,7 @@
 							</div>
 							<div class="field field-full">
 								<label for="em-{member.id}"
-									>Email {member.isSelf ? '(used to sign in)' : '(optional)'}</label
+									>{member.isSelf ? t('family.emailSignIn') : t('family.emailOptional')}</label
 								>
 								<input
 									id="em-{member.id}"
@@ -153,18 +158,18 @@
 							</div>
 						</div>
 						<div class="inline-edit-actions">
-							<button type="submit">Save details</button>
+							<button type="submit">{t('family.saveDetails')}</button>
 							<button type="button" class="secondary" onclick={() => (editingPersonId = null)}>
-								Cancel
+								{t('family.cancel')}
 							</button>
 						</div>
 					</form>
 				{/if}
 
 				<div class="notes-block">
-					<h3>Notes for the birthday card</h3>
+					<h3>{t('family.notesTitle')}</h3>
 					<p class="notes-hint">
-						What does {firstName(member.full_name)} love, or what did they just achieve?
+						{t('family.notesHint', { name: firstName(member.full_name) })}
 					</p>
 
 					{#if member.notes?.length}
@@ -195,13 +200,13 @@
 												aria-label="Note date"
 												class="note-date-input"
 											/>
-											<button type="submit">Save</button>
+											<button type="submit">{t('family.save')}</button>
 											<button
 												type="button"
 												class="secondary"
 												onclick={() => (editingNoteId = null)}
 											>
-												Cancel
+												{t('family.cancel')}
 											</button>
 										</form>
 									{:else}
@@ -216,8 +221,8 @@
 												type="button"
 												class="note-icon-btn"
 												onclick={() => (editingNoteId = note.id)}
-												aria-label="Edit note: {note.body}"
-												title="Edit note"
+												aria-label="{t('family.editNote')}: {note.body}"
+												title={t('family.editNote')}
 											>
 												<Icon name="edit" />
 											</button>
@@ -227,8 +232,8 @@
 												<button
 													type="submit"
 													class="note-icon-btn"
-													aria-label="Remove note: {note.body}"
-													title="Remove note"
+													aria-label="{t('family.removeNote')}: {note.body}"
+													title={t('family.removeNote')}
 												>
 													<Icon name="close" />
 												</button>
@@ -239,7 +244,7 @@
 							{/each}
 						</ul>
 					{:else}
-						<div class="empty-notes-box">No notes yet. A line or two is plenty.</div>
+						<div class="empty-notes-box">{t('family.noNotesBox')}</div>
 					{/if}
 
 					<form
@@ -256,7 +261,7 @@
 						<input type="hidden" name="personId" value={member.id} />
 						<div class="add-note-input-wrap">
 							<label class="sr-only" for="new-note-{member.id}"
-								>New note for {member.full_name}</label
+								>{t('family.newNoteLabel', { name: member.full_name })}</label
 							>
 							<input
 								id="new-note-{member.id}"
@@ -273,11 +278,11 @@
 								name="effectiveDate"
 								type="date"
 								value={data.today}
-								title="Date of note"
+								title={t('family.noteDateTitle')}
 								required
 							/>
 						</div>
-						<button type="submit" class="accent">Add note</button>
+						<button type="submit" class="accent">{t('family.addNote')}</button>
 					</form>
 				</div>
 			</section>
@@ -286,10 +291,9 @@
 
 	<div class="gold-callout family-bottom-bar">
 		<div class="bottom-bar-text">
-			<div class="bottom-bar-title">Add a spouse or child to your household</div>
+			<div class="bottom-bar-title">{t('family.bottomTitle')}</div>
 			<div>
-				You can add your spouse and children directly below. Removing a family member from the
-				register is handled by the lodge administrator.
+				{t('family.bottomBody')}
 			</div>
 		</div>
 		<button
@@ -297,7 +301,7 @@
 			class="secondary bottom-bar-btn"
 			onclick={() => (addingMember = !addingMember)}
 		>
-			{addingMember ? 'Close' : 'Add family member'}
+			{addingMember ? t('family.close') : t('family.addFamilyMember')}
 		</button>
 	</div>
 
@@ -308,48 +312,48 @@
 			class="surface-card gold-top add-member-card"
 			use:enhance={enhanceSave()}
 		>
-			<h2>Add family member</h2>
+			<h2>{t('family.addFamilyMember')}</h2>
 			<input type="hidden" name="csrf" value={data.csrf} />
 			<div class="field-grid">
 				<div class="field">
-					<label for="add-rel">Relationship</label>
+					<label for="add-rel">{t('family.relationship')}</label>
 					<select id="add-rel" name="relationship" required>
 						{#if !data.hasSpouse}
-							<option value="SPOUSE">{terms.spouse || 'Spouse'}</option>
+							<option value="SPOUSE">{terms.spouse || t('terms.spouse')}</option>
 						{/if}
-						<option value="CHILD">{terms.child || 'Child'}</option>
+						<option value="CHILD">{terms.child || t('terms.child')}</option>
 					</select>
 				</div>
 				<div class="field">
-					<label for="add-gender">Gender</label>
+					<label for="add-gender">{t('family.gender')}</label>
 					<select id="add-gender" name="gender" required>
-						<option value="">Select</option>
-						<option value="FEMALE">Female</option>
-						<option value="MALE">Male</option>
-						<option value="OTHER">Other</option>
+						<option value="">{t('auth.select')}</option>
+						<option value="FEMALE">{t('auth.female')}</option>
+						<option value="MALE">{t('auth.male')}</option>
+						<option value="OTHER">{t('auth.other')}</option>
 					</select>
 				</div>
 				<div class="field">
-					<label for="add-name">Full name</label>
+					<label for="add-name">{t('family.fullName')}</label>
 					<input id="add-name" name="fullName" required />
 				</div>
 				<div class="field">
-					<label for="add-birth">Birth date</label>
+					<label for="add-birth">{t('family.birthDate')}</label>
 					<input id="add-birth" name="birthDate" type="date" max={data.today} required />
 				</div>
 				<div class="field">
-					<label for="add-phone">Phone (optional)</label>
+					<label for="add-phone">{t('family.phoneOptional')}</label>
 					<input id="add-phone" name="phone" type="tel" />
 				</div>
 				<div class="field">
-					<label for="add-email">Email (optional)</label>
+					<label for="add-email">{t('family.emailOptional')}</label>
 					<input id="add-email" name="email" type="email" />
 				</div>
 			</div>
 			<div class="inline-edit-actions">
-				<button type="submit">Add family member</button>
+				<button type="submit">{t('family.addFamilyMember')}</button>
 				<button type="button" class="secondary" onclick={() => (addingMember = false)}
-					>Cancel</button
+					>{t('family.cancel')}</button
 				>
 			</div>
 		</form>

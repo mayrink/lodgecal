@@ -4,7 +4,10 @@
 	import FamilyMembers from '$lib/components/FamilyMembers.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+	import { createTranslator } from '$lib/i18n.js';
+
 	let { data, form } = $props();
+	const t = $derived(createTranslator(data?.locale));
 	let editDialog;
 	let addDialog;
 	let viewDialog;
@@ -47,7 +50,7 @@
 		type="button"
 		onclick={() => open(editDialog)}
 		aria-label="Edit my details"
-		title="Edit details"
+		title={t('family.editDetails')}
 	>
 		<Icon name="edit" />
 	</button>
@@ -67,24 +70,26 @@
 				<h2>Personal Details</h2>
 			</div>
 			<div class="profile-field">
-				<span>Full name</span><strong>{data.person.full_name}</strong>
+				<span>{t('family.fullName')}</span><strong>{data.person.full_name}</strong>
 			</div>
 			<div class="profile-fields">
 				<div class="profile-field">
-					<span>Gender</span><strong>{data.person.gender}</strong>
+					<span>{t('family.gender')}</span><strong>{data.person.gender}</strong>
 				</div>
 				<div class="profile-field">
-					<span>Date of birth</span><strong>{data.person.birth_date}</strong>
+					<span>{t('family.birthDate')}</span><strong>{data.person.birth_date}</strong>
 				</div>
 				<div class="profile-field">
-					<span>Email</span><strong>{data.person.email}</strong>
+					<span>{t('family.emailLabel')}</span><strong>{data.person.email}</strong>
 				</div>
 				<div class="profile-field">
-					<span>Phone</span><strong>{data.person.phone || 'Not provided'}</strong>
+					<span>{t('family.phoneLabel')}</span><strong
+						>{data.person.phone || t('family.notProvided')}</strong
+					>
 				</div>
 			</div>
 			<button type="button" class="wide-button" onclick={() => open(editDialog)}>
-				Edit details
+				{t('family.editDetails')}
 			</button>
 		</div>
 	</div>
@@ -99,12 +104,13 @@
 				olderFirst={true}
 				adminLinks={data.isAdmin}
 				dependentLinks={!data.isAdmin}
+				locale={data.locale}
 			/>
 		{:else}
-			<p class="muted family-empty">No family members on record.</p>
+			<p class="muted family-empty">{t('relations.noMembers')}</p>
 		{/if}
 		<button type="button" class="wide-button" onclick={() => familyDialog.showModal()}>
-			Add family member
+			{t('family.addFamilyMember')}
 		</button>
 	</div>
 </section>
@@ -132,7 +138,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each data.knowledge as entry}
+				{#each data.knowledge as entry (entry.id)}
 					<tr>
 						<td class="date-cell">
 							<span class="ledger-date-pill">{entry.effective_date}</span>
@@ -201,12 +207,12 @@
 	}}
 >
 	<div class="modal-heading">
-		<h2>{selectedEntry ? 'Edit dated knowledge' : 'Edit my details'}</h2>
+		<h2>{selectedEntry ? 'Edit dated knowledge' : t('family.editDetails')}</h2>
 		<button
 			class="icon-button secondary"
 			type="button"
 			onclick={() => editDialog.close()}
-			aria-label="Close"
+			aria-label={t('family.close')}
 		>
 			<Icon name="close" />
 		</button>
@@ -230,8 +236,10 @@
 				<textarea id="edit-body" name="body" required>{selectedEntry.body}</textarea>
 			</div>
 			<div class="modal-actions">
-				<button class="secondary" type="button" onclick={() => editDialog.close()}>Cancel</button>
-				<button type="submit">Save changes</button>
+				<button class="secondary" type="button" onclick={() => editDialog.close()}
+					>{t('family.cancel')}</button
+				>
+				<button type="submit">{t('family.saveDetails')}</button>
 			</div>
 		</form>
 	{:else}
@@ -240,7 +248,8 @@
 				person={data.person}
 				csrf={data.csrf}
 				emailRequired={true}
-				submitLabel="Save details"
+				submitLabel={t('family.saveDetails')}
+				locale={data.locale}
 			/>
 		</form>
 	{/if}
@@ -259,7 +268,7 @@
 			class="icon-button secondary"
 			type="button"
 			onclick={() => addDialog.close()}
-			aria-label="Close"
+			aria-label={t('family.close')}
 		>
 			<Icon name="close" />
 		</button>
@@ -279,7 +288,9 @@
 				required></textarea>
 		</div>
 		<div class="modal-actions">
-			<button class="secondary" type="button" onclick={() => addDialog.close()}>Cancel</button>
+			<button class="secondary" type="button" onclick={() => addDialog.close()}
+				>{t('family.cancel')}</button
+			>
 			<button type="submit">Add information</button>
 		</div>
 	</form>
@@ -298,7 +309,7 @@
 			class="icon-button secondary"
 			type="button"
 			onclick={() => viewDialog.close()}
-			aria-label="Close"
+			aria-label={t('family.close')}
 		>
 			<Icon name="close" />
 		</button>
@@ -317,7 +328,9 @@
 		</div>
 	{/if}
 	<div class="modal-actions">
-		<button class="secondary" type="button" onclick={() => viewDialog.close()}>Close</button>
+		<button class="secondary" type="button" onclick={() => viewDialog.close()}
+			>{t('family.close')}</button
+		>
 	</div>
 </dialog>
 
@@ -334,7 +347,7 @@
 			class="icon-button secondary"
 			type="button"
 			onclick={() => deleteDialog.close()}
-			aria-label="Close"
+			aria-label={t('family.close')}
 		>
 			<Icon name="close" />
 		</button>
@@ -343,7 +356,9 @@
 	<form method="POST" action="?/deleteKnowledge" class="modal-actions">
 		<input type="hidden" name="csrf" value={data.csrf} />
 		<input type="hidden" name="knowledgeId" value={selectedEntry?.id ?? ''} />
-		<button class="secondary" type="button" onclick={() => deleteDialog.close()}>Cancel</button>
+		<button class="secondary" type="button" onclick={() => deleteDialog.close()}
+			>{t('family.cancel')}</button
+		>
 		<button class="danger" type="submit">Yes, delete</button>
 	</form>
 </dialog>
@@ -356,12 +371,12 @@
 	}}
 >
 	<div class="modal-heading">
-		<h2>Add family member</h2>
+		<h2>{t('family.addFamilyMember')}</h2>
 		<button
 			class="icon-button secondary"
 			type="button"
 			onclick={() => familyDialog.close()}
-			aria-label="Close"
+			aria-label={t('family.close')}
 		>
 			<Icon name="close" />
 		</button>
@@ -369,12 +384,12 @@
 	<form method="POST" action="?/addMember" class="stack">
 		<input type="hidden" name="csrf" value={data.csrf} />
 		<div class="field">
-			<label for="family-relationship">Relationship</label>
+			<label for="family-relationship">{t('family.relationship')}</label>
 			<select id="family-relationship" name="relationship" required>
-				<option value="SPOUSE">Spouse</option>
-				<option value="CHILD">Child</option>
+				<option value="SPOUSE">{t('relations.spouse')}</option>
+				<option value="CHILD">{t('relations.child')}</option>
 			</select>
 		</div>
-		<PersonForm csrf={data.csrf} submitLabel="Add family member" />
+		<PersonForm csrf={data.csrf} submitLabel={t('family.addFamilyMember')} locale={data.locale} />
 	</form>
 </dialog>

@@ -1,20 +1,24 @@
 <script>
 	import { today } from '$lib/dates.js';
+	import { t } from '$lib/i18n.js';
 
 	let {
 		person = null,
 		csrf,
 		showStatus = false,
 		emailRequired = false,
-		submitLabel = 'Save',
-		showSubmit = true
+		submitLabel = null,
+		showSubmit = true,
+		locale = 'pt-BR'
 	} = $props();
+
+	const resolvedSubmitLabel = $derived(submitLabel ?? t(locale, 'family.saveDetails'));
 </script>
 
 <input type="hidden" name="csrf" value={csrf} />
 <div class="field-grid">
 	<div class="field field-full">
-		<label for="fullName">Full name</label>
+		<label for="fullName">{t(locale, 'family.fullName')}</label>
 		<input
 			id="fullName"
 			name="fullName"
@@ -24,16 +28,16 @@
 		/>
 	</div>
 	<div class="field">
-		<label for="gender">Gender</label>
+		<label for="gender">{t(locale, 'family.gender')}</label>
 		<select id="gender" name="gender" required value={person?.gender ?? ''}>
-			<option value="">Select</option>
-			<option value="MALE">Male</option>
-			<option value="FEMALE">Female</option>
-			<option value="OTHER">Other</option>
+			<option value="">{t(locale, 'auth.select')}</option>
+			<option value="MALE">{t(locale, 'auth.male')}</option>
+			<option value="FEMALE">{t(locale, 'auth.female')}</option>
+			<option value="OTHER">{t(locale, 'auth.other')}</option>
 		</select>
 	</div>
 	<div class="field">
-		<label for="birthDate">Date of birth</label>
+		<label for="birthDate">{t(locale, 'family.birthDate')}</label>
 		<input
 			id="birthDate"
 			name="birthDate"
@@ -44,7 +48,11 @@
 		/>
 	</div>
 	<div class="field">
-		<label for="email">Email {emailRequired ? '(required)' : '(optional)'}</label>
+		<label for="email"
+			>{emailRequired
+				? t(locale, 'family.emailRequired')
+				: t(locale, 'family.emailOptional')}</label
+		>
 		<input
 			id="email"
 			name="email"
@@ -55,20 +63,20 @@
 		/>
 	</div>
 	<div class="field">
-		<label for="phone">Phone</label>
+		<label for="phone">{t(locale, 'family.phone')}</label>
 		<input id="phone" name="phone" type="tel" value={person?.phone ?? ''} autocomplete="tel" />
 	</div>
 	{#if showStatus}
 		<div class="field">
-			<label for="status">Lifecycle status</label>
+			<label for="status">{t(locale, 'family.status')}</label>
 			<select id="status" name="status" value={person?.status ?? 'ACTIVE'}>
-				<option value="ACTIVE">Active</option>
-				<option value="INACTIVE">Inactive</option>
-				<option value="DEPARTED">Departed</option>
+				<option value="ACTIVE">{t(locale, 'brothers.active')}</option>
+				<option value="INACTIVE">{t(locale, 'brothers.sleeping')}</option>
+				<option value="DEPARTED">{t(locale, 'brothers.departed')}</option>
 			</select>
 		</div>
 	{/if}
 </div>
 {#if showSubmit}
-	<button type="submit">{submitLabel}</button>
+	<button type="submit">{resolvedSubmitLabel}</button>
 {/if}

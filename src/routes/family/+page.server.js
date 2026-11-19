@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
 import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
+import { t } from '$lib/i18n.js';
 import { recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
@@ -22,28 +23,27 @@ import {
 } from '$lib/server/repos/people.js';
 import { asString, validatePersonInput } from '$lib/server/validation.js';
 
-function formatNotes(entries) {
+function formatNotes(entries, locale = 'en') {
 	return entries.map((e) => ({
 		id: e.id,
 		body: e.body,
 		effectiveDate: e.effective_date,
-		dateFormatted: formatDateShortYear(e.effective_date),
+		dateFormatted: formatDateShortYear(e.effective_date, locale),
 		authorName: e.author_name
 	}));
 }
 
-function relationDescription(member, terminology, isSelf) {
-	if (isSelf) return 'You, brother of the lodge';
+function relationDescription(member, terminology, isSelf, locale = 'en') {
+	if (isSelf) return t(locale, 'relations.youBrother');
 	if (member.relationship === 'SPOUSE') {
-		if (member.gender === 'FEMALE') return 'Your wife';
-		if (member.gender === 'MALE') return 'Your husband';
-		return `Your ${(terminology?.spouse || 'spouse').toLowerCase()}`;
+		if (member.gender === 'FEMALE') return t(locale, 'relations.yourWife');
+		if (member.gender === 'MALE') return t(locale, 'relations.yourHusband');
+		return t(locale, 'relations.yourSpouse');
 	}
 	const age = ageOn(member.birth_date);
-	let childWord = (terminology?.child || 'child').toLowerCase();
-	if (member.gender === 'FEMALE') childWord = (terminology?.daughter || 'daughter').toLowerCase();
-	if (member.gender === 'MALE') childWord = (terminology?.son || 'son').toLowerCase();
-	return `Your ${childWord}, age ${age}`;
+	if (member.gender === 'FEMALE') return t(locale, 'relations.yourDaughterAge', { age });
+	if (member.gender === 'MALE') return t(locale, 'relations.yourSonAge', { age });
+	return t(locale, 'relations.yourChildAge', { age });
 }
 
 /** @type {import('./$types').PageServerLoad} */
@@ -65,9 +65,9 @@ export function load({ locals }) {
 			relationship: 'SELF',
 			hasAccount: true,
 			age: isAdmin ? ageOn(selfPerson.birth_date) : null,
-			relLabel: relationDescription(selfPerson, terminology, true),
-			birthdayFormatted: formatDayMonthLong(selfPerson.birth_date),
-			notes: formatNotes(listKnowledge(locals.db, selfPerson.id))
+			relLabel: relationDescription(selfPerson, terminology, true, locals.locale),
+			birthdayFormatted: formatDayMonthLong(selfPerson.birth_date, locals.locale),
+			notes: formatNotes(listKnowledge(locals.db, selfPerson.id), locals.locale)
 		},
 		...(rawHousehold?.spouse
 			? [
@@ -77,9 +77,9 @@ export function load({ locals }) {
 						relationship: 'SPOUSE',
 						hasAccount: Boolean(rawHousehold.spouse.has_account),
 						age: ageOn(rawHousehold.spouse.birth_date),
-						relLabel: `${relationDescription(rawHousehold.spouse, terminology, false)}, age ${ageOn(rawHousehold.spouse.birth_date)}`,
-						birthdayFormatted: formatDayMonthLong(rawHousehold.spouse.birth_date),
-						notes: formatNotes(listKnowledge(locals.db, rawHousehold.spouse.id))
+						relLabel: `${relationDescription(rawHousehold.spouse, terminology, false, locals.locale)}, ${t(locals.locale, 'relations.ageSuffix', { age: ageOn(rawHousehold.spouse.birth_date) })}`,
+						birthdayFormatted: formatDayMonthLong(rawHousehold.spouse.birth_date, locals.locale),
+						notes: formatNotes(listKnowledge(locals.db, rawHousehold.spouse.id), locals.locale)
 					}
 				]
 			: []),
@@ -89,15 +89,21 @@ export function load({ locals }) {
 			relationship: 'CHILD',
 			hasAccount: Boolean(child.has_account),
 			age: ageOn(child.birth_date),
-			relLabel: relationDescription({ ...child, relationship: 'CHILD' }, terminology, false),
-			birthdayFormatted: formatDayMonthLong(child.birth_date),
-			notes: formatNotes(listKnowledge(locals.db, child.id))
+			relLabel: relationDescription(
+				{ ...child, relationship: 'CHILD' },
+				terminology,
+				false,
+				locals.locale
+			),
+			birthdayFormatted: formatDayMonthLong(child.birth_date, locals.locale),
+			notes: formatNotes(listKnowledge(locals.db, child.id), locals.locale)
 		}))
 	];
 
 	return {
 		csrf: locals.csrf,
 		isAdmin,
+		locale: locals.locale,
 		today: today().toString(),
 		hasSpouse: Boolean(rawHousehold?.spouse),
 		members: allMembers,
@@ -116,7 +122,12 @@ export const actions = {
 		const user = requireUser(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const before = getPersonById(locals.db, user.personId);
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
@@ -127,7 +138,12 @@ export const actions = {
 			status: before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
-		if (!parsed.value.email) return fail(400, { error: 'Email is required for a User account.' });
+		if (!parsed.value.email) {
+			return fail(400, {
+				errorKey: 'family.emailRequired',
+				error: t(locals.locale, 'family.emailRequired')
+			});
+		}
 		updatePerson(locals.db, user.personId, { ...parsed.value, status: before.status });
 		recordAudit(locals.db, {
 			actorUserId: user.id,
@@ -144,10 +160,18 @@ export const actions = {
 		const user = requireUser(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const relationship = asString(form.get('relationship')).toUpperCase();
 		if (relationship !== RELATIONSHIPS.SPOUSE && relationship !== RELATIONSHIPS.CHILD) {
-			return fail(400, { error: 'Relationship must be spouse or child.' });
+			return fail(400, {
+				errorKey: 'family.invalidRelationship',
+				error: t(locals.locale, 'family.invalidRelationship')
+			});
 		}
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
@@ -176,20 +200,36 @@ export const actions = {
 		const user = requireUser(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const personId = Number(asString(form.get('personId')));
 		const household = getHousehold(locals.db, user.id);
 		const belongs =
 			household?.spouse?.id === personId ||
 			(household?.children ?? []).some((c) => c.id === personId);
 		if (!belongs) {
-			return fail(403, { error: 'You may only edit your own household members.' });
+			return fail(403, {
+				errorKey: 'family.editOwnHouseholdOnly',
+				error: t(locals.locale, 'family.editOwnHouseholdOnly')
+			});
 		}
 		if (personHasUserAccount(locals.db, personId)) {
-			return fail(403, { error: 'That person is a Lodge member and manages their own account.' });
+			return fail(403, {
+				errorKey: 'family.personManagesOwn',
+				error: t(locals.locale, 'family.personManagesOwn')
+			});
 		}
 		const before = getPersonById(locals.db, personId);
-		if (!before) return fail(404, { error: 'Person not found.' });
+		if (!before) {
+			return fail(404, {
+				errorKey: 'family.personNotFound',
+				error: t(locals.locale, 'family.personNotFound')
+			});
+		}
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
 			gender: form.get('gender') || before.gender,
@@ -215,21 +255,40 @@ export const actions = {
 		const user = requireUser(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const personId = Number(asString(form.get('personId')));
 		if (!canAccessPerson(locals.db, user, personId)) {
-			return fail(403, { error: 'You may only add notes for your own household.' });
+			return fail(403, {
+				errorKey: 'family.notesOwnHouseholdOnly',
+				error: t(locals.locale, 'family.notesOwnHouseholdOnly')
+			});
 		}
 		if (personId !== user.personId && personHasUserAccount(locals.db, personId)) {
-			return fail(403, { error: 'That person is a Lodge member and manages their own notes.' });
+			return fail(403, {
+				errorKey: 'family.personManagesOwnNotes',
+				error: t(locals.locale, 'family.personManagesOwnNotes')
+			});
 		}
 		const body = asString(form.get('body'));
 		const effectiveDate = asString(form.get('effectiveDate')) || today().toString();
-		if (!body) return fail(400, { error: 'Note text is required.' });
+		if (!body) {
+			return fail(400, {
+				errorKey: 'family.noteTextRequired',
+				error: t(locals.locale, 'family.noteTextRequired')
+			});
+		}
 		try {
 			plainDate(effectiveDate);
 		} catch {
-			return fail(400, { error: 'A valid date is required.' });
+			return fail(400, {
+				errorKey: 'family.validDateRequired',
+				error: t(locals.locale, 'family.validDateRequired')
+			});
 		}
 		const id = insertKnowledge(locals.db, {
 			personId,
@@ -252,19 +311,35 @@ export const actions = {
 		const user = requireUser(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const knowledgeId = Number(asString(form.get('knowledgeId')));
 		const entry = getKnowledgeById(locals.db, knowledgeId);
 		if (!entry || !canAccessPerson(locals.db, user, entry.person_id)) {
-			return fail(404, { error: 'Note not found.' });
+			return fail(404, {
+				errorKey: 'family.noteNotFound',
+				error: t(locals.locale, 'family.noteNotFound')
+			});
 		}
 		const body = asString(form.get('body'));
 		const effectiveDate = asString(form.get('effectiveDate')) || entry.effective_date;
-		if (!body) return fail(400, { error: 'Note text is required.' });
+		if (!body) {
+			return fail(400, {
+				errorKey: 'family.noteTextRequired',
+				error: t(locals.locale, 'family.noteTextRequired')
+			});
+		}
 		try {
 			plainDate(effectiveDate);
 		} catch {
-			return fail(400, { error: 'A valid date is required.' });
+			return fail(400, {
+				errorKey: 'family.validDateRequired',
+				error: t(locals.locale, 'family.validDateRequired')
+			});
 		}
 		correctKnowledge(locals.db, knowledgeId, body, effectiveDate);
 		return { saved: true };
@@ -274,11 +349,19 @@ export const actions = {
 		const user = requireUser(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const knowledgeId = Number(asString(form.get('knowledgeId')));
 		const entry = getKnowledgeById(locals.db, knowledgeId);
 		if (!entry || !canAccessPerson(locals.db, user, entry.person_id)) {
-			return fail(404, { error: 'Note not found.' });
+			return fail(404, {
+				errorKey: 'family.noteNotFound',
+				error: t(locals.locale, 'family.noteNotFound')
+			});
 		}
 		retireKnowledge(locals.db, knowledgeId);
 		recordAudit(locals.db, {
