@@ -5,6 +5,7 @@
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+	import { createTranslator } from '$lib/i18n.js';
 
 	let { data, form } = $props();
 
@@ -15,6 +16,8 @@
 	let deleteTypedName = $state('');
 	let deleteDialog;
 	let toastKey = $state(0);
+
+	const t = $derived(createTranslator(data.locale));
 
 	const rows = $derived.by(() => {
 		const q = searchQuery.trim().toLowerCase();
@@ -64,34 +67,34 @@
 <svelte:window onkeydown={onKeydown} />
 
 <div class="brothers-page">
-	<h1>Brothers</h1>
+	<h1>{t('brothers.title')}</h1>
 	<p class="page-lead">
-		The brothers of our lodge. Families are private to each brother and the lodge officers.
+		{t('brothers.lead')}
 	</p>
 
 	{#if form?.error}
-		<p class="error" role="alert">{form.error}</p>
+		<p class="error" role="alert">{form.errorKey ? t(form.errorKey) : form.error}</p>
 	{/if}
 	{#if form?.saved}
 		{#key toastKey}
-			<Toast message="Brother record updated." duration={3500} />
+			<Toast message={t('brothers.updatedToast')} duration={3500} />
 		{/key}
 	{/if}
 
 	<div class="brothers-toolbar">
 		<div class="brothers-search">
-			<label class="muted-label" for="find-brother">Find a brother</label>
+			<label class="muted-label" for="find-brother">{t('brothers.findBrother')}</label>
 			<input
 				id="find-brother"
 				type="search"
 				bind:value={searchQuery}
-				placeholder="Search by name"
+				placeholder={t('brothers.searchPlaceholder')}
 			/>
 		</div>
 		{#if data.isAdmin}
 			<label class="sleeping-toggle">
 				<input type="checkbox" bind:checked={showSleeping} />
-				Include sleeping brothers
+				{t('brothers.includeSleeping')}
 			</label>
 		{/if}
 	</div>
@@ -100,11 +103,11 @@
 		<table use:sortableTable>
 			<thead>
 				<tr>
-					<th scope="col">Name</th>
-					<th scope="col">Birthday</th>
-					<th scope="col">Contact</th>
+					<th scope="col">{t('brothers.colName')}</th>
+					<th scope="col">{t('brothers.colBirthday')}</th>
+					<th scope="col">{t('brothers.colContact')}</th>
 					{#if data.isAdmin}
-						<th scope="col" class="actions-column">Actions</th>
+						<th scope="col" class="actions-column">{t('brothers.colActions')}</th>
 					{/if}
 				</tr>
 			</thead>
@@ -115,7 +118,7 @@
 							<div class="name-cell">
 								<span class="brother-name" class:sleeping={row.sleeping}>{row.name}</span>
 								{#if row.you}
-									<span class="pill you">You</span>
+									<span class="pill you">{t('brothers.you')}</span>
 								{/if}
 								{#if data.isAdmin && row.sleeping}
 									<span class="pill">{row.statusLabel}</span>
@@ -135,8 +138,8 @@
 									<a
 										class="icon-button"
 										href="/people/{row.id}"
-										aria-label="View {row.name}"
-										title="View brother and family"
+										aria-label={t('brothers.viewAria', { name: row.name })}
+										title={t('brothers.viewTitle')}
 									>
 										<Icon name="eye" />
 									</a>
@@ -144,8 +147,8 @@
 										type="button"
 										class="icon-button"
 										onclick={() => openEditPane(row)}
-										aria-label="Edit {row.name}"
-										title="Edit brother"
+										aria-label={t('brothers.editAria', { name: row.name })}
+										title={t('brothers.editTitle')}
 									>
 										<Icon name="edit" />
 									</button>
@@ -170,11 +173,11 @@
 											class:is-sleeping={row.sleeping}
 											aria-pressed={row.sleeping}
 											aria-label={row.sleeping
-												? `Mark ${row.name} active (wake from sleep)`
-												: `Mark ${row.name} as sleeping`}
+												? t('brothers.sleepAriaWake', { name: row.name })
+												: t('brothers.sleepAriaSleep', { name: row.name })}
 											title={row.sleeping
-												? 'Sleeping (click to reactivate)'
-												: 'Active (click to mark sleeping)'}
+												? t('brothers.sleepSleepingTitle')
+												: t('brothers.sleepActiveTitle')}
 										>
 											<Icon name="moon" />
 										</button>
@@ -183,8 +186,8 @@
 										type="button"
 										class="icon-button danger-icon-btn"
 										onclick={() => openDeleteModal(row)}
-										aria-label="Delete {row.name}"
-										title="Delete brother and family"
+										aria-label={t('brothers.deleteAria', { name: row.name })}
+										title={t('brothers.deleteTitle')}
 									>
 										<Icon name="trash" />
 									</button>
@@ -195,7 +198,7 @@
 				{:else}
 					<tr>
 						<td colspan={data.isAdmin ? 4 : 3} class="empty-brothers">
-							No brother matches that name.
+							{t('brothers.empty')}
 						</td>
 					</tr>
 				{/each}
@@ -204,8 +207,9 @@
 	</div>
 
 	<p class="brothers-count">
-		Showing {rows.length}
-		{rows.length === 1 ? 'brother' : 'brothers'}.
+		{rows.length === 1
+			? t('brothers.showingOne', { count: rows.length })
+			: t('brothers.showingMany', { count: rows.length })}
 	</p>
 </div>
 
@@ -213,26 +217,26 @@
 	<button
 		type="button"
 		class="slide-scrim"
-		aria-label="Close edit pane"
+		aria-label={t('brothers.close')}
 		onclick={closeEditPane}
 		transition:fade={{ duration: 140 }}
 	></button>
 	<aside
 		class="slide-pane"
-		aria-label="Edit {editTarget.name}"
+		aria-label={t('brothers.editAria', { name: editTarget.name })}
 		transition:fly={{ x: 360, duration: 180 }}
 	>
 		<div class="pane-header">
 			<div>
-				<h2>Edit brother</h2>
+				<h2>{t('brothers.editPaneTitle')}</h2>
 				<p class="muted" style="margin:0.15rem 0 0;font-size:0.875rem">{editTarget.name}</p>
 			</div>
 			<button
 				type="button"
 				class="icon-button"
 				onclick={closeEditPane}
-				aria-label="Close pane"
-				title="Close"
+				aria-label={t('brothers.close')}
+				title={t('brothers.close')}
 			>
 				<Icon name="close" />
 			</button>
@@ -256,23 +260,23 @@
 			<input type="hidden" name="userId" value={editTarget.userId} />
 
 			<div>
-				<label for="pane-fullName">Full name</label>
+				<label for="pane-fullName">{t('brothers.fullName')}</label>
 				<input id="pane-fullName" name="fullName" value={editTarget.fullName} required />
 			</div>
 
 			<div>
-				<label for="pane-email">Email (login)</label>
+				<label for="pane-email">{t('brothers.email')}</label>
 				<input id="pane-email" name="email" type="email" value={editTarget.email} required />
 			</div>
 
 			<div>
-				<label for="pane-phone">Phone</label>
+				<label for="pane-phone">{t('brothers.phone')}</label>
 				<input id="pane-phone" name="phone" type="tel" value={editTarget.phone} />
 			</div>
 
 			<div class="field-grid">
 				<div class="field">
-					<label for="pane-birth">Birth date</label>
+					<label for="pane-birth">{t('brothers.birthDate')}</label>
 					<input
 						id="pane-birth"
 						name="birthDate"
@@ -283,33 +287,35 @@
 					/>
 				</div>
 				<div class="field">
-					<label for="pane-gender">Gender</label>
+					<label for="pane-gender">{t('brothers.gender')}</label>
 					<select id="pane-gender" name="gender" value={editTarget.gender}>
-						<option value="MALE">Male</option>
-						<option value="FEMALE">Female</option>
-						<option value="OTHER">Other</option>
+						<option value="MALE">{t('brothers.male')}</option>
+						<option value="FEMALE">{t('brothers.female')}</option>
+						<option value="OTHER">{t('brothers.other')}</option>
 					</select>
 				</div>
 				<div class="field">
-					<label for="pane-role">Role</label>
+					<label for="pane-role">{t('brothers.role')}</label>
 					<select id="pane-role" name="role" value={editTarget.role ?? 'USER'}>
-						<option value="USER">Brother (USER)</option>
-						<option value="ADMIN">Superadmin (ADMIN)</option>
+						<option value="USER">{t('brothers.roleUser')}</option>
+						<option value="ADMIN">{t('brothers.roleAdmin')}</option>
 					</select>
 				</div>
 				<div class="field">
-					<label for="pane-status">Status</label>
+					<label for="pane-status">{t('brothers.status')}</label>
 					<select id="pane-status" name="status" value={editTarget.status ?? 'ACTIVE'}>
-						<option value="ACTIVE">Active</option>
-						<option value="INACTIVE">Sleeping</option>
-						<option value="DEPARTED">Departed</option>
+						<option value="ACTIVE">{t('brothers.active')}</option>
+						<option value="INACTIVE">{t('brothers.sleeping')}</option>
+						<option value="DEPARTED">{t('brothers.departed')}</option>
 					</select>
 				</div>
 			</div>
 
 			<div class="pane-footer">
-				<button type="button" class="secondary" onclick={closeEditPane}>Cancel</button>
-				<button type="submit">Save changes</button>
+				<button type="button" class="secondary" onclick={closeEditPane}
+					>{t('brothers.cancel')}</button
+				>
+				<button type="submit">{t('brothers.saveChanges')}</button>
 			</div>
 		</form>
 	</aside>
@@ -324,12 +330,12 @@
 	}}
 >
 	<div class="modal-heading">
-		<h2>Purge brother &amp; family?</h2>
+		<h2>{t('brothers.purgeTitle')}</h2>
 		<button
 			type="button"
 			class="icon-button"
 			onclick={closeDeleteModal}
-			aria-label="Cancel and close"
+			aria-label={t('brothers.cancel')}
 		>
 			<Icon name="close" />
 		</button>
@@ -338,16 +344,17 @@
 	{#if deleteTarget}
 		<div class="purge-warning-box">
 			<p style="margin:0 0 0.75rem">
-				You are about to permanently delete <strong>{deleteTarget.name}</strong>
-				and
+				{t('brothers.purgeWarningPart1')} <strong>{deleteTarget.name}</strong>
+				{t('brothers.purgeWarningPart2')}
 				<strong
 					>{deleteTarget.familyCount}
-					{deleteTarget.familyCount === 1 ? 'family member' : 'family members'}</strong
+					{deleteTarget.familyCount === 1
+						? t('brothers.familyWordOne')
+						: t('brothers.familyWordMany')}</strong
 				>.
 			</p>
 			<p style="margin:0">
-				By deleting this member, <strong>ALL his information — his and his family's</strong> — is
-				purged from the database as an action that <strong>cannot be reversed</strong>.
+				{t('brothers.purgeWarning2')}
 			</p>
 		</div>
 
@@ -371,7 +378,8 @@
 
 			<div>
 				<label for="confirm-brother-name">
-					Type <strong>{deleteTarget.fullName}</strong> to enable deletion:
+					{t('brothers.typePrompt')} <strong>{deleteTarget.fullName}</strong>
+					{t('brothers.toEnableDeletion')}
 				</label>
 				<input
 					id="confirm-brother-name"
@@ -385,9 +393,11 @@
 			</div>
 
 			<div class="modal-actions">
-				<button type="button" class="secondary" onclick={closeDeleteModal}>Cancel</button>
+				<button type="button" class="secondary" onclick={closeDeleteModal}
+					>{t('brothers.cancel')}</button
+				>
 				<button type="submit" class="danger" disabled={!canConfirmDelete}>
-					Delete permanently
+					{t('brothers.deletePermanently')}
 				</button>
 			</div>
 		</form>

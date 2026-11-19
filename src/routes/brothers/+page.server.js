@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { PERSON_STATUS, ROLES } from '$lib/constants.js';
 import { formatDayMonthLong } from '$lib/dates.js';
 import { honorificName } from '$lib/display.js';
+import { t } from '$lib/i18n.js';
 import { recordAudit } from '$lib/server/audit.js';
 import { requireAdmin, requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
@@ -36,7 +37,7 @@ export function load({ locals }) {
 		gender: row.gender,
 		birthDate: row.birth_date,
 		birthMonthDay: (row.birth_date || '').slice(5),
-		birthday: formatDayMonthLong(row.birth_date),
+		birthday: formatDayMonthLong(row.birth_date, locals.locale),
 		phone: row.phone || '',
 		email: row.email || '',
 		role: isAdmin ? row.role : undefined,
@@ -47,15 +48,16 @@ export function load({ locals }) {
 		statusLabel:
 			isAdmin && row.status !== 'ACTIVE'
 				? row.status === 'DEPARTED'
-					? 'Departed'
-					: 'Sleeping'
+					? t(locals.locale, 'brothers.departed')
+					: t(locals.locale, 'brothers.sleeping')
 				: null
 	}));
 
 	return {
 		csrf: locals.csrf,
 		isAdmin,
-		brothers
+		brothers,
+		locale: locals.locale
 	};
 }
 
@@ -65,12 +67,27 @@ export const actions = {
 		const admin = requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const userId = Number(asString(form.get('userId')));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'brothers.notFound',
+				error: t(locals.locale, 'brothers.notFound')
+			});
+		}
 		const role = asString(form.get('role')).toUpperCase() || user.role;
-		if (!isValidRole(role)) return fail(400, { error: 'Invalid role.' });
+		if (!isValidRole(role)) {
+			return fail(400, {
+				errorKey: 'brothers.invalidRole',
+				error: t(locals.locale, 'brothers.invalidRole')
+			});
+		}
 
 		const parsed = validatePersonInput({
 			fullName: form.get('fullName'),
@@ -82,7 +99,10 @@ export const actions = {
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
 		if (!parsed.value.email || !isValidEmail(parsed.value.email)) {
-			return fail(400, { error: 'A valid email login is required.' });
+			return fail(400, {
+				errorKey: 'brothers.emailRequired',
+				error: t(locals.locale, 'brothers.emailRequired')
+			});
 		}
 		parsed.value.email = normalizeEmail(parsed.value.email);
 
@@ -90,11 +110,17 @@ export const actions = {
 			user.id === admin.id &&
 			(role !== ROLES.ADMIN || parsed.value.status !== PERSON_STATUS.ACTIVE)
 		) {
-			return fail(400, { error: 'You cannot remove your own administrator access.' });
+			return fail(400, {
+				errorKey: 'brothers.cannotRemoveOwnAdmin',
+				error: t(locals.locale, 'brothers.cannotRemoveOwnAdmin')
+			});
 		}
 		const duplicate = getPersonByEmail(locals.db, parsed.value.email);
 		if (duplicate && duplicate.id !== user.person_id) {
-			return fail(400, { error: 'Another person already uses that email address.' });
+			return fail(400, {
+				errorKey: 'brothers.emailInUse',
+				error: t(locals.locale, 'brothers.emailInUse')
+			});
 		}
 
 		const save = locals.db.transaction(() => {
@@ -118,12 +144,25 @@ export const actions = {
 		const admin = requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const userId = Number(asString(form.get('userId')));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'brothers.notFound',
+				error: t(locals.locale, 'brothers.notFound')
+			});
+		}
 		if (user.id === admin.id && user.person_status === PERSON_STATUS.ACTIVE) {
-			return fail(400, { error: 'You cannot mark your own account as sleeping.' });
+			return fail(400, {
+				errorKey: 'brothers.cannotSleepOwn',
+				error: t(locals.locale, 'brothers.cannotSleepOwn')
+			});
 		}
 		const nextStatus =
 			user.person_status === PERSON_STATUS.ACTIVE ? PERSON_STATUS.INACTIVE : PERSON_STATUS.ACTIVE;
@@ -144,18 +183,34 @@ export const actions = {
 		const admin = requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
+		if (csrf) {
+			return fail(403, {
+				errorKey: 'auth.invalidCsrf',
+				error: t(locals.locale, 'auth.invalidCsrf')
+			});
+		}
 		const userId = Number(asString(form.get('userId')));
 		const typedName = asString(form.get('confirmName'));
 		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'Brother not found.' });
+		if (!user) {
+			return fail(404, {
+				errorKey: 'brothers.notFound',
+				error: t(locals.locale, 'brothers.notFound')
+			});
+		}
 		if (user.id === admin.id) {
-			return fail(400, { error: 'You cannot delete your own account.' });
+			return fail(400, {
+				errorKey: 'brothers.cannotDeleteOwn',
+				error: t(locals.locale, 'brothers.cannotDeleteOwn')
+			});
 		}
 		const terminology = locals.lodge?.terminology ?? {};
 		const expectedDisplay = honorificName(user, terminology);
 		if (typedName !== expectedDisplay && typedName !== user.full_name) {
-			return fail(400, { error: 'Typed name did not match the brother’s name.' });
+			return fail(400, {
+				errorKey: 'brothers.nameMismatch',
+				error: t(locals.locale, 'brothers.nameMismatch')
+			});
 		}
 		const result = purgeBrotherAndFamily(locals.db, userId);
 		recordAudit(locals.db, {
