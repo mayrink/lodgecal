@@ -78,6 +78,7 @@
   - Localized all server action validation and error responses (`errorKey` + `error` using active locale) for `createBrother`, `updateBrother`, `toggleSleep`, `resetPassword`, `deleteBrother`, `addFamilyMember`, `updateFamilyMember`, `removeFamilyMember`, `addNote`, `editNote`.
 
 ### ✅ Batch 5B: Admin Events & Settings Tabs (`/admin`)
+* **Commit:** `cb837ea`
 * **Files modified:** `src/routes/admin/+page.svelte`, `src/routes/admin/+page.server.js`, `src/lib/locales/*.json`.
 * **Summary:**
   - Localized lodge events list, archive checkbox, "New event" inline form, and event row items.
@@ -88,10 +89,16 @@
   - Translated system event types while cleanly preserving custom lodge event categories via `translateEventTypeLabel()`.
   - Localized server action validation and error responses across `createEvent`, `updateEvent`, `archiveEvent`, `reactivateEvent`, `createEventType`, `updateEventType`, `toggleEventType`, and `saveSettings`.
 
+### ✅ Batch 6: Key Parity Unit Test & Final Verification
+* **Files modified:** `src/lib/i18n.test.js`, `PRODUCT.md`, `README.md`, `documentation/localization-status.md`.
+* **Summary:**
+  - Created automated unit test suite in `src/lib/i18n.test.js` covering locale discovery, resolution, fallback order, parameter interpolation, and custom event type labeling.
+  - Added recursive key-parity tests asserting 100% dictionary key equivalence between `en.json`, `pt-BR.json`, and `es.json` (404 keys each, 0 missing, 0 extra).
+  - Added interpolation placeholder assertion verifying that variable tokens (e.g. `{name}`, `{date}`) match across all locales.
+  - Updated `PRODUCT.md` and `README.md` to record that localization across Brazilian Portuguese, English, and Spanish is fully completed.
+
 ---
 
-## 3. Remaining Roadmap
+## 3. Localization Status: COMPLETE ✅
 
-* **Batch 6: Key Parity Unit Test & Final Verification**
-  - Unit test in `vitest` asserting 100% key parity across `en.json`, `pt-BR.json`, and `es.json`.
-  - Full test suite, linter, format check, and updating `PRODUCT.md` / `README.md`.
+All UI surfaces, forms, drawers, modals, error messages, date formatters, and automated verification tests are in place. Full test suite, linter, formatting, and Svelte diagnostics pass with 0 errors.

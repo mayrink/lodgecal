@@ -1,8 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test('first-run setup, login, upcoming birthdays, family, brothers actions, and admin', async ({
-	page
+	page,
+	context
 }) => {
+	await context.addCookies([
+		{ name: 'lodgecal_locale', value: 'en', domain: '127.0.0.1', path: '/' }
+	]);
 	await page.goto('/setup');
 	const heading = page.locator('h1');
 	await expect(heading).toBeVisible();
