@@ -491,14 +491,14 @@
 		<section class="admin-section">
 			<div class="admin-bar">
 				<div class="admin-bar-left">
-					<p class="admin-counts">Events appear beside the birthday list for every brother.</p>
+					<p class="admin-counts">{t('admin.eventsLead')}</p>
 					<label>
 						<input type="checkbox" bind:checked={showArchivedEvents} />
-						Show archived events
+						{t('admin.showArchivedEvents')}
 					</label>
 				</div>
 				<button type="button" class="accent" onclick={() => (newEventOpen = !newEventOpen)}>
-					{newEventOpen ? 'Close' : 'New event'}
+					{newEventOpen ? t('admin.close') : t('admin.newEvent')}
 				</button>
 			</div>
 
@@ -519,21 +519,21 @@
 						};
 					}}
 				>
-					<h2>New event</h2>
+					<h2>{t('admin.newEvent')}</h2>
 					<input type="hidden" name="csrf" value={data.csrf} />
 					<div class="admin-form-row">
 						<div class="f-col-2">
-							<label class="muted-label" for="ev-title">Title</label>
+							<label class="muted-label" for="ev-title">{t('admin.eventTitle')}</label>
 							<input
 								id="ev-title"
 								name="title"
 								type="text"
-								placeholder="e.g. Regular meeting, Initiation of Bro. Silva"
+								placeholder={t('admin.eventTitlePlaceholder')}
 								required
 							/>
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="ev-type">Category</label>
+							<label class="muted-label" for="ev-type">{t('admin.category')}</label>
 							<select id="ev-type" name="eventTypeId" bind:value={selectedEventTypeId} required>
 								{#each data.types as t}
 									<option value={t.id}>{t.label}</option>
@@ -541,11 +541,11 @@
 							</select>
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="ev-date">Date</label>
+							<label class="muted-label" for="ev-date">{t('admin.date')}</label>
 							<input id="ev-date" name="isoDate" type="date" required />
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="ev-repeats">Repeats</label>
+							<label class="muted-label" for="ev-repeats">{t('admin.repeats')}</label>
 							<label class="toggle-switch" for="ev-repeats">
 								<input
 									id="ev-repeats"
@@ -554,30 +554,32 @@
 									disabled={!canNewEventRecur}
 									checked={false}
 								/>
-								<span>{canNewEventRecur ? 'Repeats yearly' : 'One-time milestone'}</span>
+								<span
+									>{canNewEventRecur ? t('admin.repeatsYearly') : t('admin.oneTimeMilestone')}</span
+								>
 							</label>
 						</div>
 						<div class="f-col-1">
-							<label class="muted-label" for="ev-person">Related person (optional)</label>
+							<label class="muted-label" for="ev-person">{t('admin.relatedPerson')}</label>
 							<input
 								id="ev-person"
 								name="personName"
 								list="lodge-people-list"
-								placeholder="e.g. Bro. Name"
+								placeholder={t('admin.relatedPersonPlaceholder')}
 							/>
 						</div>
 						<div class="f-col-2">
-							<label class="muted-label" for="ev-details">Time / details (optional)</label>
+							<label class="muted-label" for="ev-details">{t('admin.eventDetails')}</label>
 							<input
 								id="ev-details"
 								name="details"
 								type="text"
-								placeholder="e.g. 7:30 pm · Fellowship supper after"
+								placeholder={t('admin.eventDetailsPlaceholder')}
 							/>
 						</div>
 					</div>
 					<div class="create-brother-foot">
-						<button type="submit">Save event</button>
+						<button type="submit">{t('admin.saveEvent')}</button>
 					</div>
 				</form>
 			{/if}
@@ -593,7 +595,7 @@
 									>
 									<span class="pill">{ev.type_label}</span>
 									{#if ev.status !== 'ACTIVE'}
-										<span class="pill">Archived</span>
+										<span class="pill">{t('admin.archived')}</span>
 									{/if}
 								</div>
 								<div class="brother-meta-line">
@@ -613,19 +615,23 @@
 										editSelectedEventTypeId = ev.event_type_id;
 									}}
 								>
-									{editEventId === ev.id ? 'Close' : 'Edit'}
+									{editEventId === ev.id ? t('admin.close') : t('admin.editBtn')}
 								</button>
 								{#if ev.status === 'ACTIVE'}
 									<form method="POST" action="?/archiveEvent" use:enhance>
 										<input type="hidden" name="csrf" value={data.csrf} />
 										<input type="hidden" name="eventId" value={ev.id} />
-										<button type="submit" class="danger-outline action-btn"> Delete </button>
+										<button type="submit" class="danger-outline action-btn">
+											{t('admin.deleteBtn')}
+										</button>
 									</form>
 								{:else}
 									<form method="POST" action="?/reactivateEvent" use:enhance>
 										<input type="hidden" name="csrf" value={data.csrf} />
 										<input type="hidden" name="eventId" value={ev.id} />
-										<button type="submit" class="secondary action-btn"> Reactivate </button>
+										<button type="submit" class="secondary action-btn">
+											{t('admin.reactivate')}
+										</button>
 									</form>
 								{/if}
 							</div>
@@ -641,11 +647,15 @@
 									<input type="hidden" name="id" value={ev.id} />
 									<div class="admin-form-row">
 										<div class="f-col-2">
-											<label class="muted-label" for="ed-ev-title-{ev.id}">Title</label>
+											<label class="muted-label" for="ed-ev-title-{ev.id}"
+												>{t('admin.eventTitle')}</label
+											>
 											<input id="ed-ev-title-{ev.id}" name="title" value={ev.title} required />
 										</div>
 										<div class="f-col-1">
-											<label class="muted-label" for="ed-ev-type-{ev.id}">Category</label>
+											<label class="muted-label" for="ed-ev-type-{ev.id}"
+												>{t('admin.category')}</label
+											>
 											<select
 												id="ed-ev-type-{ev.id}"
 												name="eventTypeId"
@@ -657,7 +667,7 @@
 											</select>
 										</div>
 										<div class="f-col-1">
-											<label class="muted-label" for="ed-ev-date-{ev.id}">Date</label>
+											<label class="muted-label" for="ed-ev-date-{ev.id}">{t('admin.date')}</label>
 											<input
 												id="ed-ev-date-{ev.id}"
 												name="isoDate"
@@ -667,7 +677,8 @@
 											/>
 										</div>
 										<div class="f-col-1">
-											<label class="muted-label" for="ed-ev-rep-{ev.id}">Repeats</label>
+											<label class="muted-label" for="ed-ev-rep-{ev.id}">{t('admin.repeats')}</label
+											>
 											<label class="toggle-switch" for="ed-ev-rep-{ev.id}">
 												<input
 													id="ed-ev-rep-{ev.id}"
@@ -678,13 +689,15 @@
 												/>
 												<span
 													>{editType?.allows_recurrence
-														? 'Repeats yearly'
-														: 'One-time milestone'}</span
+														? t('admin.repeatsYearly')
+														: t('admin.oneTimeMilestone')}</span
 												>
 											</label>
 										</div>
 										<div class="f-col-1">
-											<label class="muted-label" for="ed-ev-person-{ev.id}">Related person</label>
+											<label class="muted-label" for="ed-ev-person-{ev.id}"
+												>{t('admin.relatedPerson')}</label
+											>
 											<input
 												id="ed-ev-person-{ev.id}"
 												name="personName"
@@ -693,14 +706,16 @@
 											/>
 										</div>
 										<div class="f-col-2">
-											<label class="muted-label" for="ed-ev-details-{ev.id}">Time / details</label>
+											<label class="muted-label" for="ed-ev-details-{ev.id}"
+												>{t('admin.eventDetails')}</label
+											>
 											<input id="ed-ev-details-{ev.id}" name="details" value={ev.details} />
 										</div>
 									</div>
 									<div class="drawer-actions-bar">
-										<button type="submit">Save changes</button>
+										<button type="submit">{t('admin.saveChanges')}</button>
 										<button type="button" class="secondary" onclick={() => (editEventId = null)}>
-											Cancel
+											{t('admin.cancel')}
 										</button>
 									</div>
 								</form>
@@ -708,7 +723,7 @@
 						{/if}
 					</div>
 				{:else}
-					<div class="empty-admin-rows">No events yet.</div>
+					<div class="empty-admin-rows">{t('admin.noEventsYet')}</div>
 				{/each}
 			</div>
 
@@ -718,22 +733,23 @@
 					class="secondary"
 					onclick={() => (showEventCategories = !showEventCategories)}
 				>
-					{showEventCategories ? 'Hide event categories' : 'Manage custom event categories'}
+					{showEventCategories ? t('admin.hideCategories') : t('admin.manageCategories')}
 				</button>
 
 				{#if showEventCategories}
 					<div class="surface-card categories-panel">
-						<h3>Event categories</h3>
+						<h3>{t('admin.categoriesTitle')}</h3>
 						<p class="muted" style="margin:0.25rem 0 1rem;font-size:0.875rem">
-							System categories (Initiation, Elevation, Exaltation, Wedding anniversary, Lodge
-							anniversary, Other) are built in. You can add custom categories for your lodge below.
+							{t('admin.categoriesSub')}
 						</p>
 						<div class="categories-chips">
 							{#each data.allTypes as t (t.id)}
 								<div class="category-chip" class:sleeping={!t.is_active}>
 									<strong>{t.label}</strong>
 									<span class="muted"
-										>({t.allows_recurrence ? 'can repeat annually' : 'one-time only'})</span
+										>({t.allows_recurrence
+											? t('admin.canRepeatAnnually')
+											: t('admin.oneTimeOnly')})</span
 									>
 									{#if !t.is_system}
 										<form method="POST" action="?/toggleEventType" use:enhance>
@@ -743,9 +759,11 @@
 											<button
 												type="submit"
 												class="tag-remove-btn"
-												title={t.is_active ? 'Archive category' : 'Reactivate category'}
+												title={t.is_active
+													? t('admin.archiveCategoryTitle')
+													: t('admin.restoreCategoryTitle')}
 											>
-												{t.is_active ? '×' : 'Restore'}
+												{t.is_active ? '×' : t('admin.restore')}
 											</button>
 										</form>
 									{/if}
@@ -766,19 +784,19 @@
 						>
 							<input type="hidden" name="csrf" value={data.csrf} />
 							<div class="f-col-2">
-								<label class="muted-label" for="new-cat-label">New category name</label>
+								<label class="muted-label" for="new-cat-label">{t('admin.newCategoryName')}</label>
 								<input
 									id="new-cat-label"
 									name="label"
-									placeholder="e.g. Festive board, Installation"
+									placeholder={t('admin.newCategoryPlaceholder')}
 									required
 								/>
 							</div>
 							<label>
 								<input type="checkbox" name="allowsRecurrence" checked />
-								Allows annual recurrence
+								{t('admin.allowsRecurrence')}
 							</label>
-							<button type="submit" class="action-btn">Add category</button>
+							<button type="submit" class="action-btn">{t('admin.addCategory')}</button>
 						</form>
 					</div>
 				{/if}
@@ -792,13 +810,12 @@
 				<input type="hidden" name="csrf" value={data.csrf} />
 
 				<div class="surface-card gold-top settings-card">
-					<h2>Birthday window</h2>
+					<h2>{t('admin.windowTitle')}</h2>
 					<p class="muted" style="margin:0 0 1.5rem;font-size:0.9375rem">
-						How far ahead brothers see upcoming birthdays by default. They can still look 4 to 8
-						weeks ahead on the list.
+						{t('admin.windowSub')}
 					</p>
 					<label for="weeks-range">
-						Default: <strong>{weeksValue} weeks</strong>
+						{t('admin.defaultWeeks', { weeks: weeksValue })}
 					</label>
 					<input
 						id="weeks-range"
@@ -810,40 +827,39 @@
 						bind:value={sliderWeeks}
 					/>
 					<div class="range-marks">
-						<span>4 weeks</span>
-						<span>8 weeks</span>
-						<span>12 weeks</span>
+						<span>{t('admin.weeksLabel', { weeks: 4 })}</span>
+						<span>{t('admin.weeksLabel', { weeks: 8 })}</span>
+						<span>{t('admin.weeksLabel', { weeks: 12 })}</span>
 					</div>
 					<div class="until-preview">
-						With {weeksValue} weeks, brothers will see birthdays up to
-						<strong>{untilPreview}</strong>.
+						{t('admin.untilPreview', { weeks: weeksValue, date: untilPreview })}
 					</div>
 				</div>
 
 				<div class="surface-card settings-card">
-					<h2>Lodge identity &amp; terminology</h2>
+					<h2>{t('admin.identityTitle')}</h2>
 					<p class="muted" style="margin:0 0 1.25rem;font-size:0.9375rem">
-						Displayed in the navigation bar, sign-in screen, and member relationship labels.
+						{t('admin.identitySub')}
 					</p>
 					<div class="field-grid">
 						<div class="field">
-							<label for="s-name">Lodge name</label>
+							<label for="s-name">{t('admin.lodgeName')}</label>
 							<input id="s-name" name="name" value={data.settings.name} required />
 						</div>
 						<div class="field">
-							<label for="s-number">Number</label>
+							<label for="s-number">{t('admin.number')}</label>
 							<input id="s-number" name="number" value={data.settings.number} />
 						</div>
 						<div class="field">
-							<label for="s-obedience">Obedience</label>
+							<label for="s-obedience">{t('admin.obedience')}</label>
 							<input id="s-obedience" name="obedience" value={data.settings.obedience} />
 						</div>
 						<div class="field">
-							<label for="s-logo">Logo URL (optional)</label>
+							<label for="s-logo">{t('admin.logoUrl')}</label>
 							<input id="s-logo" name="logoUrl" value={data.settings.logoUrl} />
 						</div>
 						<div class="field">
-							<label for="s-email">Contact email</label>
+							<label for="s-email">{t('admin.contactEmail')}</label>
 							<input
 								id="s-email"
 								name="contactEmail"
@@ -852,32 +868,32 @@
 							/>
 						</div>
 						<div class="field">
-							<label for="s-phone">Contact phone</label>
+							<label for="s-phone">{t('admin.contactPhone')}</label>
 							<input id="s-phone" name="contactPhone" value={data.settings.contactPhone} />
 						</div>
 						<div class="field field-full">
-							<label for="s-address">Address</label>
+							<label for="s-address">{t('admin.address')}</label>
 							<textarea id="s-address" name="address" rows="2">{data.settings.address}</textarea>
 						</div>
 						<div class="field">
-							<label for="t-bro">Brother prefix</label>
+							<label for="t-bro">{t('admin.brotherPrefix')}</label>
 							<input id="t-bro" name="termBrother" value={data.settings.terminology.brother} />
 						</div>
 						<div class="field">
-							<label for="t-sp">Spouse label</label>
+							<label for="t-sp">{t('admin.spouseLabel')}</label>
 							<input id="t-sp" name="termSpouse" value={data.settings.terminology.spouse} />
 						</div>
 						<div class="field">
-							<label for="t-son">Son label</label>
+							<label for="t-son">{t('admin.sonLabel')}</label>
 							<input id="t-son" name="termSon" value={data.settings.terminology.son} />
 						</div>
 						<div class="field">
-							<label for="t-dau">Daughter label</label>
+							<label for="t-dau">{t('admin.daughterLabel')}</label>
 							<input id="t-dau" name="termDaughter" value={data.settings.terminology.daughter} />
 						</div>
 					</div>
 					<div style="margin-top:1.5rem">
-						<button type="submit">Save settings</button>
+						<button type="submit">{t('admin.saveSettings')}</button>
 					</div>
 				</div>
 			</form>

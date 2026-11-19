@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { t } from '$lib/i18n.js';
+import { t, translateEventTypeLabel } from '$lib/i18n.js';
 import { DEFAULT_UPCOMING_WEEKS, PERSON_STATUS, RELATIONSHIPS, ROLES } from '$lib/constants.js';
 import {
 	addWeeks,
@@ -186,12 +186,18 @@ export function load({ locals, url }) {
 
 	const events = listEvents(locals.db).map((e) => ({
 		...e,
+		type_label: translateEventTypeLabel(locals.locale, e.type_key, e.type_label),
 		dateFormatted: formatDateShortYear(e.iso_date, locals.locale),
 		recurringBool: Boolean(e.recurring),
-		repLabel: e.recurring ? 'Every year' : 'One time'
+		repLabel: e.recurring
+			? t(locals.locale, 'admin.everyYear')
+			: t(locals.locale, 'admin.oneTimeMilestone')
 	}));
 
-	const allTypes = listEventTypes(locals.db);
+	const allTypes = listEventTypes(locals.db).map((t) => ({
+		...t,
+		label: translateEventTypeLabel(locals.locale, t.key, t.label)
+	}));
 	const activeTypes = allTypes.filter((t) => !t.derived && t.is_active);
 	const allPeopleNames = listPeople(locals.db, { includeInactive: false }).map((p) => p.full_name);
 
@@ -674,10 +680,25 @@ export const actions = {
 		const recurring =
 			asString(form.get('recurring')) === 'on' || asString(form.get('repeats')) === 'annual';
 
-		if (!title) return fail(400, { error: 'Event title is required.' });
-		if (!isValidIsoDate(isoDate)) return fail(400, { error: 'A valid date is required.' });
+		if (!title) {
+			return fail(400, {
+				errorKey: 'admin.errors.eventTitleRequired',
+				error: t(locals.locale, 'admin.errors.eventTitleRequired')
+			});
+		}
+		if (!isValidIsoDate(isoDate)) {
+			return fail(400, {
+				errorKey: 'admin.errors.validDateRequired',
+				error: t(locals.locale, 'admin.errors.validDateRequired')
+			});
+		}
 		const type = getEventType(locals.db, eventTypeId);
-		if (!type || type.derived) return fail(400, { error: 'Invalid event type.' });
+		if (!type || type.derived) {
+			return fail(400, {
+				errorKey: 'admin.errors.invalidEventType',
+				error: t(locals.locale, 'admin.errors.invalidEventType')
+			});
+		}
 
 		const created = createEvent(locals.db, {
 			eventTypeId,
@@ -713,10 +734,25 @@ export const actions = {
 		const recurring =
 			asString(form.get('recurring')) === 'on' || asString(form.get('repeats')) === 'annual';
 
-		if (!title) return fail(400, { error: 'Event title is required.' });
-		if (!isValidIsoDate(isoDate)) return fail(400, { error: 'A valid date is required.' });
+		if (!title) {
+			return fail(400, {
+				errorKey: 'admin.errors.eventTitleRequired',
+				error: t(locals.locale, 'admin.errors.eventTitleRequired')
+			});
+		}
+		if (!isValidIsoDate(isoDate)) {
+			return fail(400, {
+				errorKey: 'admin.errors.validDateRequired',
+				error: t(locals.locale, 'admin.errors.validDateRequired')
+			});
+		}
 		const type = getEventType(locals.db, eventTypeId);
-		if (!type || type.derived) return fail(400, { error: 'Invalid event type.' });
+		if (!type || type.derived) {
+			return fail(400, {
+				errorKey: 'admin.errors.invalidEventType',
+				error: t(locals.locale, 'admin.errors.invalidEventType')
+			});
+		}
 
 		const updated = updateEvent(
 			locals.db,
@@ -778,7 +814,12 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const label = asString(form.get('label'));
-		if (!label) return fail(400, { error: 'Category label is required.' });
+		if (!label) {
+			return fail(400, {
+				errorKey: 'admin.errors.categoryLabelRequired',
+				error: t(locals.locale, 'admin.errors.categoryLabelRequired')
+			});
+		}
 		const key = slugKey(label);
 		try {
 			const id = insertEventType(locals.db, {
@@ -795,7 +836,10 @@ export const actions = {
 				summary: `Created event type ${label}`
 			});
 		} catch {
-			return fail(400, { error: 'An event category with that name already exists.' });
+			return fail(400, {
+				errorKey: 'admin.errors.categoryAlreadyExists',
+				error: t(locals.locale, 'admin.errors.categoryAlreadyExists')
+			});
 		}
 		return { saved: true };
 	},
@@ -807,7 +851,12 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('id')));
 		const label = asString(form.get('label'));
-		if (!label) return fail(400, { error: 'Category label is required.' });
+		if (!label) {
+			return fail(400, {
+				errorKey: 'admin.errors.categoryLabelRequired',
+				error: t(locals.locale, 'admin.errors.categoryLabelRequired')
+			});
+		}
 		updateEventType(locals.db, id, {
 			label,
 			allowsRecurrence: asString(form.get('allowsRecurrence')) === 'on'
@@ -849,7 +898,10 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const upcomingWeeks = Number(asString(form.get('upcomingWeeks')) || DEFAULT_UPCOMING_WEEKS);
 		if (!isValidUpcomingWeeks(upcomingWeeks)) {
-			return fail(400, { error: 'Upcoming window must be between 1 and 52 weeks.' });
+			return fail(400, {
+				errorKey: 'admin.errors.invalidUpcomingWeeks',
+				error: t(locals.locale, 'admin.errors.invalidUpcomingWeeks')
+			});
 		}
 		const current = getLodgeSettings(locals.db);
 		const next = {

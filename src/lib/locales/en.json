@@ -382,14 +382,20 @@
 		"newCategoryPlaceholder": "e.g. Festive board, Installation",
 		"allowsRecurrence": "Allows annual recurrence",
 		"addCategory": "Add category",
+		"archive": "Archive",
+		"restore": "Restore",
+		"archiveCategoryTitle": "Archive category",
+		"restoreCategoryTitle": "Reactivate category",
 		"windowTitle": "Birthday window",
-		"windowSub": "How far ahead brothers see upcoming birthdays by default.",
+		"windowSub": "How far ahead brothers see upcoming birthdays by default. They can still look 4 to 8 weeks ahead on the list.",
 		"defaultWeeks": "Default: {weeks} weeks",
 		"weeksLabel": "{weeks} weeks",
 		"untilPreview": "With {weeks} weeks, brothers will see birthdays up to {date}.",
 		"identityTitle": "Lodge identity & terminology",
 		"identitySub": "Displayed in the navigation bar, sign-in screen, and member relationship labels.",
+		"lodgeName": "Lodge name",
 		"number": "Number",
+		"obedience": "Obedience",
 		"logoUrl": "Logo URL (optional)",
 		"contactEmail": "Contact email",
 		"contactPhone": "Contact phone",
@@ -413,7 +419,12 @@
 			"missingMembership": "Missing membership.",
 			"noteRequired": "Note text is required.",
 			"validDateRequired": "A valid date is required.",
-			"noteNotFound": "Note not found."
+			"noteNotFound": "Note not found.",
+			"eventTitleRequired": "Event title is required.",
+			"invalidEventType": "Invalid event type.",
+			"categoryLabelRequired": "Category label is required.",
+			"categoryAlreadyExists": "An event category with that name already exists.",
+			"invalidUpcomingWeeks": "Upcoming window must be between 1 and 52 weeks."
 		}
 	}
 }

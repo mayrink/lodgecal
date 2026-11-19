@@ -65,6 +65,7 @@
   - Localized `/me` profile view.
 
 ### ✅ Batch 5A: Admin Members & Families Tab (`/admin`)
+* **Commit:** `7fadb94`
 * **Files modified:** `src/routes/admin/+page.svelte`, `src/routes/admin/+page.server.js`, `src/lib/locales/*.json`.
 * **Summary:**
   - Localized tab navigation list and tab headers (`Brothers and families`, `Lodge events`, `Settings`).
@@ -76,12 +77,21 @@
   - Localized modal dialog for deleting brothers and removing household members.
   - Localized all server action validation and error responses (`errorKey` + `error` using active locale) for `createBrother`, `updateBrother`, `toggleSleep`, `resetPassword`, `deleteBrother`, `addFamilyMember`, `updateFamilyMember`, `removeFamilyMember`, `addNote`, `editNote`.
 
+### ✅ Batch 5B: Admin Events & Settings Tabs (`/admin`)
+* **Files modified:** `src/routes/admin/+page.svelte`, `src/routes/admin/+page.server.js`, `src/lib/locales/*.json`.
+* **Summary:**
+  - Localized lodge events list, archive checkbox, "New event" inline form, and event row items.
+  - Localized event drawer edit form, recurrence toggle labels, date formatting, and delete/reactivate actions.
+  - Localized custom event categories manager, category chips, recurrence tags, and "Add category" form.
+  - Localized Birthday window slider settings card, default weeks labels, and reactive preview string.
+  - Localized Lodge identity & terminology settings panel (lodge name, number, obedience, logo URL, contact email/phone, address, brother prefix, spouse/son/daughter labels).
+  - Translated system event types while cleanly preserving custom lodge event categories via `translateEventTypeLabel()`.
+  - Localized server action validation and error responses across `createEvent`, `updateEvent`, `archiveEvent`, `reactivateEvent`, `createEventType`, `updateEventType`, `toggleEventType`, and `saveSettings`.
+
 ---
 
 ## 3. Remaining Roadmap
 
-* **Batch 5B: Admin Events & Settings Tabs (`/admin`)**
-  - Lodge events table, event modal, custom categories manager, lookahead window slider, lodge identity & terminology settings.
 * **Batch 6: Key Parity Unit Test & Final Verification**
   - Unit test in `vitest` asserting 100% key parity across `en.json`, `pt-BR.json`, and `es.json`.
   - Full test suite, linter, format check, and updating `PRODUCT.md` / `README.md`.

@@ -382,14 +382,20 @@
 		"newCategoryPlaceholder": "ex.: Banquete ritualístico, Instalação",
 		"allowsRecurrence": "Permite repetição anual",
 		"addCategory": "Adicionar categoria",
+		"archive": "Arquivar",
+		"restore": "Restaurar",
+		"archiveCategoryTitle": "Arquivar categoria",
+		"restoreCategoryTitle": "Reativar categoria",
 		"windowTitle": "Janela de aniversários",
-		"windowSub": "Com quantas semanas de antecedência os irmãos veem os próximos aniversários.",
+		"windowSub": "Com quantas semanas de antecedência os irmãos veem os próximos aniversários. Eles ainda poderão ver de 4 a 8 semanas na lista.",
 		"defaultWeeks": "Padrão: {weeks} semanas",
 		"weeksLabel": "{weeks} semanas",
 		"untilPreview": "Com {weeks} semanas, os irmãos verão aniversários até {date}.",
 		"identityTitle": "Identidade da Loja e terminologia",
 		"identitySub": "Exibidos na barra de navegação, tela de login e rótulos de parentesco.",
+		"lodgeName": "Nome da Loja",
 		"number": "Número",
+		"obedience": "Potência / Obediência",
 		"logoUrl": "URL do logotipo (opcional)",
 		"contactEmail": "E-mail de contato",
 		"contactPhone": "Telefone de contato",
@@ -413,7 +419,12 @@
 			"missingMembership": "Vínculo familiar não encontrado.",
 			"noteRequired": "O texto da nota é obrigatório.",
 			"validDateRequired": "Uma data válida é obrigatória.",
-			"noteNotFound": "Nota não encontrada."
+			"noteNotFound": "Nota não encontrada.",
+			"eventTitleRequired": "O título do evento é obrigatório.",
+			"invalidEventType": "Tipo de evento inválido.",
+			"categoryLabelRequired": "O nome da categoria é obrigatório.",
+			"categoryAlreadyExists": "Já existe uma categoria de evento com esse nome.",
+			"invalidUpcomingWeeks": "A janela de antecedência deve ter entre 1 e 52 semanas."
 		}
 	}
 }

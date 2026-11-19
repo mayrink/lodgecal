@@ -382,14 +382,20 @@
 		"newCategoryPlaceholder": "ej.: Banquete ritual, Instalación",
 		"allowsRecurrence": "Permite repetición anual",
 		"addCategory": "Añadir categoría",
+		"archive": "Archivar",
+		"restore": "Restaurar",
+		"archiveCategoryTitle": "Archivar categoría",
+		"restoreCategoryTitle": "Reactivar categoría",
 		"windowTitle": "Ventana de cumpleaños",
-		"windowSub": "Con cuántas semanas de anticipación ven los hermanos los próximos cumpleaños.",
+		"windowSub": "Con cuántas semanas de anticipación ven los hermanos los próximos cumpleaños. Aún podrán ver de 4 a 8 semanas en la lista.",
 		"defaultWeeks": "Predeterminado: {weeks} semanas",
 		"weeksLabel": "{weeks} semanas",
 		"untilPreview": "Con {weeks} semanas, los hermanos verán cumpleaños hasta el {date}.",
 		"identityTitle": "Identidad de la Logia y terminología",
 		"identitySub": "Mostrados en la barra de navegación, pantalla de acceso y etiquetas de parentesco.",
+		"lodgeName": "Nombre de la Logia",
 		"number": "Número",
+		"obedience": "Obediencia",
 		"logoUrl": "URL del logotipo (opcional)",
 		"contactEmail": "Correo de contacto",
 		"contactPhone": "Teléfono de contacto",
@@ -413,7 +419,12 @@
 			"missingMembership": "Vínculo familiar no encontrado.",
 			"noteRequired": "El texto de la nota es obligatorio.",
 			"validDateRequired": "Se requiere una fecha válida.",
-			"noteNotFound": "Nota no encontrada."
+			"noteNotFound": "Nota no encontrada.",
+			"eventTitleRequired": "El título del evento es obligatorio.",
+			"invalidEventType": "Tipo de evento no válido.",
+			"categoryLabelRequired": "El nombre de la categoría es obligatorio.",
+			"categoryAlreadyExists": "Ya existe una categoría de evento con ese nombre.",
+			"invalidUpcomingWeeks": "La ventana de anticipación debe tener entre 1 y 52 semanas."
 		}
 	}
 }
