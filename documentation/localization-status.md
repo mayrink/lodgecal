@@ -1,0 +1,77 @@
+# LodgeCal — Localization (i18n) Status & Roadmap
+
+**Last updated:** 2026-11-19  
+**Supported Locales:**
+* `pt-BR` (default) — Português (Brasil) 🇧🇷
+* `en` — English 🇬🇧
+* `es` — Español 🇪🇸
+
+---
+
+## 1. Core Architecture & Rules
+
+1. **Strict Boundary:** Internal code elements (functions, database tables/columns, route URLs, API endpoints, server constants like `PERSON_STATUS`) are NEVER translated. Only user-facing interface text (labels, buttons, headings, placeholders, aria-labels, and user error messages) is localized.
+2. **Persistence:** The active locale is stored in the `lodgecal_locale` cookie (1-year lifetime, `SameSite=Lax`).
+3. **Locale Switching:** Managed by `src/routes/set-locale/+page.server.js` and accessible on all screens (including unauthenticated login/setup via `PUBLIC_PREFIXES` in `src/hooks.server.js`).
+4. **Translation Runtime:** Driven by `src/lib/i18n.js` with eager globbing of `src/lib/locales/*.json`. Fallback order is `active locale -> pt-BR -> en -> key`.
+5. **Component Integration:** Idiomatic Svelte 5 runes:
+   ```javascript
+   import { createTranslator } from '$lib/i18n.js';
+   let { data } = $props();
+   const t = $derived(createTranslator(data.locale));
+   ```
+
+---
+
+## 2. Completed Batches
+
+### ✅ Batch 1: Core Plumbing & Global Navigation
+* **Commit:** `d9545cc`
+* **Files modified:** `src/app.css`, `src/hooks.server.js`, `src/routes/+layout.svelte`, `src/routes/set-locale/+page.server.js`.
+* **Summary:**
+  - Added `/set-locale` form action and cookie handler.
+  - Added language dropdown with flag emojis (`🇧🇷 Português`, `🇬🇧 English`, `🇪🇸 Español`) in header controls and auth hero foot.
+  - Localized skip link, top nav links, superadmin indicator, sign out button, theme toggle tooltips, and auth hero panel.
+
+### ✅ Batch 2: Authentication & Password Screens
+* **Commit:** `3ba0d8d`
+* **Files modified:** `src/routes/login/*`, `src/routes/setup/*`, `src/routes/change-password/*`, `src/lib/locales/*.json`.
+* **Summary:**
+  - Localized `/login`, `/setup`, and `/change-password` templates and form labels.
+  - Localized all server-side validation and authentication errors (invalid credentials, CSRF, password mismatch, required fields).
+
+### ✅ Batch 3: Home Dashboard (`/`)
+* **Commit:** `f5c5104`
+* **Files modified:** `src/routes/+page.svelte`, `src/routes/+page.server.js`, `src/lib/components/UpcomingRow.svelte`.
+* **Summary:**
+  - Localized dashboard headers, lookahead controls, search bar, week groupings, countdown pills, birthday cards, and empty state.
+  - Localized lodge events sidebar and family callout card.
+  - Passed `locale` into `dashboardData()` so server-formatted dates and relationships are localized.
+
+### ✅ Batch 4A: Brothers Directory (`/brothers`)
+* **Commit:** `9584ddc`
+* **Files modified:** `src/routes/brothers/+page.svelte`, `src/routes/brothers/+page.server.js`, `src/lib/locales/*.json`.
+* **Summary:**
+  - Localized brothers directory table, search, sleeping toggle, row actions, and count text.
+  - Localized slide-out edit drawer (role, status, dates, fields).
+  - Localized destructive purge confirmation modal (warning text, confirmation prompt, and buttons).
+
+### ✅ Batch 4B: Family & Profile Screens
+* **Commit:** `8859edc`
+* **Files modified:** `src/lib/components/PersonForm.svelte`, `src/lib/components/FamilyMembers.svelte`, `src/routes/family/*`, `src/routes/me/*`, `src/lib/locales/*.json`.
+* **Summary:**
+  - Localized `PersonForm` and `FamilyMembers` components (relationship pills, remove modal, empty states).
+  - Localized `/family` household cards, inline edit forms, birthday card notes lists, add note inputs, and "Add family member" modal.
+  - Localized `/me` profile view.
+
+---
+
+## 3. Remaining Roadmap
+
+* **Batch 5A: Admin Members & Families Tab (`/admin`)**
+  - Brothers registry table, filters, new brother modal, reset password toast, household drawer.
+* **Batch 5B: Admin Events & Settings Tabs (`/admin`)**
+  - Lodge events table, event modal, custom categories manager, lookahead window slider, lodge identity & terminology settings.
+* **Batch 6: Key Parity Unit Test & Final Verification**
+  - Unit test in `vitest` asserting 100% key parity across `en.json`, `pt-BR.json`, and `es.json`.
+  - Full test suite, linter, and format check.
