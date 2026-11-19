@@ -466,6 +466,45 @@ svg.icon {
 	padding: 0;
 }
 
+.locale-form {
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+}
+
+.header-select {
+	background: transparent;
+	color: inherit;
+	border: 1px solid rgba(255, 255, 255, 0.45);
+	border-radius: var(--radius);
+	padding: 0 0.625rem;
+	min-height: 2.75rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.header-select:hover {
+	background: rgba(255, 255, 255, 0.14);
+	border-color: rgba(255, 255, 255, 0.75);
+}
+
+.header-select:focus-visible {
+	outline: 2px solid #e8c86a;
+	outline-offset: 2px;
+}
+
+.header-select option {
+	background: var(--surface);
+	color: var(--text);
+}
+
+.auth-hero-controls {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
 /* Main Page Container */
 .page-main {
 	max-width: var(--app-max-width);

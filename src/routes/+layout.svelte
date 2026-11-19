@@ -4,10 +4,12 @@
 	import { enhance } from '$app/forms';
 	import Icon from '$lib/components/Icon.svelte';
 	import { honorificName } from '$lib/display.js';
+	import { createTranslator, LOCALES } from '$lib/i18n.js';
 
 	let { data, children } = $props();
 
 	let theme = $state('light');
+	const t = $derived(createTranslator(data.locale));
 	const isAdmin = $derived(data.user?.role === 'ADMIN');
 	const authed = $derived(Boolean(data.user));
 	const authPage = $derived(
@@ -18,9 +20,15 @@
 		data.person
 			? honorificName(data.person, data.lodge?.terminology ?? {})
 			: data.user?.role === 'ADMIN'
-				? 'Superadmin'
+				? t('nav.superadmin')
 				: ''
 	);
+
+	const FLAG_MAP = {
+		br: '🇧🇷',
+		gb: '🇬🇧',
+		es: '🇪🇸'
+	};
 
 	$effect(() => {
 		if (typeof document === 'undefined') return;
@@ -74,7 +82,7 @@
 	/>
 </svelte:head>
 
-<a class="skip-link" href="#content">Skip to content</a>
+<a class="skip-link" href="#content">{t('nav.skipToContent')}</a>
 
 {#if authPage || !authed}
 	<div class="auth-split">
@@ -89,23 +97,41 @@
 			</div>
 			<div>
 				<div class="auth-gold-rule"></div>
-				<p class="auth-hero-headline">Every brother, every family, remembered on their day.</p>
+				<p class="auth-hero-headline">{t('auth.heroHeadline')}</p>
 				<p>
-					A private place for our lodge to keep birthdays and the small things that make each card
-					personal.
+					{t('auth.heroSub')}
 				</p>
 			</div>
 			<div class="auth-hero-foot">
-				<span>For brothers of the lodge and their families only.</span>
-				<button
-					type="button"
-					class="header-btn header-icon-btn"
-					onclick={toggleTheme}
-					aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-					title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-				>
-					<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-				</button>
+				<span>{t('auth.heroFoot')}</span>
+				<div class="auth-hero-controls">
+					<form method="POST" action="/set-locale" use:enhance class="locale-form">
+						<input type="hidden" name="csrf" value={data.csrf} />
+						<input type="hidden" name="redirectTo" value={data.path} />
+						<select
+							name="locale"
+							class="header-select"
+							value={data.locale}
+							aria-label={t('nav.language')}
+							onchange={(e) => e.currentTarget.form?.requestSubmit()}
+						>
+							{#each LOCALES as loc (loc.code)}
+								<option value={loc.code}>
+									{(FLAG_MAP[loc.flag] ? FLAG_MAP[loc.flag] + ' ' : '') + loc.name}
+								</option>
+							{/each}
+						</select>
+					</form>
+					<button
+						type="button"
+						class="header-btn header-icon-btn"
+						onclick={toggleTheme}
+						aria-label={theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')}
+						title={theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
+					>
+						<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+					</button>
+				</div>
 			</div>
 		</section>
 		<main id="content" class="auth-panel">
@@ -124,30 +150,52 @@
 				<span>{data.lodge?.name || 'Lodge Birthdays'}</span>
 			</a>
 			<nav class="top-nav" aria-label="Main">
-				<a class="top-nav-link" href="/" aria-current={isBirthdaysActive(data.path)}>Birthdays</a>
-				<a class="top-nav-link" href="/family" aria-current={isFamilyActive(data.path)}>My family</a
+				<a class="top-nav-link" href="/" aria-current={isBirthdaysActive(data.path)}
+					>{t('nav.birthdays')}</a
+				>
+				<a class="top-nav-link" href="/family" aria-current={isFamilyActive(data.path)}
+					>{t('nav.family')}</a
 				>
 				<a class="top-nav-link" href="/brothers" aria-current={isBrothersActive(data.path)}
-					>Brothers</a
+					>{t('nav.brothers')}</a
 				>
 				{#if isAdmin}
-					<a class="top-nav-link" href="/admin" aria-current={isAdminActive(data.path)}>Admin</a>
+					<a class="top-nav-link" href="/admin" aria-current={isAdminActive(data.path)}
+						>{t('nav.admin')}</a
+					>
 				{/if}
 			</nav>
 			<div class="header-controls">
 				<span class="header-user-name">{userDisplay}</span>
+				<form method="POST" action="/set-locale" use:enhance class="locale-form">
+					<input type="hidden" name="csrf" value={data.csrf} />
+					<input type="hidden" name="redirectTo" value={data.path} />
+					<select
+						name="locale"
+						class="header-select"
+						value={data.locale}
+						aria-label={t('nav.language')}
+						onchange={(e) => e.currentTarget.form?.requestSubmit()}
+					>
+						{#each LOCALES as loc (loc.code)}
+							<option value={loc.code}>
+								{(FLAG_MAP[loc.flag] ? FLAG_MAP[loc.flag] + ' ' : '') + loc.name}
+							</option>
+						{/each}
+					</select>
+				</form>
 				<button
 					type="button"
 					class="header-btn header-icon-btn"
 					onclick={toggleTheme}
-					aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-					title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+					aria-label={theme === 'dark' ? t('nav.switchToLight') : t('nav.switchToDark')}
+					title={theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
 				>
 					<Icon name={theme === 'dark' ? 'sun' : 'moon'} />
 				</button>
 				<form method="POST" action="/logout" use:enhance>
 					<input type="hidden" name="csrf" value={data.csrf} />
-					<button class="header-btn" type="submit">Sign out</button>
+					<button class="header-btn" type="submit">{t('nav.signOut')}</button>
 				</form>
 			</div>
 		</div>

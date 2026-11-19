@@ -8,7 +8,7 @@ import { isSetupComplete } from '$lib/server/repos/users.js';
 import { getLodgeSettings } from '$lib/server/repos/settings.js';
 import { getSessionUser } from '$lib/server/sessions.js';
 
-const PUBLIC_PREFIXES = ['/setup', '/login'];
+const PUBLIC_PREFIXES = ['/setup', '/login', '/set-locale'];
 const ADMIN_PREFIXES = ['/admin', '/people', '/events', '/event-types', '/users', '/settings'];
 
 function startsWithAny(path, prefixes) {
