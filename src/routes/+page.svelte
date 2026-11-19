@@ -1,11 +1,13 @@
 <script>
 	import { Temporal, formatDayMonthShort } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
+	import { createTranslator } from '$lib/i18n.js';
 
 	let { data } = $props();
 
 	let searchQuery = $state('');
 
+	const t = $derived(createTranslator(data.locale));
 	const weeks = $derived(data.upcomingWeeks ?? 4);
 
 	const filteredBirthdays = $derived.by(() => {
@@ -42,9 +44,14 @@
 				const weekEnd = weekStart.add({ days: 6 });
 				const range =
 					weekStart.month === weekEnd.month
-						? `${weekStart.day}–${formatDayMonthShort(weekEnd)}`
-						: `${formatDayMonthShort(weekStart)} – ${formatDayMonthShort(weekEnd)}`;
-				const label = g === 0 ? 'This week' : g === 1 ? 'Next week' : `In ${g} weeks`;
+						? `${weekStart.day}–${formatDayMonthShort(weekEnd, data.locale)}`
+						: `${formatDayMonthShort(weekStart, data.locale)} – ${formatDayMonthShort(weekEnd, data.locale)}`;
+				const label =
+					g === 0
+						? t('home.thisWeek')
+						: g === 1
+							? t('home.nextWeek')
+							: t('home.inWeeks', { weeks: g });
 				return {
 					weekIndex: g,
 					label,
@@ -62,21 +69,29 @@
 
 <div class="dashboard-layout">
 	<section class="dashboard-main">
-		<h1>Upcoming birthdays</h1>
+		<h1>{t('home.title')}</h1>
 		<p class="page-lead">
-			Brothers, their wives and children. Showing the next {weeks} weeks, {filteredBirthdays.length}
-			{filteredBirthdays.length === 1 ? 'birthday' : 'birthdays'}.
+			{filteredBirthdays.length === 1
+				? t('home.leadOne', { weeks, count: filteredBirthdays.length })
+				: t('home.leadMany', { weeks, count: filteredBirthdays.length })}
 		</p>
 
 		<div class="filter-bar">
 			<div class="search-box">
-				<label class="muted-label" for="find-name">Find a name</label>
-				<input id="find-name" type="search" bind:value={searchQuery} placeholder="Search by name" />
+				<label class="muted-label" for="find-name">{t('home.findName')}</label>
+				<input
+					id="find-name"
+					type="search"
+					bind:value={searchQuery}
+					placeholder={t('home.searchPlaceholder')}
+				/>
 			</div>
 			<div class="lookahead-box">
-				<div class="lookahead-label">Look ahead</div>
+				<div class="lookahead-label">{t('home.lookAhead')}</div>
 				<div class="lookahead-static">
-					<strong>{weeks} {weeks === 1 ? 'week' : 'weeks'}</strong>, until {data.untilFormatted}
+					<strong
+						>{weeks === 1 ? t('home.weekOne', { weeks }) : t('home.weekMany', { weeks })}</strong
+					>, {t('home.untilDate', { date: data.untilFormatted })}
 				</div>
 			</div>
 		</div>
@@ -120,7 +135,7 @@
 											{/each}
 										</div>
 									{:else}
-										<div class="no-trivia">No notes yet for the birthday card.</div>
+										<div class="no-trivia">{t('home.noNotesYet')}</div>
 									{/if}
 
 									{#if item.phone || item.email}
@@ -132,20 +147,17 @@
 
 									{#if item.isMine}
 										<div class="notes-action">
-											<a href="/family#person-{item.personId}">Add or edit notes</a>
+											<a href="/family#person-{item.personId}">{t('home.addOrEditNotes')}</a>
 										</div>
 									{:else if data.isAdmin}
 										<div class="notes-action">
-											<a href="/admin?tab=members">Add or edit notes</a>
+											<a href="/admin?tab=members">{t('home.addOrEditNotes')}</a>
 										</div>
 									{/if}
 								{:else}
 									<div class="privacy-notice">
 										<Icon name="lock" />
-										<span
-											>Contact details and notes are private to this brother's family and the lodge
-											officers.</span
-										>
+										<span>{t('home.privacyNotice')}</span>
 									</div>
 								{/if}
 							</div>
@@ -154,15 +166,15 @@
 				</section>
 			{:else}
 				<div class="empty-upcoming">
-					No birthdays match in the next {weeks} weeks.
+					{t('home.emptyUpcoming', { weeks })}
 				</div>
 			{/each}
 
 			{#if data.isAdmin && data.adminInactive?.length}
 				<section class="week-section sleeping-section">
 					<div class="week-header">
-						<h2>Sleeping or departed (admin only)</h2>
-						<span class="week-range">Excluded from regular brothers' view</span>
+						<h2>{t('home.sleepingSectionTitle')}</h2>
+						<span class="week-range">{t('home.sleepingSectionSub')}</span>
 					</div>
 					{#each data.adminInactive as item (item.id)}
 						<article class="bday-row inactive-row">
@@ -176,7 +188,7 @@
 								<div class="bday-relation">{item.relation || item.context}</div>
 							</div>
 							<div class="bday-details">
-								<span class="pill">Sleeping / Departed</span>
+								<span class="pill">{t('home.sleepingBadge')}</span>
 							</div>
 						</article>
 					{/each}
@@ -187,8 +199,8 @@
 
 	<aside class="dashboard-aside">
 		<div class="surface-card gold-top events-aside-card">
-			<h2>Lodge events</h2>
-			<p class="aside-sub">Set by the superadmin.</p>
+			<h2>{t('home.lodgeEventsTitle')}</h2>
+			<p class="aside-sub">{t('home.lodgeEventsSub')}</p>
 
 			{#if visibleEvents.length}
 				<div class="aside-events-list">
@@ -209,24 +221,23 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="aside-empty">No upcoming lodge events scheduled in this window.</p>
+				<p class="aside-empty">{t('home.noEvents')}</p>
 			{/if}
 
 			{#if data.isAdmin}
 				<div class="aside-admin-link">
-					<a href="/admin?tab=events">Manage lodge events</a>
+					<a href="/admin?tab=events">{t('home.manageEvents')}</a>
 				</div>
 			{/if}
 		</div>
 
 		<div class="gold-callout aside-callout">
-			<div class="callout-title">Help the lodge find the right words</div>
+			<div class="callout-title">{t('home.calloutTitle')}</div>
 			<p class="callout-body">
-				A line or two about each person goes a long way. Add what they love, what they just
-				achieved, what they dream of.
+				{t('home.calloutBody')}
 			</p>
 			<div class="callout-link">
-				<a href="/family">Go to my family</a>
+				<a href="/family">{t('home.goToFamily')}</a>
 			</div>
 		</div>
 	</aside>

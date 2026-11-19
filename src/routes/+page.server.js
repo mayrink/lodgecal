@@ -10,12 +10,14 @@ export function load({ locals }) {
 		upcomingWeeks,
 		terminology: locals.lodge?.terminology ?? {},
 		isAdmin: user.role === 'ADMIN',
-		viewerPersonId: user.personId
+		viewerPersonId: user.personId,
+		locale: locals.locale
 	});
 	return {
 		...dash,
 		isAdmin: user.role === 'ADMIN',
 		upcomingWeeks,
-		untilFormatted: formatDateLongYear(dash.to)
+		locale: locals.locale,
+		untilFormatted: formatDateLongYear(dash.to, locals.locale)
 	};
 }

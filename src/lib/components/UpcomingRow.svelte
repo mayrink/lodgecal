@@ -1,5 +1,7 @@
 <script>
-	let { item, showAdminMark = false } = $props();
+	import { t } from '$lib/i18n.js';
+
+	let { item, showAdminMark = false, locale = 'pt-BR' } = $props();
 </script>
 
 <article class="row" class:inactive={item.inactive}>
@@ -11,7 +13,7 @@
 		<p class="title">{item.title}</p>
 		<p class="context">{item.context}</p>
 		{#if showAdminMark && item.inactive}
-			<p class="mark">Inactive / departed</p>
+			<p class="mark">{t(locale, 'home.sleepingBadge')}</p>
 		{/if}
 	</div>
 </article>
