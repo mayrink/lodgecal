@@ -22,7 +22,7 @@ Not a generic calendar-grid app or spreadsheet: a dashboard-first system built s
 
 ## Operating Context
 
-Single-Lodge, self-hosted deployment — not a multi-tenant SaaS. The Lodge profile (name, number, Obedience, contact info, terminology, theme accent, upcoming-window length) is not hard-coded: it is captured through the first-run `/setup` flow (confirmed in `src/routes/setup/+page.server.js`, which writes the admin's submitted lodge name/number/obedience straight into the `lodge_settings` row) and remains editable afterward by an admin under Lodge/Settings. This lets one running instance serve exactly one real Lodge cleanly while keeping Lodge identity as configuration rather than a rebuild.
+Single-Lodge, self-hosted deployment — not a multi-tenant SaaS. The Lodge profile (name, number, Obedience, contact info, terminology, upcoming-window length) is not hard-coded: it is captured through the first-run `/setup` flow (confirmed in `src/routes/setup/+page.server.js`, which writes the admin's submitted lodge name/number/obedience straight into the `lodge_settings` row) and remains editable afterward by an admin under Lodge/Settings. This lets one running instance serve exactly one real Lodge cleanly while keeping Lodge identity as configuration rather than a rebuild.
 
 
 LodgeCal is published as open source. Future work should keep this in mind: no real Lodge data, secrets, or personal information belongs in the committed source (the live SQLite database and its WAL/SHM files must stay out of version control), and anything added for a public release (LICENSE, contributor-facing README, issue templates) is a separate later task, not a blocker for current feature work.
@@ -42,7 +42,7 @@ LodgeCal is published as open source. Future work should keep this in mind: no r
 
 ## Brand Commitments
 
-None hard-coded in the codebase. Lodge name, number, Obedience, terminology (e.g. "Bro∴", "Ir∴"), and theme accent color are admin-configurable data captured at setup, not baked-in branding — by explicit design, so the same code serves any single Lodge without a rebuild.
+None hard-coded in the codebase. Lodge name, number, Obedience, and terminology (e.g. "Bro∴", "Ir∴") are admin-configurable data captured at setup, not baked-in branding — by explicit design, so the same code serves any single Lodge without a rebuild.
 
 ## Evidence on Hand
 
@@ -61,4 +61,4 @@ None hard-coded in the codebase. Lodge name, number, Obedience, terminology (e.g
 
 ## Accessibility & Inclusion
 
-Light and dark themes via CSS custom properties with a persisted, accessible theme preference; visible focus states; semantic HTML; adequate contrast; `prefers-reduced-motion` respected. Desktop uses a collapsible sidebar; mobile uses an accessible drawer with focus management and touch-appropriate targets.
+Light and dark themes via CSS custom properties with a persisted, accessible theme preference; visible focus states; semantic HTML; adequate contrast; `prefers-reduced-motion` respected. Desktop uses a single-row top navigation; at 768px and below it collapses into a hamburger menu (Escape and navigation close it), with a flag-only language picker kept in the top bar, and data tables become stacked cards with touch-sized targets.

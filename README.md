@@ -22,7 +22,7 @@ Most Lodges track birthdays, anniversaries, and Masonic milestones in a spreadsh
 
 - **Dashboard first, not a calendar grid.** Open the app and see the next birthdays and events in a configurable window (four weeks by default).
 - **Made for Lodge life.** Initiation, elevation, exaltation, wedding anniversaries, and Lodge anniversaries are first-class, and the first three are structurally non-recurring.
-- **One Lodge, your identity.** Name, number, Obedience, terminology (for example *Bro∴* / *Ir∴*), and accent colors are configuration captured at setup, never hard-coded.
+- **One Lodge, your identity.** Name, number, Obedience, terminology (for example *Bro∴* / *Ir∴*) are configuration captured at setup, never hard-coded.
 - **Privacy by design.** Brothers see only what they should. Permissions are enforced on the server, not just by hiding buttons.
 - **Yours to host.** A single Node process and one SQLite file. No SaaS, no third-party services, no tracking.
 
@@ -37,7 +37,7 @@ Most Lodges track birthdays, anniversaries, and Masonic milestones in a spreadsh
 | **Sleeping and departed Brothers** | Retained in the database but hidden from regular users. Admins can see and reinstate them. |
 | **Roles** | `ADMIN` manages everything. `USER` manages only their own household. |
 | **Multilingual UI** | Português (Brasil) (default), English, and Español with instant language switcher, cookie persistence, localized date formatting, and 100% dictionary key parity. |
-| **Light and dark themes** | Warm "Lodge Ledger" design with accessible focus states, reduced-motion support, and a mobile drawer. |
+| **Light and dark themes** | Warm "Lodge Ledger" design with accessible focus states, reduced-motion support, and a responsive layout (hamburger menu and stacked cards on phones). |
 | **Audit log** | Logins and material changes are recorded. |
 
 ### Security

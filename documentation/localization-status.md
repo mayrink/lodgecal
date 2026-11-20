@@ -1,6 +1,6 @@
 # LodgeCal — Localization (i18n) Status & Roadmap
 
-**Last updated:** 2026-11-19  
+**Last updated:** 2026-11-20  
 **Supported Locales:**
 * `pt-BR` (default) — Português (Brasil) 🇧🇷
 * `en` — English 🇬🇧
@@ -102,3 +102,15 @@
 ## 3. Localization Status: COMPLETE ✅
 
 All UI surfaces, forms, drawers, modals, error messages, date formatters, and automated verification tests are in place. Full test suite, linter, formatting, and Svelte diagnostics pass with 0 errors.
+
+---
+
+## 3. Post-i18n UI refinements (2026-11-20)
+
+* **Language picker:** flag-only control (native `<select>` laid over the flag icon, so the list still shows language names). On screens `≤768px` it stays in the top bar next to the hamburger.
+* **Footer:** `LodgeCal – <tagline> (v<version>)` left, `© 2026 Georges Mayrink` right, on every page. The tagline is the `footer.tagline` key in each locale file.
+* **Menu labels:** `nav.openMenu` / `nav.closeMenu` added in all three locales (parity tests still pass).
+
+## 4. Versioning
+
+The footer version is `<major>.<minor>` from `package.json` plus the git commit count as the patch number (see `appVersion()` in `vite.config.js`), exposed as `import.meta.env.VITE_APP_VERSION`. Every commit therefore bumps it automatically; change `version` in `package.json` to move to a new minor or major. It is evaluated when the dev server or build starts, and falls back to the plain `package.json` version when git is unavailable.

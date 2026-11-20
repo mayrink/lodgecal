@@ -38,7 +38,7 @@
 ### Screen-by-Screen Map
 | Route | Role | Current Layout & UI Pattern |
 | :--- | :--- | :--- |
-| `src/routes/+layout.svelte` | All | Collapsible left sidebar on desktop (`16.5rem` ↔ `4.25rem` rail), slide-over drawer on `<800px`, theme toggle, user name, logout button. |
+| `src/routes/+layout.svelte` | All | Single-row top header (brand, nav, user name, flag-only language picker, theme toggle, sign out); hamburger menu at `≤768px` (user name, nav, theme and sign-out rows; flag stays in the bar). Site footer on every page (tagline, version, copyright). |
 | `/` (Home) | All | 4 stat cards (*Active Brothers*, *Active people*, *This month*, *Next N weeks*) + chronological `UpcomingRow` list + dashed Admin panel for inactive/departed items. |
 | `/me` | All | Monogram header + 2-column grid (*Personal Details* card + *Household* card) + *Dated knowledge* sortable table + 5 native `<dialog>` modals. |
 | `/family` | All | Sortable table of spouse/children + `Add family member` and `Edit` modals (with a link inside the Edit modal to `/family/[id]`). |
@@ -51,7 +51,7 @@
 | `/users` | Admin | Sortable users table with 4 inline icon actions (*Edit*, *Reset password*, *Archive/Reactivate*, *Delete*) + `use:enhance` modals + temporary password banner. |
 | `/admin` | Admin | Large unified registry (added after the original snapshot): people, families, accounts, knowledge, events, event types and settings actions in one page (~1,600 lines of Svelte, uses `use:enhance`). Overlaps with `/people`, `/events`, `/event-types`, `/users`, `/settings`, which still exist. |
 | `/brothers` | All | Brothers directory (added later); sleeping brothers excluded for non-admins; uses `use:enhance`. |
-| `/settings` | Admin | Single wide form card for Lodge identity, contact info, upcoming window, theme color pickers, and terminology strings. |
+| `/settings` | Admin | Single wide form card for Lodge identity, contact info, upcoming window, and terminology strings. |
 
 ---
 
@@ -71,7 +71,7 @@ Status per original item, based on grep-level checks (not a visual review):
 
 ## 5. Technical & Backend Findings (re-checked 2026-11-17)
 
-1. **Custom theme accent — still broken, but differently.** `hooks.server.js` no longer injects anything (the `<html lang="en">` replace is gone). `/settings` and `/admin` still save `theme.accent` / `theme.accentDark`, but nothing reads them: `app.css` hard-codes `--accent` (#C1912E light / #E8C86A dark) and `+layout.svelte` only toggles `data-theme`. The color pickers are dead settings.
+1. **Custom theme accent — removed (2026-11-20).** The pickers and stored `theme.accent` / `theme.accentDark` were deleted; `app.css` owns the palette. Historical note:  `hooks.server.js` no longer injects anything (the `<html lang="en">` replace is gone). `/settings` and `/admin` still save `theme.accent` / `theme.accentDark`, but nothing reads them: `app.css` hard-codes `--accent` (#C1912E light / #E8C86A dark) and `+layout.svelte` only toggles `data-theme`. The color pickers are dead settings.
 2. **Soft-deleted users counted as active — fixed.** All the listed queries (`countActiveBrothers`, `householdIndex`, `personHasUserAccount`, `getHouseholdForPerson`, `listHouseholdHeads`, upcoming brothers stat) now filter `u.deleted_at IS NULL`.
 3. **UTC vs local `today()` — fixed.** `today()` uses `TZ`, then the runtime's resolved time zone, then `America/Sao_Paulo`. Caveat: a Docker/server running in UTC without `TZ` set will still roll over at 21:00 Brasília time.
 4. **Unused `event_people` — still true.** The table exists (`001_initial.sql`) and is deleted from on user purge (`repos/users.js`), but events only store free-text `person_name`; `scripts/seed.js` still passes an ignored `personIds`.

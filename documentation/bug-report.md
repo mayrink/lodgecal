@@ -49,7 +49,10 @@
 
 ## 🟢 Low
 
-### BUG-003: Theme color settings are dead code
+### BUG-003: Theme color settings are dead code — RESOLVED 2026-11-20
+**Resolution:** the pickers and the `theme.accent` / `theme.accentDark` handling were removed from the repo layer, `/admin` and `/settings`. The unused `theme_json` column is left in the schema and is no longer read or written.
+
+**Original report:**
 `/settings` still renders two color pickers and stores `theme.accent` / `theme.accentDark`, but nothing applies them: `app.css` hard-codes `--accent` and the layout only toggles `data-theme`. Since the palette change the stored defaults merely mirror the hard-coded values. Remove the pickers and stored fields, or re-wire them.
 
 ### BUG-004: `event_people` table is unused and the seed passes ignored data
