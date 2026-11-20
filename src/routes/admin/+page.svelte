@@ -1,5 +1,7 @@
 <script>
 	import { enhance } from '$app/forms';
+	import { afterNavigate } from '$app/navigation';
+	import { tick } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
 	import { sortableTable } from '$lib/sortable-table.js';
 	import { Temporal, addWeeks, formatDateLongYear } from '$lib/dates.js';
@@ -28,6 +30,18 @@
 
 	let sliderWeeks = $state(null);
 	let toastKey = $state(0);
+
+	// Deep link from the Birthdays page: /admin?tab=members&notes=<personId>.
+	// afterNavigate runs after SvelteKit's own scroll reset, so the scroll sticks.
+	afterNavigate(() => {
+		const id = data.initialNotesPersonId;
+		if (!id) return;
+		activeTab = 'members';
+		openNotePersonId = id;
+		tick().then(() =>
+			document.getElementById(`admin-person-${id}`)?.scrollIntoView({ block: 'center' })
+		);
+	});
 
 	$effect(() => {
 		if (data.initialTab && ['members', 'events', 'settings'].includes(data.initialTab)) {
@@ -258,7 +272,11 @@
 					</thead>
 					<tbody>
 						{#each filteredPeople as person (person.id)}
-							<tr class="admin-person-row" class:is-sleeping={person.sleeping}>
+							<tr
+								id="admin-person-{person.personId}"
+								class="admin-person-row"
+								class:is-sleeping={person.sleeping}
+							>
 								<td data-sort-value={person.categoryOrder} class="role-cell">
 									<span
 										class="role-dot dot-{person.category.toLowerCase()}"
@@ -806,7 +824,12 @@
 
 	{#if activeTab === 'settings'}
 		<section class="admin-section">
-			<form method="POST" action="?/saveSettings" class="settings-stack" use:enhance>
+			<form
+				method="POST"
+				action="?/saveSettings"
+				class="settings-stack"
+				use:enhance={enhanceAction(() => (sliderWeeks = null))}
+			>
 				<input type="hidden" name="csrf" value={data.csrf} />
 
 				<div class="surface-card gold-top settings-card">
@@ -824,7 +847,8 @@
 						min="4"
 						max="12"
 						step="1"
-						bind:value={sliderWeeks}
+						value={weeksValue}
+						oninput={(e) => (sliderWeeks = Number(e.currentTarget.value))}
 					/>
 					<div class="range-marks">
 						<span>{t('admin.weeksLabel', { weeks: 4 })}</span>
@@ -1282,10 +1306,6 @@
 </dialog>
 
 <style>
-	.admin-page {
-		max-width: 1100px;
-	}
-
 	.admin-tablist {
 		display: flex;
 		flex-wrap: wrap;
@@ -1754,6 +1774,118 @@
 		padding: 2rem 1.5rem;
 		color: var(--text2);
 		text-align: center;
+	}
+
+	/* Mobile: each registry row becomes a stacked card */
+	@media (max-width: 768px) {
+		.admin-table-wrap {
+			overflow: visible;
+			background: transparent;
+			border: 0;
+		}
+
+		.admin-table-wrap table,
+		.admin-table-wrap tbody {
+			display: block;
+			background: transparent;
+		}
+
+		.admin-table-wrap thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.admin-person-row {
+			display: grid;
+			grid-template-columns: 1.25rem minmax(0, 1fr);
+			column-gap: 0.625rem;
+			align-items: start;
+			margin-bottom: 0.75rem;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-lg);
+			padding: 0.875rem 1rem 0.5rem;
+		}
+
+		.admin-person-row td {
+			display: block;
+			padding: 0;
+			border: 0;
+		}
+
+		.admin-person-row .role-cell {
+			grid-column: 1;
+			grid-row: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			height: 1.5rem;
+			padding: 0;
+		}
+
+		.admin-person-row .name-column {
+			grid-column: 2;
+			grid-row: 1;
+			white-space: normal;
+		}
+
+		.person-name {
+			white-space: normal;
+		}
+
+		.admin-person-row .details-column {
+			grid-column: 2;
+			grid-row: 2;
+			max-width: none;
+			margin-top: 0.375rem;
+			overflow-wrap: anywhere;
+		}
+
+		.bday-text {
+			white-space: normal;
+		}
+
+		.admin-person-row .row-actions {
+			grid-column: 2;
+			grid-row: 3;
+			margin-top: 0.5rem;
+			padding-top: 0.25rem;
+			border-top: 1px solid var(--border);
+		}
+
+		.action-icons {
+			display: flex;
+			justify-content: flex-start;
+			gap: 0.25rem;
+			margin-left: -0.75rem;
+		}
+
+		.icon-placeholder {
+			display: none;
+		}
+
+		.inline-note-row {
+			display: block;
+			margin: -0.5rem 0 0.75rem;
+			border: 1px solid var(--border);
+			border-radius: var(--radius-lg);
+			background: var(--tint);
+		}
+
+		.inline-note-row td {
+			display: block;
+		}
+
+		.inline-note-drawer {
+			padding: 0.875rem 1rem 1rem;
+		}
+
+		.empty-people {
+			display: block;
+		}
 	}
 
 	/* Slide Panel & Modal Extras */

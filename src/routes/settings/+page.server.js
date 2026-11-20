@@ -34,11 +34,6 @@ export const actions = {
 			address: asString(form.get('address')),
 			logoUrl: asString(form.get('logoUrl')),
 			upcomingWeeks,
-			theme: {
-				...current.theme,
-				accent: asString(form.get('accent')) || current.theme.accent,
-				accentDark: asString(form.get('accentDark')) || current.theme.accentDark
-			},
 			terminology: {
 				...current.terminology,
 				brother: asString(form.get('termBrother')) || current.terminology.brother,

@@ -202,6 +202,8 @@ export function load({ locals, url }) {
 	const allPeopleNames = listPeople(locals.db, { includeInactive: false }).map((p) => p.full_name);
 
 	const initialTab = url.searchParams.get('tab') || 'members';
+	const notesParam = Number(url.searchParams.get('notes'));
+	const initialNotesPersonId = Number.isInteger(notesParam) && notesParam > 0 ? notesParam : null;
 	const untilPlain = addWeeks(todayPlain, settings?.upcomingWeeks ?? DEFAULT_UPCOMING_WEEKS);
 
 	return {
@@ -209,6 +211,7 @@ export function load({ locals, url }) {
 		csrf: locals.csrf,
 		today: todayPlain.toString(),
 		initialTab,
+		initialNotesPersonId,
 		brothers,
 		people,
 		events,
@@ -914,11 +917,6 @@ export const actions = {
 			address: asString(form.get('address') ?? current.address),
 			logoUrl: asString(form.get('logoUrl') ?? current.logoUrl),
 			upcomingWeeks,
-			theme: {
-				...current.theme,
-				accent: asString(form.get('accent')) || current.theme.accent,
-				accentDark: asString(form.get('accentDark')) || current.theme.accentDark
-			},
 			terminology: {
 				...current.terminology,
 				brother: asString(form.get('termBrother')) || current.terminology.brother,

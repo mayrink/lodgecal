@@ -53,14 +53,6 @@
 			<label for="logoUrl">Logo URL (optional static asset)</label>
 			<input id="logoUrl" name="logoUrl" value={s.logoUrl} />
 		</div>
-		<div class="field">
-			<label for="accent">Accent (light)</label>
-			<input id="accent" name="accent" type="color" value={s.theme.accent} />
-		</div>
-		<div class="field">
-			<label for="accentDark">Accent (dark)</label>
-			<input id="accentDark" name="accentDark" type="color" value={s.theme.accentDark} />
-		</div>
 	</div>
 
 	<h2>Terminology</h2>
