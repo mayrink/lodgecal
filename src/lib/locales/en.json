@@ -26,6 +26,9 @@
 		"lodge_anniversary": "Lodge anniversary",
 		"general": "Other"
 	},
+	"footer": {
+		"tagline": "Masonic Calendar"
+	},
 	"nav": {
 		"skipToContent": "Skip to content",
 		"birthdays": "Birthdays",
@@ -38,6 +41,8 @@
 		"switchToLight": "Switch to light mode",
 		"switchToDark": "Switch to dark mode",
 		"language": "Language",
+		"openMenu": "Open menu",
+		"closeMenu": "Close menu",
 		"superadmin": "Superadmin"
 	},
 	"auth": {

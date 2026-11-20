@@ -26,6 +26,9 @@
 		"lodge_anniversary": "Aniversario de la Logia",
 		"general": "Otro"
 	},
+	"footer": {
+		"tagline": "Calendario Masónico"
+	},
 	"nav": {
 		"skipToContent": "Saltar al contenido",
 		"birthdays": "Cumpleaños",
@@ -38,6 +41,8 @@
 		"switchToLight": "Cambiar a modo claro",
 		"switchToDark": "Cambiar a modo oscuro",
 		"language": "Idioma",
+		"openMenu": "Abrir menú",
+		"closeMenu": "Cerrar menú",
 		"superadmin": "Superadmin"
 	},
 	"auth": {

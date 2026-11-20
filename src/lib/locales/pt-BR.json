@@ -26,6 +26,9 @@
 		"lodge_anniversary": "Aniversário da Loja",
 		"general": "Outro"
 	},
+	"footer": {
+		"tagline": "Calendário Maçônico"
+	},
 	"nav": {
 		"skipToContent": "Pular para o conteúdo",
 		"birthdays": "Aniversários",
@@ -38,6 +41,8 @@
 		"switchToLight": "Mudar para modo claro",
 		"switchToDark": "Mudar para modo escuro",
 		"language": "Idioma",
+		"openMenu": "Abrir menu",
+		"closeMenu": "Fechar menu",
 		"superadmin": "Superadmin"
 	},
 	"auth": {
