@@ -314,10 +314,6 @@
 </div>
 
 <style>
-	.person-view-page {
-		max-width: 1000px;
-	}
-
 	.back-row {
 		margin-bottom: 1rem;
 		font-size: 0.9375rem;

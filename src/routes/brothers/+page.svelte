@@ -113,8 +113,8 @@
 			</thead>
 			<tbody>
 				{#each rows as row (row.id)}
-					<tr class:sleeping-row={row.sleeping}>
-						<td data-sort-value={row.fullName}>
+					<tr class="brother-row" class:sleeping-row={row.sleeping}>
+						<td data-sort-value={row.fullName} class="name-td">
 							<div class="name-cell">
 								<span class="brother-name" class:sleeping={row.sleeping}>{row.name}</span>
 								{#if row.you}
@@ -125,8 +125,12 @@
 								{/if}
 							</div>
 						</td>
-						<td data-sort-value={row.birthMonthDay} class="bday-cell">{row.birthday}</td>
-						<td>
+						<td
+							data-sort-value={row.birthMonthDay}
+							data-label={t('brothers.colBirthday')}
+							class="bday-cell">{row.birthday}</td
+						>
+						<td class="contact-td">
 							<div class="contact-cell">
 								{#if row.phone}<div>{row.phone}</div>{/if}
 								{#if row.email}<div>{row.email}</div>{/if}
@@ -405,10 +409,6 @@
 </dialog>
 
 <style>
-	.brothers-page {
-		max-width: 1050px;
-	}
-
 	.brothers-toolbar {
 		display: flex;
 		flex-wrap: wrap;
@@ -473,6 +473,78 @@
 		background: var(--warntint);
 		border-color: var(--warn);
 		color: var(--warn);
+	}
+
+	/* Mobile: each row becomes a stacked card */
+	@media (max-width: 768px) {
+		.brothers-table-wrap {
+			overflow: visible;
+			background: transparent;
+			border: 0;
+		}
+
+		.brothers-table-wrap table,
+		.brothers-table-wrap tbody {
+			display: block;
+			background: transparent;
+		}
+
+		.brothers-table-wrap thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.brother-row {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			margin-bottom: 0.75rem;
+			padding: 0.875rem 1rem;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-lg);
+		}
+
+		.brother-row td {
+			display: block;
+			padding: 0;
+			border: 0;
+		}
+
+		.brother-row .bday-cell {
+			font-size: 0.875rem;
+			color: var(--text2);
+		}
+
+		.brother-row .bday-cell::before {
+			content: attr(data-label) ': ';
+		}
+
+		.brother-row .contact-cell {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 1.25rem;
+			overflow-wrap: anywhere;
+		}
+
+		.brother-row .row-actions {
+			margin-top: 0.5rem;
+			padding-top: 0.25rem;
+			border-top: 1px solid var(--border);
+		}
+
+		.action-icons {
+			display: flex;
+			justify-content: flex-start;
+			margin-left: -0.75rem;
+		}
+
+		.empty-brothers {
+			display: block;
+		}
 	}
 
 	.empty-brothers {

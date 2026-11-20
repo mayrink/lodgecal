@@ -67,15 +67,17 @@
 	});
 </script>
 
+<header class="dashboard-head">
+	<h1>{t('home.title')}</h1>
+	<p class="page-lead">
+		{filteredBirthdays.length === 1
+			? t('home.leadOne', { weeks, count: filteredBirthdays.length })
+			: t('home.leadMany', { weeks, count: filteredBirthdays.length })}
+	</p>
+</header>
+
 <div class="dashboard-layout">
 	<section class="dashboard-main">
-		<h1>{t('home.title')}</h1>
-		<p class="page-lead">
-			{filteredBirthdays.length === 1
-				? t('home.leadOne', { weeks, count: filteredBirthdays.length })
-				: t('home.leadMany', { weeks, count: filteredBirthdays.length })}
-		</p>
-
 		<div class="filter-bar">
 			<div class="search-box">
 				<label class="muted-label" for="find-name">{t('home.findName')}</label>
@@ -108,17 +110,15 @@
 							<div class="bday-when">
 								<div class="bday-date">{item.dateText}</div>
 								<div class="bday-weekday">{item.weekday}</div>
-								<div>
-									<span class="pill" class:soon={item.daysAway <= 7}>{item.countdown}</span>
-								</div>
+								<div class="bday-countdown" class:soon={item.daysAway <= 7}>{item.countdown}</div>
 							</div>
 
 							<div class="bday-who">
 								<div class="bday-name">{item.displayName}</div>
-								<div class="bday-relation">{item.relation}</div>
-								{#if item.turns}
-									<div class="bday-turns">{item.turns}</div>
-								{/if}
+								<div class="bday-relation">
+									{item.relation}{#if item.turns}<span class="bday-dot" aria-hidden="true">·</span
+										><span class="bday-turns">{item.turns}</span>{/if}
+								</div>
 							</div>
 
 							<div class="bday-details">
@@ -147,11 +147,15 @@
 
 									{#if item.isMine}
 										<div class="notes-action">
-											<a href="/family#person-{item.personId}">{t('home.addOrEditNotes')}</a>
+											<a class="notes-link" href="/family#person-{item.personId}"
+												><Icon name="edit" />{t('home.addOrEditNotes')}</a
+											>
 										</div>
 									{:else if data.isAdmin}
 										<div class="notes-action">
-											<a href="/admin?tab=members">{t('home.addOrEditNotes')}</a>
+											<a class="notes-link" href="/admin?tab=members&notes={item.personId}"
+												><Icon name="edit" />{t('home.addOrEditNotes')}</a
+											>
 										</div>
 									{/if}
 								{:else}
@@ -181,7 +185,7 @@
 							<div class="bday-when">
 								<div class="bday-date">{item.dateText}</div>
 								<div class="bday-weekday">{item.weekday}</div>
-								<div><span class="pill">{item.countdown}</span></div>
+								<div class="bday-countdown">{item.countdown}</div>
 							</div>
 							<div class="bday-who">
 								<div class="bday-name">{item.displayName || item.title}</div>
@@ -249,6 +253,7 @@
 		flex-wrap: wrap;
 		gap: 3rem;
 		align-items: flex-start;
+		margin-top: 1.75rem;
 	}
 
 	.dashboard-main {
@@ -269,7 +274,6 @@
 		flex-wrap: wrap;
 		gap: 1rem 1.5rem;
 		align-items: flex-start;
-		margin-top: 1.75rem;
 	}
 
 	.search-box {
@@ -298,6 +302,7 @@
 
 	.groups-wrap {
 		margin-top: 2.25rem;
+		container-type: inline-size;
 	}
 
 	.week-section {
@@ -324,16 +329,30 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* One birthday: date block on the left, who + details stacked on the right.
+	   When the column is wide enough, who and details sit side by side. */
 	.bday-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 1.75rem;
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		grid-template-areas:
+			'when who'
+			'when details';
+		column-gap: 1.25rem;
+		row-gap: 0.75rem;
 		padding: 1.375rem 0;
 		border-bottom: 1px solid var(--border);
 	}
 
+	@container (min-width: 46rem) {
+		.bday-row {
+			grid-template-columns: 9.25rem minmax(0, 13.75rem) minmax(0, 1fr);
+			grid-template-areas: 'when who details';
+			column-gap: 1.75rem;
+		}
+	}
+
 	.bday-when {
-		flex: 0 0 9.25rem;
+		grid-area: when;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -350,12 +369,19 @@
 		margin-top: 0.125rem;
 	}
 
-	.bday-when .pill {
-		margin-top: 0.5rem;
+	.bday-countdown {
+		margin-top: 0.125rem;
+		font-size: 0.8125rem;
+		color: var(--text2);
+	}
+
+	.bday-countdown.soon {
+		color: var(--text);
+		font-weight: 600;
 	}
 
 	.bday-who {
-		flex: 1 1 13.75rem;
+		grid-area: who;
 		min-width: 0;
 	}
 
@@ -372,15 +398,22 @@
 		line-height: 1.4;
 	}
 
+	.bday-dot {
+		margin: 0 0.4rem;
+	}
+
 	.bday-turns {
-		margin-top: 0.5rem;
-		font-size: 0.875rem;
+		color: var(--text);
 		font-weight: 600;
 	}
 
 	.bday-details {
-		flex: 2 1 20rem;
+		grid-area: details;
 		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.625rem;
 	}
 
 	.trivia-list {
@@ -409,21 +442,35 @@
 
 	.no-trivia {
 		font-size: 0.875rem;
+		font-style: italic;
 		color: var(--text2);
 	}
 
 	.contact-line {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem 1.25rem;
-		margin-top: 0.75rem;
+		gap: 0.25rem 1.25rem;
+		padding-top: 0.625rem;
+		border-top: 1px dashed var(--border);
+		align-self: stretch;
 		font-size: 0.875rem;
 		color: var(--text2);
+		overflow-wrap: anywhere;
 	}
 
 	.notes-action {
-		margin-top: 0.625rem;
 		font-size: 0.875rem;
+	}
+
+	.notes-action :global(.notes-link) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+	}
+
+	.notes-action :global(.notes-link svg.icon) {
+		width: 0.875rem;
+		height: 0.875rem;
 	}
 
 	.privacy-notice {

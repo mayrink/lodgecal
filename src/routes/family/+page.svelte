@@ -67,29 +67,27 @@
 						</div>
 					</div>
 
-					<div class="member-meta-wrap">
-						<div class="member-meta">
-							<div>
-								<span class="muted">{t('family.birthdayLabel')}</span>
-								<strong>{member.birthdayFormatted}</strong>
-							</div>
-							{#if member.phone}
-								<div><span class="muted">{t('family.phoneLabel')}</span> {member.phone}</div>
-							{/if}
-							{#if member.email}
-								<div><span class="muted">{t('family.emailLabel')}</span> {member.email}</div>
-							{/if}
+					<div class="member-meta">
+						<div>
+							<span class="muted">{t('family.birthdayLabel')}</span>
+							<strong>{member.birthdayFormatted}</strong>
 						</div>
-						{#if member.isSelf || !member.hasAccount}
-							<button
-								type="button"
-								class="secondary edit-person-btn"
-								onclick={() => (editingPersonId = editingPersonId === member.id ? null : member.id)}
-							>
-								{editingPersonId === member.id ? t('family.close') : t('family.editDetails')}
-							</button>
+						{#if member.phone}
+							<div><span class="muted">{t('family.phoneLabel')}</span> {member.phone}</div>
+						{/if}
+						{#if member.email}
+							<div><span class="muted">{t('family.emailLabel')}</span> {member.email}</div>
 						{/if}
 					</div>
+					{#if member.isSelf || !member.hasAccount}
+						<button
+							type="button"
+							class="secondary edit-person-btn"
+							onclick={() => (editingPersonId = editingPersonId === member.id ? null : member.id)}
+						>
+							{editingPersonId === member.id ? t('family.close') : t('family.editDetails')}
+						</button>
+					{/if}
 				</div>
 
 				{#if editingPersonId === member.id}
@@ -361,10 +359,6 @@
 </div>
 
 <style>
-	.family-page {
-		max-width: 1000px;
-	}
-
 	.family-cards {
 		margin-top: 2.25rem;
 		display: flex;
@@ -377,11 +371,27 @@
 	}
 
 	.member-head {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1rem 2rem;
-		justify-content: space-between;
-		align-items: flex-start;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.75rem 1rem;
+		align-items: start;
+	}
+
+	.member-identity {
+		grid-column: 1;
+		grid-row: 1;
+		min-width: 0;
+	}
+
+	.member-meta {
+		grid-column: 1;
+		grid-row: 2;
+	}
+
+	.edit-person-btn {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: end;
 	}
 
 	.member-identity h2 {
@@ -393,13 +403,6 @@
 		font-size: 0.875rem;
 		color: var(--text2);
 		margin-top: 0.125rem;
-	}
-
-	.member-meta-wrap {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 1rem 1.5rem;
 	}
 
 	.member-meta {
@@ -548,6 +551,10 @@
 
 	.add-note-date-wrap {
 		flex: 0 1 10.5rem;
+	}
+
+	.add-note-form > button[type='submit'] {
+		margin-left: auto;
 	}
 
 	.family-bottom-bar {
