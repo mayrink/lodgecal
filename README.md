@@ -93,7 +93,7 @@ Copy `.env.example` to `.env` and adjust:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `LODGECAL_DATABASE_PATH` | `data/lodgecal.sqlite` | Location of the SQLite file. |
-| `ORIGIN` | `http://localhost:5173` | Public URL of the app. Required in production for CSRF checks. |
+| `ORIGIN` | `http://localhost:5155` | Public URL of the app. Required in production for CSRF checks. |
 
 The database is created on first run and migrations in `migrations/` are applied automatically at startup. To apply them without starting the app, run `pnpm migrate`.
 
