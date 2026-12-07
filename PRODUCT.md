@@ -31,7 +31,7 @@ LodgeCal is published as open source. Future work should keep this in mind: no r
 
 - Exactly two roles, ADMIN and USER, enforced in server `load`/`actions`/`hooks.server.js`, not only by hiding navigation.
 - People require a mandatory ISO birth date; age is computed on display, never stored, and is visible only to admins (and to a Brother for his own spouse and children).
-- Inactive/departed ("sleeping") Brothers and households are retained but hidden from regular users; admins can see and reinstate them.
+- Inactive/departed ("sleeping") Brothers and households are retained but hidden from regular users; admins can see and reinstate them. On the Birthdays page the superadmin sees them inline in date order (faded, status pill, padlock with tooltip), not in a separate section.
 - "Dated knowledge" birthday notes (e.g., a recent PhD, an artistic talent) are append-only historical records per person with an effective date so greeting writers know how current each note is.
 - All date-only logic (birthdays, recurrence, sorting) goes through one Temporal-based utility; birthdays follow an explicit Feb 29 → Feb 28 rule in non-leap years.
 - Security: Argon2id password hashing, forced password change at first login, opaque server-side sessions (HttpOnly/SameSite cookies), CSRF protection, failed-login throttling, and an audit log of logins and material changes.
