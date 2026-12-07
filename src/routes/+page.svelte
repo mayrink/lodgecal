@@ -13,7 +13,15 @@
 	const filteredBirthdays = $derived.by(() => {
 		const maxDays = weeks * 7;
 		const q = searchQuery.trim().toLowerCase();
-		const list = data.birthdaysExtended ?? data.upcoming.filter((i) => i.kind === 'birthday');
+		const regular = data.birthdaysExtended ?? data.upcoming.filter((i) => i.kind === 'birthday');
+		// Superadmin only: sleeping/departed entries are merged into the same timeline.
+		const hidden = data.isAdmin ? (data.adminInactive ?? []) : [];
+		const list = [...regular, ...hidden].sort(
+			(a, b) =>
+				a.daysAway - b.daysAway ||
+				Number(Boolean(a.inactive)) - Number(Boolean(b.inactive)) ||
+				(a.title ?? '').localeCompare(b.title ?? '')
+		);
 		return list.filter((item) => {
 			if (item.daysAway < 0 || item.daysAway > maxDays) return false;
 			if (!q) return true;
@@ -106,7 +114,7 @@
 						<span class="week-range">{group.range}</span>
 					</div>
 					{#each group.items as item (item.id)}
-						<article class="bday-row">
+						<article class="bday-row" class:inactive-row={item.inactive}>
 							<div class="bday-when">
 								<div class="bday-date">{item.dateText}</div>
 								<div class="bday-weekday">{item.weekday}</div>
@@ -122,16 +130,25 @@
 							</div>
 
 							<div class="bday-details">
-								{#if item.canSee}
+								{#if item.inactive}
+									<div class="inactive-status">
+										<span class="pill">{t('home.sleepingBadge')}</span>
+										<button
+											type="button"
+											class="admin-lock"
+											title={t('home.adminOnlyHint')}
+											aria-label={t('home.adminOnlyHint')}><Icon name="lock" /></button
+										>
+									</div>
+								{:else if item.canSee}
 									{#if item.trivia?.length}
 										<div class="trivia-list">
 											{#each item.trivia as tv (tv.id)}
-												<span class="trivia-pill">
-													<span>{tv.body}</span>
-													<time class="trivia-date" datetime={tv.effectiveDate}
-														>{tv.dateFormatted}</time
+												<p class="trivia-note">
+													{tv.body}
+													<time class="trivia-date" datetime={tv.effectiveDate}>{tv.monthYear}</time
 													>
-												</span>
+												</p>
 											{/each}
 										</div>
 									{:else}
@@ -173,31 +190,6 @@
 					{t('home.emptyUpcoming', { weeks })}
 				</div>
 			{/each}
-
-			{#if data.isAdmin && data.adminInactive?.length}
-				<section class="week-section sleeping-section">
-					<div class="week-header">
-						<h2>{t('home.sleepingSectionTitle')}</h2>
-						<span class="week-range">{t('home.sleepingSectionSub')}</span>
-					</div>
-					{#each data.adminInactive as item (item.id)}
-						<article class="bday-row inactive-row">
-							<div class="bday-when">
-								<div class="bday-date">{item.dateText}</div>
-								<div class="bday-weekday">{item.weekday}</div>
-								<div class="bday-countdown">{item.countdown}</div>
-							</div>
-							<div class="bday-who">
-								<div class="bday-name">{item.displayName || item.title}</div>
-								<div class="bday-relation">{item.relation || item.context}</div>
-							</div>
-							<div class="bday-details">
-								<span class="pill">{t('home.sleepingBadge')}</span>
-							</div>
-						</article>
-					{/each}
-				</section>
-			{/if}
 		</div>
 	</section>
 
@@ -418,26 +410,22 @@
 
 	.trivia-list {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
+		flex-direction: column;
+		gap: 0.375rem;
 	}
 
-	.trivia-pill {
-		display: inline-flex;
-		align-items: baseline;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		background: var(--tint);
-		padding: 0.4375rem 0.75rem;
-		border-radius: 999px;
+	.trivia-note {
+		margin: 0;
 		font-size: 0.875rem;
-		line-height: 1.35;
+		line-height: 1.4;
 	}
 
 	.trivia-date {
+		margin-left: 0.25rem;
 		font-size: 0.75rem;
 		color: var(--text2);
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 
 	.no-trivia {
@@ -494,8 +482,32 @@
 		font-size: 1rem;
 	}
 
-	.sleeping-section {
-		opacity: 0.78;
+	/* Superadmin-only sleeping/departed rows: faded, padlock at the right. */
+	.bday-row.inactive-row {
+		opacity: 0.62;
+	}
+
+	.inactive-status {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		align-self: stretch;
+	}
+
+	.admin-lock {
+		display: inline-flex;
+		color: var(--text2);
+		cursor: help;
+		border: 0;
+		background: none;
+		padding: 0;
+		border-radius: 4px;
+	}
+
+	.admin-lock :global(svg.icon) {
+		width: 1rem;
+		height: 1rem;
 	}
 
 	/* Right Aside */

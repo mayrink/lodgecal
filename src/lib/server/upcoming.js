@@ -91,7 +91,8 @@ function activeKnowledgeMap(db, locale = 'en') {
 			id: row.id,
 			body: row.body,
 			effectiveDate: row.effective_date,
-			dateFormatted: formatDateShortYear(row.effective_date, locale)
+			dateFormatted: formatDateShortYear(row.effective_date, locale),
+			monthYear: `${row.effective_date.slice(5, 7)}/${row.effective_date.slice(0, 4)}`
 		});
 		map.set(row.person_id, list);
 	}
