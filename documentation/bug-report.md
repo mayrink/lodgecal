@@ -92,4 +92,4 @@ The README says `ORIGIN` is required for CSRF checks but does not say what failu
 
 ## Addendum 2026-12-17: external audit
 
-Two external reports (security + correctness) were validated against the code; confirmed items were fixed (commits `4a09ed7`, `5805443`, `f58f209`). Summary: `~/Downloads/lodgecal_audit_fixes_summary.md`. Still open from that audit: password-policy message always "min length" (only matters if rules are added), `dashboardData` runs the upcoming scan several times per request, `getDb({ path })` connections are untracked (tests only), and the admin-console purge has no typed-name confirmation.
+Two external reports (security + correctness) were validated against the code; confirmed items were fixed (commits `4a09ed7`, `5805443`, `f58f209`). Summary: `~/Downloads/lodgecal_audit_fixes_summary.md`. B-12 (password-policy message) and B-13 (dashboard rescans) were fixed afterwards in `d4d42db`. Still open from that audit: `getDb({ path })` connections are untracked (tests only), and the admin-console purge has no typed-name confirmation.
