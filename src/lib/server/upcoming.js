@@ -137,6 +137,21 @@ function formatRelationForViewer(person, meta, terminology, viewerPersonId, loca
 }
 
 /**
+ * Load the data every upcoming scan needs. Build it once and pass it to several
+ * collectUpcoming calls (see dashboardData) instead of re-querying per window.
+ * @param {import('better-sqlite3').Database} db
+ * @param {string} [locale]
+ */
+export function loadUpcomingContext(db, locale = 'en') {
+	return {
+		index: householdIndex(db),
+		knowledgeByPerson: activeKnowledgeMap(db, locale),
+		people: db.prepare('SELECT * FROM people').all(),
+		events: listEvents(db)
+	};
+}
+
+/**
  * Build chronological upcoming items in [from, to].
  * @param {import('better-sqlite3').Database} db
  * @param {{
@@ -147,12 +162,11 @@ function formatRelationForViewer(person, meta, terminology, viewerPersonId, loca
  *   isAdmin?: boolean,
  *   viewerPersonId?: number | null
  * }} opts
+ * @param {ReturnType<typeof loadUpcomingContext>} [context] pre-loaded data to reuse across calls
  */
-export function collectUpcoming(db, opts) {
+export function collectUpcoming(db, opts, context) {
 	const locale = opts.locale || 'en';
-	const index = householdIndex(db);
-	const knowledgeByPerson = activeKnowledgeMap(db, locale);
-	const people = db.prepare('SELECT * FROM people').all();
+	const { index, knowledgeByPerson, people, events } = context ?? loadUpcomingContext(db, locale);
 	const items = [];
 	const startPlain = typeof opts.from === 'string' ? Temporal.PlainDate.from(opts.from) : opts.from;
 	const viewerPersonId = opts.viewerPersonId ?? null;
@@ -218,7 +232,7 @@ export function collectUpcoming(db, opts) {
 		}
 	}
 
-	for (const event of listEvents(db)) {
+	for (const event of events) {
 		if (event.status !== 'ACTIVE') continue;
 		const dates = occurrencesInRange(
 			{ isoDate: event.iso_date, recurring: Boolean(event.recurring) },
@@ -296,54 +310,76 @@ export function dashboardData(db, opts) {
 	const nextMonthEnd = nextMonthStart.add({ months: 1 }).subtract({ days: 1 });
 
 	const terminology = opts.terminology;
-	const activeUpcoming = collectUpcoming(db, {
-		from,
-		to,
-		includeInactive: false,
-		terminology,
-		isAdmin: opts.isAdmin,
-		viewerPersonId: opts.viewerPersonId,
-		locale
-	});
-	const extendedUpcoming = collectUpcoming(db, {
-		from,
-		to: maxTo,
-		includeInactive: false,
-		terminology,
-		isAdmin: opts.isAdmin,
-		viewerPersonId: opts.viewerPersonId,
-		locale
-	});
-	const monthItems = collectUpcoming(db, {
-		from: monthStart,
-		to: monthEnd,
-		includeInactive: false,
-		terminology,
-		isAdmin: opts.isAdmin,
-		viewerPersonId: opts.viewerPersonId,
-		locale
-	});
-	const nextMonthItems = collectUpcoming(db, {
-		from: nextMonthStart,
-		to: nextMonthEnd,
-		includeInactive: false,
-		terminology,
-		isAdmin: opts.isAdmin,
-		viewerPersonId: opts.viewerPersonId,
-		locale
-	});
+	// One set of queries shared by every window below.
+	const context = loadUpcomingContext(db, locale);
+	const activeUpcoming = collectUpcoming(
+		db,
+		{
+			from,
+			to,
+			includeInactive: false,
+			terminology,
+			isAdmin: opts.isAdmin,
+			viewerPersonId: opts.viewerPersonId,
+			locale
+		},
+		context
+	);
+	const extendedUpcoming = collectUpcoming(
+		db,
+		{
+			from,
+			to: maxTo,
+			includeInactive: false,
+			terminology,
+			isAdmin: opts.isAdmin,
+			viewerPersonId: opts.viewerPersonId,
+			locale
+		},
+		context
+	);
+	const monthItems = collectUpcoming(
+		db,
+		{
+			from: monthStart,
+			to: monthEnd,
+			includeInactive: false,
+			terminology,
+			isAdmin: opts.isAdmin,
+			viewerPersonId: opts.viewerPersonId,
+			locale
+		},
+		context
+	);
+	const nextMonthItems = collectUpcoming(
+		db,
+		{
+			from: nextMonthStart,
+			to: nextMonthEnd,
+			includeInactive: false,
+			terminology,
+			isAdmin: opts.isAdmin,
+			viewerPersonId: opts.viewerPersonId,
+			locale
+		},
+		context
+	);
 
 	let adminInactive = [];
 	if (opts.isAdmin) {
-		const all = collectUpcoming(db, {
-			from,
-			to,
-			includeInactive: true,
-			terminology,
-			isAdmin: true,
-			viewerPersonId: opts.viewerPersonId,
-			locale
-		});
+		const all = collectUpcoming(
+			db,
+			{
+				from,
+				to,
+				includeInactive: true,
+				terminology,
+				isAdmin: true,
+				viewerPersonId: opts.viewerPersonId,
+				locale
+			},
+			context
+		);
 		adminInactive = all.filter((item) => item.inactive);
 	}
 

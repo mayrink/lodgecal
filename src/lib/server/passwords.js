@@ -39,12 +39,22 @@ export function generateTemporaryPassword() {
 }
 
 /**
+ * Check the password policy. Every rule maps to its own i18n key so callers can show
+ * the rule that actually failed. Add new rules here (and their locale strings).
+ * @param {string} password
+ * @returns {{ key: string, message: string } | null} the first failed rule, or null if ok
+ */
+export function checkPasswordPolicy(password) {
+	if (typeof password !== 'string' || password.length < 10) {
+		return { key: 'auth.passwordMinLength', message: 'Password must be at least 10 characters.' };
+	}
+	return null;
+}
+
+/**
  * @param {string} password
  * @returns {string | null} error message or null if ok
  */
 export function validatePasswordStrength(password) {
-	if (typeof password !== 'string' || password.length < 10) {
-		return 'Password must be at least 10 characters.';
-	}
-	return null;
+	return checkPasswordPolicy(password)?.message ?? null;
 }

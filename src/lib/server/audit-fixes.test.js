@@ -152,3 +152,35 @@ describe('logo url validation', () => {
 			expect(isValidLogoUrl(bad)).toBe(false);
 	});
 });
+
+describe('password policy', () => {
+	it('reports the rule that failed as an i18n key', async () => {
+		const { checkPasswordPolicy, validatePasswordStrength } = await import('./passwords.js');
+		expect(checkPasswordPolicy('short')?.key).toBe('auth.passwordMinLength');
+		expect(checkPasswordPolicy('long-enough-password')).toBeNull();
+		expect(validatePasswordStrength('short')).toMatch(/at least 10/);
+		expect(validatePasswordStrength('long-enough-password')).toBeNull();
+	});
+});
+
+describe('dashboard data', () => {
+	afterEach(() => closeDb());
+
+	it('gives identical results with a shared context as with per-call loading', async () => {
+		const { collectUpcoming, loadUpcomingContext } = await import('./upcoming.js');
+		const { today, addWeeks } = await import('$lib/dates.js');
+		const db = tempDb();
+		await makeUser(db, 'a@example.com');
+		const from = today();
+		const opts = {
+			from,
+			to: addWeeks(from, 60),
+			includeInactive: true,
+			terminology: {},
+			isAdmin: true
+		};
+		const shared = collectUpcoming(db, opts, loadUpcomingContext(db));
+		expect(shared.length).toBeGreaterThan(0);
+		expect(shared).toEqual(collectUpcoming(db, opts));
+	});
+});

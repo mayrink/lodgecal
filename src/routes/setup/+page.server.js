@@ -3,7 +3,7 @@ import { GENDERS, PERSON_STATUS, ROLES } from '$lib/constants.js';
 import { t } from '$lib/i18n.js';
 import { recordAudit } from '$lib/server/audit.js';
 import { transaction } from '$lib/server/db.js';
-import { hashPassword, validatePasswordStrength } from '$lib/server/passwords.js';
+import { checkPasswordPolicy, hashPassword } from '$lib/server/passwords.js';
 import { insertPerson } from '$lib/server/repos/people.js';
 import { getLodgeSettings, updateLodgeSettings } from '$lib/server/repos/settings.js';
 import { insertUser, isSetupComplete, markSetupComplete } from '$lib/server/repos/users.js';
@@ -76,11 +76,11 @@ export const actions = {
 				error: t(locals.locale, 'auth.emailRequired')
 			});
 		}
-		const pwError = validatePasswordStrength(password);
+		const pwError = checkPasswordPolicy(password);
 		if (pwError) {
 			return fail(400, {
-				errorKey: 'auth.passwordMinLength',
-				error: t(locals.locale, 'auth.passwordMinLength')
+				errorKey: pwError.key,
+				error: t(locals.locale, pwError.key)
 			});
 		}
 		if (password !== passwordConfirm) {

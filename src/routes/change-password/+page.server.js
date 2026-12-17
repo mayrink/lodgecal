@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { t } from '$lib/i18n.js';
 import { recordAudit } from '$lib/server/audit.js';
 import { requireAuthenticated } from '$lib/server/auth.js';
-import { hashPassword, validatePasswordStrength, verifyPassword } from '$lib/server/passwords.js';
+import { hashPassword, checkPasswordPolicy, verifyPassword } from '$lib/server/passwords.js';
 import { getUserById, setPassword } from '$lib/server/repos/users.js';
 import { createSession, deleteUserSessions, setSessionCookie } from '$lib/server/sessions.js';
 import { asString } from '$lib/server/validation.js';
@@ -52,11 +52,11 @@ export const actions = {
 			});
 		}
 
-		const pwError = validatePasswordStrength(next);
+		const pwError = checkPasswordPolicy(next);
 		if (pwError) {
 			return fail(400, {
-				errorKey: 'auth.passwordMinLength',
-				error: t(locals.locale, 'auth.passwordMinLength')
+				errorKey: pwError.key,
+				error: t(locals.locale, pwError.key)
 			});
 		}
 		if (next !== confirm) {
