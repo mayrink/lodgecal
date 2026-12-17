@@ -1,3 +1,8 @@
+import {
+	resetPasswordAction,
+	toggleSleepAction,
+	updateAccountAction
+} from '$lib/server/account-actions.js';
 import { fail } from '@sveltejs/kit';
 import { t, translateEventTypeLabel } from '$lib/i18n.js';
 import { DEFAULT_UPCOMING_WEEKS, PERSON_STATUS, RELATIONSHIPS, ROLES } from '$lib/constants.js';
@@ -34,14 +39,12 @@ import {
 } from '$lib/server/repos/knowledge.js';
 import {
 	endHouseholdMembership,
-	getPersonByEmail,
 	getPersonById,
 	insertHouseholdPerson,
 	insertPerson,
 	isEmailTaken,
 	listAdminBrothersWithFamilies,
 	listPeople,
-	setPersonStatus,
 	updatePerson
 } from '$lib/server/repos/people.js';
 import { getLodgeSettings, updateLodgeSettings } from '$lib/server/repos/settings.js';
@@ -49,11 +52,8 @@ import {
 	getUserById,
 	insertUser,
 	purgeBrotherAndFamily,
-	restoreDeletedUser,
-	setTemporaryPassword,
-	setUserRole
+	restoreDeletedUser
 } from '$lib/server/repos/users.js';
-import { deleteUserSessions } from '$lib/server/sessions.js';
 import {
 	asString,
 	isValidEmail,
@@ -63,6 +63,15 @@ import {
 	normalizeEmail,
 	validatePersonInput
 } from '$lib/server/validation.js';
+
+const ADMIN_KEYS = {
+	notFound: 'admin.errors.brotherNotFound',
+	invalidRole: 'admin.errors.invalidRole',
+	emailRequired: 'admin.errors.validEmailRequired',
+	cannotRemoveOwnAdmin: 'admin.errors.cannotRemoveOwnAdmin',
+	emailInUse: 'admin.errors.emailInUse',
+	cannotSleepOwn: 'admin.errors.cannotSleepSelf'
+};
 
 function formatFamilyRole(member, terminology) {
 	if (member.relationship === 'SPOUSE') {
@@ -302,139 +311,9 @@ export const actions = {
 		return { saved: true, generatedPassword: temp, newUserEmail: parsed.value.email };
 	},
 
-	updateBrother: async ({ request, locals }) => {
-		const admin = requireAdmin(locals);
-		const form = await request.formData();
-		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
-		const userId = Number(asString(form.get('userId')));
-		const user = getUserById(locals.db, userId);
-		if (!user) {
-			return fail(404, {
-				errorKey: 'admin.errors.brotherNotFound',
-				error: t(locals.locale, 'admin.errors.brotherNotFound')
-			});
-		}
-		const role = asString(form.get('role')).toUpperCase() || user.role;
-		if (!isValidRole(role)) {
-			return fail(400, {
-				errorKey: 'admin.errors.invalidRole',
-				error: t(locals.locale, 'admin.errors.invalidRole')
-			});
-		}
-
-		const parsed = validatePersonInput({
-			fullName: form.get('fullName'),
-			gender: form.get('gender') || 'MALE',
-			birthDate: form.get('birthDate'),
-			email: form.get('email'),
-			phone: form.get('phone'),
-			status: asString(form.get('status')) || user.person_status
-		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
-		if (!parsed.value.email || !isValidEmail(parsed.value.email)) {
-			return fail(400, {
-				errorKey: 'admin.errors.validEmailRequired',
-				error: t(locals.locale, 'admin.errors.validEmailRequired')
-			});
-		}
-		parsed.value.email = normalizeEmail(parsed.value.email);
-
-		if (
-			user.id === admin.id &&
-			(role !== ROLES.ADMIN || parsed.value.status !== PERSON_STATUS.ACTIVE)
-		) {
-			return fail(400, {
-				errorKey: 'admin.errors.cannotRemoveOwnAdmin',
-				error: t(locals.locale, 'admin.errors.cannotRemoveOwnAdmin')
-			});
-		}
-		const duplicate = getPersonByEmail(locals.db, parsed.value.email);
-		if (duplicate && duplicate.id !== user.person_id) {
-			return fail(400, {
-				errorKey: 'admin.errors.emailInUse',
-				error: t(locals.locale, 'admin.errors.emailInUse')
-			});
-		}
-
-		const save = locals.db.transaction(() => {
-			updatePerson(locals.db, user.person_id, parsed.value);
-			setUserRole(locals.db, userId, role);
-		});
-		save();
-		if (parsed.value.status !== PERSON_STATUS.ACTIVE) deleteUserSessions(locals.db, userId);
-		recordAudit(locals.db, {
-			actorUserId: admin.id,
-			actorEmail: locals.person?.email,
-			action: 'user_update',
-			entityType: 'user',
-			entityId: userId,
-			summary: `Updated account for ${parsed.value.email}`
-		});
-		return { saved: true };
-	},
-
-	toggleSleep: async ({ request, locals }) => {
-		const admin = requireAdmin(locals);
-		const form = await request.formData();
-		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
-		const userId = Number(asString(form.get('userId')));
-		const user = getUserById(locals.db, userId);
-		if (!user) {
-			return fail(404, {
-				errorKey: 'admin.errors.brotherNotFound',
-				error: t(locals.locale, 'admin.errors.brotherNotFound')
-			});
-		}
-		if (user.id === admin.id && user.person_status === PERSON_STATUS.ACTIVE) {
-			return fail(400, {
-				errorKey: 'admin.errors.cannotSleepSelf',
-				error: t(locals.locale, 'admin.errors.cannotSleepSelf')
-			});
-		}
-		const nextStatus =
-			user.person_status === PERSON_STATUS.ACTIVE ? PERSON_STATUS.INACTIVE : PERSON_STATUS.ACTIVE;
-		setPersonStatus(locals.db, user.person_id, nextStatus);
-		if (nextStatus !== PERSON_STATUS.ACTIVE) deleteUserSessions(locals.db, userId);
-		recordAudit(locals.db, {
-			actorUserId: admin.id,
-			actorEmail: locals.person?.email,
-			action: nextStatus === PERSON_STATUS.ACTIVE ? 'user_reactivate' : 'user_archive',
-			entityType: 'user',
-			entityId: userId,
-			summary: `Set ${user.email} status to ${nextStatus}`
-		});
-		return { saved: true };
-	},
-
-	resetPassword: async ({ request, locals }) => {
-		const admin = requireAdmin(locals);
-		const form = await request.formData();
-		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
-		const userId = Number(asString(form.get('userId')));
-		const user = getUserById(locals.db, userId);
-		if (!user) {
-			return fail(404, {
-				errorKey: 'admin.errors.brotherNotFound',
-				error: t(locals.locale, 'admin.errors.brotherNotFound')
-			});
-		}
-		const temp = generateTemporaryPassword();
-		const passwordHash = await hashPassword(temp);
-		setTemporaryPassword(locals.db, userId, passwordHash);
-		deleteUserSessions(locals.db, userId);
-		recordAudit(locals.db, {
-			actorUserId: admin.id,
-			actorEmail: locals.person?.email,
-			action: 'user_password_reset',
-			entityType: 'user',
-			entityId: userId,
-			summary: `Temporary password issued for ${user.email}`
-		});
-		return { saved: true, generatedPassword: temp, newUserEmail: user.email };
-	},
+	updateBrother: updateAccountAction(ADMIN_KEYS),
+	toggleSleep: toggleSleepAction(ADMIN_KEYS),
+	resetPassword: resetPasswordAction(ADMIN_KEYS),
 
 	deleteBrother: async ({ request, locals }) => {
 		const admin = requireAdmin(locals);

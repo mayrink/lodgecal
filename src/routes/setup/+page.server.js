@@ -5,7 +5,7 @@ import { recordAudit } from '$lib/server/audit.js';
 import { transaction } from '$lib/server/db.js';
 import { hashPassword, validatePasswordStrength } from '$lib/server/passwords.js';
 import { insertPerson } from '$lib/server/repos/people.js';
-import { updateLodgeSettings } from '$lib/server/repos/settings.js';
+import { getLodgeSettings, updateLodgeSettings } from '$lib/server/repos/settings.js';
 import { insertUser, isSetupComplete, markSetupComplete } from '$lib/server/repos/users.js';
 import { createSession, setSessionCookie } from '$lib/server/sessions.js';
 import { asString, isValidEmail, normalizeEmail } from '$lib/server/validation.js';
@@ -97,8 +97,10 @@ export const actions = {
 			// Re-check inside the (synchronous) transaction: another request may have
 			// finished setup while this one was hashing the password.
 			if (isSetupComplete(db)) return null;
+			// Start from the stored settings: locals.lodge carries terminology translated for the
+			// request locale, which must not be persisted as the lodge's own wording.
 			updateLodgeSettings(db, {
-				...locals.lodge,
+				...getLodgeSettings(db),
 				name: lodgeName,
 				number: lodgeNumber,
 				obedience

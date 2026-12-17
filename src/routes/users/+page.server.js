@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { PERSON_STATUS, ROLES } from '$lib/constants.js';
+import { resetPasswordAction } from '$lib/server/account-actions.js';
 import { recordAudit } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
@@ -15,7 +16,6 @@ import {
 	insertUser,
 	restoreDeletedUser,
 	softDeleteUser,
-	setTemporaryPassword,
 	setUserRole
 } from '$lib/server/repos/users.js';
 import { deleteUserSessions } from '$lib/server/sessions.js';
@@ -147,28 +147,7 @@ export const actions = {
 		return { saved: true };
 	},
 
-	resetPassword: async ({ request, locals }) => {
-		const admin = requireAdmin(locals);
-		const form = await request.formData();
-		const csrf = csrfError(form, locals);
-		if (csrf) return fail(403, { error: csrf });
-		const userId = Number(asString(form.get('userId')));
-		const user = getUserById(locals.db, userId);
-		if (!user) return fail(404, { error: 'User not found.' });
-		const temp = generateTemporaryPassword();
-		const passwordHash = await hashPassword(temp);
-		setTemporaryPassword(locals.db, userId, passwordHash);
-		deleteUserSessions(locals.db, userId);
-		recordAudit(locals.db, {
-			actorUserId: admin.id,
-			actorEmail: locals.person?.email,
-			action: 'user_password_reset',
-			entityType: 'user',
-			entityId: userId,
-			summary: `Temporary password issued for ${user.email}`
-		});
-		return { generatedPassword: temp, newUserEmail: user.email };
-	},
+	resetPassword: resetPasswordAction({ notFound: 'brothers.notFound' }),
 
 	archive: async ({ request, locals }) => {
 		const admin = requireAdmin(locals);
