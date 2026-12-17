@@ -9,13 +9,14 @@ import {
 import { nowInstant } from '../dates.js';
 import { recordAudit, recordLoginAttempt } from './audit.js';
 import { getDb } from './db.js';
-import { verifyPassword } from './passwords.js';
+import { hashPassword, verifyPassword } from './passwords.js';
 import { getUserByEmail } from './repos/users.js';
 import {
 	clearSessionCookie,
 	createSession,
 	deleteSession,
 	getSessionUser,
+	purgeExpiredSessions,
 	setSessionCookie
 } from './sessions.js';
 import { normalizeEmail } from './validation.js';
@@ -24,6 +25,19 @@ import { normalizeEmail } from './validation.js';
  * Generic login failure — never distinguish unknown email vs bad password.
  */
 export const GENERIC_LOGIN_FAILURE = 'Invalid email or password.';
+
+/** @type {Promise<string> | null} */
+let dummyHash = null;
+
+/**
+ * A real argon2 hash of a throwaway value, verified against when the email is unknown so
+ * that unknown-email and wrong-password logins take the same time.
+ * @returns {Promise<string>}
+ */
+function getDummyHash() {
+	dummyHash ??= hashPassword(`not-a-real-password-${Math.random()}`);
+	return dummyHash;
+}
 
 /**
  * @param {import('better-sqlite3').Database} db
@@ -67,7 +81,8 @@ export async function login(db, cookies, email, password) {
 	}
 
 	const user = getUserByEmail(db, emailNormalized);
-	const passwordOk = user ? await verifyPassword(user.password_hash, password) : false;
+	const hashOk = await verifyPassword(user?.password_hash ?? (await getDummyHash()), password);
+	const passwordOk = Boolean(user) && hashOk;
 
 	if (!user || user.person_status !== PERSON_STATUS.ACTIVE || !passwordOk) {
 		recordLoginAttempt(db, emailNormalized, false);
@@ -90,6 +105,7 @@ export async function login(db, cookies, email, password) {
 		summary: 'Successful login'
 	});
 
+	purgeExpiredSessions(db);
 	const session = createSession(db, user.id);
 	setSessionCookie(cookies, session.id, session.expiresAt);
 	return { ok: true, mustChangePassword: Boolean(user.must_change_password) };
