@@ -24,7 +24,9 @@
 
 ## 🟡 Medium
 
-### BUG-002: Creating a person and attaching them to a household is not atomic
+### BUG-002: Creating a person and attaching them to a household is not atomic — RESOLVED 2026-12-17
+**Resolution:** all five paths now use `insertHouseholdPerson()` (`repos/people.js`), which inserts and attaches in one transaction and checks the target user first. Covered by `audit-fixes.test.js`.
+
 **Where:** `insertPerson()` followed by `addHouseholdMember()` in `src/routes/me/+page.server.js` (~42), `src/routes/family/+page.server.js` (~167), `src/routes/people/[id]/+page.server.js` (~170), `src/routes/people/new/+page.server.js` (~33) and `src/routes/admin/+page.server.js` (~448).
 
 **Problem:** these calls run outside a transaction. `addHouseholdMember` can return `{ ok: false }` (for example, a second active spouse), after which the handler returns an error but the new person row stays in the database, unattached and invisible to the household. Account-creation flows (`/users`, `/admin`, `/brothers`, `/setup`) already use transactions, so only this path is affected.
@@ -55,7 +57,9 @@
 **Original report:**
 `/settings` still renders two color pickers and stores `theme.accent` / `theme.accentDark`, but nothing applies them: `app.css` hard-codes `--accent` and the layout only toggles `data-theme`. Since the palette change the stored defaults merely mirror the hard-coded values. Remove the pickers and stored fields, or re-wire them.
 
-### BUG-004: `event_people` table is unused and the seed passes ignored data
+### BUG-004: `event_people` table is unused and the seed passes ignored data — seed part RESOLVED 2026-12-17
+**Resolution:** the seed now passes `personName` instead of the ignored `personIds`. The unused table remains.
+
 `migrations/001_initial.sql` defines `event_people`; events only store a free-text `person_name`. `scripts/seed.js` (~line 87) passes `personIds`, which `createEvent` ignores. The table is only touched on user purge. Remove the table in a new migration (or start using it) and drop `personIds` from the seed.
 
 ### BUG-005: Terminology settings are incomplete
@@ -83,3 +87,9 @@ The README says `ORIGIN` is required for CSRF checks but does not say what failu
 | Session expiry warning (MED-001) | Sessions are a fixed 7 days; a countdown adds little. |
 | Soft-delete uniqueness (MED-002) | Names are not unique; only non-empty email is (partial index). An email stays reserved after a soft delete, which is intentional because users can be reactivated. |
 | Seed overwrites data (LOW-001) | `scripts/seed.js` exits with "Seed skipped" when any user exists and never deletes data. |
+
+---
+
+## Addendum 2026-12-17: external audit
+
+Two external reports (security + correctness) were validated against the code; confirmed items were fixed (commits `4a09ed7`, `5805443`, `f58f209`). Summary: `~/Downloads/lodgecal_audit_fixes_summary.md`. Still open from that audit: password-policy message always "min length" (only matters if rules are added), `dashboardData` runs the upcoming scan several times per request, `getDb({ path })` connections are untracked (tests only), and the admin-console purge has no typed-name confirmation.
