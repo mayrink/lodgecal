@@ -86,7 +86,12 @@ export function runMigrations(db) {
 	`);
 
 	if (!existsSync(MIGRATIONS_DIR)) {
-		return;
+		throw new Error(
+			`Migrations directory not found at ${MIGRATIONS_DIR}. LodgeCal resolves it relative to the ` +
+				'working directory (currently ' +
+				ROOT +
+				'): start the server from the project root.'
+		);
 	}
 
 	const applied = new Set(

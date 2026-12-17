@@ -10,6 +10,7 @@ import { insertUser, isSetupComplete, markSetupComplete } from '$lib/server/repo
 import { createSession, setSessionCookie } from '$lib/server/sessions.js';
 import { asString, isValidEmail, normalizeEmail } from '$lib/server/validation.js';
 import { isValidIsoDate } from '$lib/dates.js';
+import { timingSafeEqual } from '$lib/server/csrf.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export function load({ locals }) {
@@ -28,7 +29,7 @@ export const actions = {
 
 		const form = await request.formData();
 		const csrf = asString(form.get('csrf'));
-		if (csrf !== locals.csrf) {
+		if (!timingSafeEqual(csrf, locals.csrf)) {
 			return fail(403, {
 				errorKey: 'auth.invalidCsrf',
 				error: t(locals.locale, 'auth.invalidCsrf')
@@ -93,6 +94,9 @@ export const actions = {
 		const db = locals.db;
 
 		const userId = transaction(db, () => {
+			// Re-check inside the (synchronous) transaction: another request may have
+			// finished setup while this one was hashing the password.
+			if (isSetupComplete(db)) return null;
 			updateLodgeSettings(db, {
 				...locals.lodge,
 				name: lodgeName,
@@ -124,6 +128,8 @@ export const actions = {
 			});
 			return id;
 		});
+
+		if (userId === null) redirect(303, '/login');
 
 		const session = createSession(db, userId);
 		setSessionCookie(cookies, session.id, session.expiresAt);

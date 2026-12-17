@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { plainDate } from '$lib/dates.js';
-import { recordAudit, summarizeChange } from '$lib/server/audit.js';
+import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
 import {
@@ -12,6 +12,7 @@ import {
 import {
 	canAccessPerson,
 	getPersonById,
+	isEmailTaken,
 	personHasUserAccount,
 	updatePerson
 } from '$lib/server/repos/people.js';
@@ -56,6 +57,9 @@ export const actions = {
 			status: before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (isEmailTaken(locals.db, parsed.value.email, id)) {
+			return fail(400, { error: 'Another person already uses that email address.' });
+		}
 		updatePerson(locals.db, id, { ...parsed.value, status: before.status });
 		recordAudit(locals.db, {
 			actorUserId: user.id,
@@ -63,7 +67,7 @@ export const actions = {
 			action: 'person_update_household',
 			entityType: 'person',
 			entityId: id,
-			summary: summarizeChange(before, parsed.value)
+			summary: summarizeChange(personAuditShape(before), parsed.value)
 		});
 		return { saved: true };
 	},
@@ -99,7 +103,7 @@ export const actions = {
 	},
 
 	editKnowledge: async ({ request, locals, params }) => {
-		const { id } = assertAccess(locals, params);
+		const { user, id } = assertAccess(locals, params);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
@@ -114,12 +118,20 @@ export const actions = {
 		} catch {
 			return fail(400, { error: 'A valid date is required.' });
 		}
-		correctKnowledge(locals.db, knowledgeId, body, effectiveDate);
+		correctKnowledge(locals.db, knowledgeId, body, effectiveDate, user.id);
+		recordAudit(locals.db, {
+			actorUserId: user.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_update',
+			entityType: 'knowledge',
+			entityId: knowledgeId,
+			summary: `Corrected note ${knowledgeId}`
+		});
 		return { saved: true };
 	},
 
 	retireKnowledge: async ({ request, locals, params }) => {
-		const { id } = assertAccess(locals, params);
+		const { user, id } = assertAccess(locals, params);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
@@ -127,6 +139,14 @@ export const actions = {
 		const entry = getKnowledgeById(locals.db, knowledgeId);
 		if (!entry || entry.person_id !== id) return fail(404, { error: 'Knowledge entry not found.' });
 		retireKnowledge(locals.db, knowledgeId);
+		recordAudit(locals.db, {
+			actorUserId: user.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_retire',
+			entityType: 'knowledge',
+			entityId: knowledgeId,
+			summary: `Retired note ${knowledgeId}`
+		});
 		return { saved: true };
 	}
 };

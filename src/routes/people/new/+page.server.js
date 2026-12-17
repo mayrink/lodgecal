@@ -3,7 +3,12 @@ import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
 import { recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
-import { addHouseholdMember, insertPerson, listHouseholdHeads } from '$lib/server/repos/people.js';
+import {
+	insertHouseholdPerson,
+	insertPerson,
+	isEmailTaken,
+	listHouseholdHeads
+} from '$lib/server/repos/people.js';
 import { asString, validatePersonInput } from '$lib/server/validation.js';
 
 /** @type {import('./$types').PageServerLoad} */
@@ -30,15 +35,21 @@ export const actions = {
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
 
-		const id = insertPerson(locals.db, parsed.value);
+		if (isEmailTaken(locals.db, parsed.value.email)) {
+			return fail(400, { error: 'Another person already uses that email address.' });
+		}
 		const attachUserId = Number(asString(form.get('householdUserId')));
 		const relationship = asString(form.get('relationship')).toUpperCase();
+		let id;
 		if (
 			attachUserId &&
 			(relationship === RELATIONSHIPS.SPOUSE || relationship === RELATIONSHIPS.CHILD)
 		) {
-			const attached = addHouseholdMember(locals.db, attachUserId, id, relationship);
-			if (!attached.ok) return fail(400, { error: attached.error, id });
+			const created = insertHouseholdPerson(locals.db, attachUserId, parsed.value, relationship);
+			if (!created.ok) return fail(400, { error: created.error });
+			id = created.personId;
+		} else {
+			id = insertPerson(locals.db, parsed.value);
 		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,

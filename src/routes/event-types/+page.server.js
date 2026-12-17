@@ -35,7 +35,8 @@ export const actions = {
 				entityId: id,
 				summary: `Created event type ${label}`
 			});
-		} catch {
+		} catch (err) {
+			if (err?.code !== 'SQLITE_CONSTRAINT_UNIQUE' && err?.code !== 'SQLITE_CONSTRAINT') throw err;
 			return fail(400, { error: 'An event type with that key already exists.' });
 		}
 		return { saved: true };
@@ -49,10 +50,11 @@ export const actions = {
 		const id = Number(asString(form.get('id')));
 		const label = asString(form.get('label'));
 		if (!label) return fail(400, { error: 'Label is required.' });
-		updateEventType(locals.db, id, {
+		const changed = updateEventType(locals.db, id, {
 			label,
 			allowsRecurrence: asString(form.get('allowsRecurrence')) === 'on'
 		});
+		if (!changed) return fail(404, { error: 'Event type not found.' });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -70,7 +72,8 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('id')));
-		setEventTypeActive(locals.db, id, false);
+		if (!setEventTypeActive(locals.db, id, false))
+			return fail(404, { error: 'Event type not found.' });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -88,7 +91,8 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('id')));
-		setEventTypeActive(locals.db, id, true);
+		if (!setEventTypeActive(locals.db, id, true))
+			return fail(404, { error: 'Event type not found.' });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,

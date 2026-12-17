@@ -6,6 +6,13 @@ import { getLodgeSettings, updateLodgeSettings } from '../src/lib/server/repos/s
 import { countUsers, insertUser, markSetupComplete } from '../src/lib/server/repos/users.js';
 import { createEvent, getEventTypeByKey } from '../src/lib/server/events.js';
 
+if (process.env.NODE_ENV === 'production' && process.env.LODGECAL_SEED !== '1') {
+	console.error(
+		'Refusing to seed demo accounts with public passwords in production. Set LODGECAL_SEED=1 to override.'
+	);
+	process.exit(1);
+}
+
 const db = getDb();
 
 if (countUsers(db) > 0) {
@@ -84,7 +91,7 @@ transaction(db, () => {
 		title: 'Smith wedding',
 		isoDate: '2010-05-20',
 		recurring: true,
-		personIds: [brotherPerson, spouse]
+		personName: 'John & Mary Smith'
 	});
 
 	markSetupComplete(db);

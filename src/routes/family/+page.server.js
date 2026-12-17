@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
 import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
 import { t } from '$lib/i18n.js';
-import { recordAudit, summarizeChange } from '$lib/server/audit.js';
+import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
 import {
@@ -13,11 +13,11 @@ import {
 	retireKnowledge
 } from '$lib/server/repos/knowledge.js';
 import {
-	addHouseholdMember,
 	canAccessPerson,
 	getHousehold,
 	getPersonById,
-	insertPerson,
+	insertHouseholdPerson,
+	isEmailTaken,
 	personHasUserAccount,
 	updatePerson
 } from '$lib/server/repos/people.js';
@@ -138,6 +138,12 @@ export const actions = {
 			status: before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (isEmailTaken(locals.db, parsed.value.email, user.personId)) {
+			return fail(400, {
+				errorKey: 'family.emailInUse',
+				error: t(locals.locale, 'family.emailInUse')
+			});
+		}
 		if (!parsed.value.email) {
 			return fail(400, {
 				errorKey: 'family.emailRequired',
@@ -151,7 +157,7 @@ export const actions = {
 			action: 'person_update_self',
 			entityType: 'person',
 			entityId: user.personId,
-			summary: summarizeChange(before, parsed.value)
+			summary: summarizeChange(personAuditShape(before), parsed.value)
 		});
 		return { saved: true };
 	},
@@ -182,9 +188,15 @@ export const actions = {
 			status: PERSON_STATUS.ACTIVE
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
-		const personId = insertPerson(locals.db, parsed.value);
-		const attached = addHouseholdMember(locals.db, user.id, personId, relationship);
-		if (!attached.ok) return fail(400, { error: attached.error });
+		if (isEmailTaken(locals.db, parsed.value.email, null)) {
+			return fail(400, {
+				errorKey: 'family.emailInUse',
+				error: t(locals.locale, 'family.emailInUse')
+			});
+		}
+		const created = insertHouseholdPerson(locals.db, user.id, parsed.value, relationship);
+		if (!created.ok) return fail(400, { error: created.error });
+		const personId = created.personId;
 		recordAudit(locals.db, {
 			actorUserId: user.id,
 			actorEmail: locals.person?.email,
@@ -239,6 +251,12 @@ export const actions = {
 			status: before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (isEmailTaken(locals.db, parsed.value.email, personId)) {
+			return fail(400, {
+				errorKey: 'family.emailInUse',
+				error: t(locals.locale, 'family.emailInUse')
+			});
+		}
 		updatePerson(locals.db, personId, { ...parsed.value, status: before.status });
 		recordAudit(locals.db, {
 			actorUserId: user.id,
@@ -341,7 +359,15 @@ export const actions = {
 				error: t(locals.locale, 'family.validDateRequired')
 			});
 		}
-		correctKnowledge(locals.db, knowledgeId, body, effectiveDate);
+		correctKnowledge(locals.db, knowledgeId, body, effectiveDate, user.id);
+		recordAudit(locals.db, {
+			actorUserId: user.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_update',
+			entityType: 'knowledge',
+			entityId: knowledgeId,
+			summary: `Corrected note ${knowledgeId}`
+		});
 		return { saved: true };
 	},
 

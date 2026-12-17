@@ -91,7 +91,9 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('eventId')));
-		archiveEvent(locals.db, id);
+		if (!Number.isInteger(id) || id <= 0 || !archiveEvent(locals.db, id)) {
+			return fail(404, { error: 'Event not found.' });
+		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -109,7 +111,9 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('eventId')));
-		reactivateEvent(locals.db, id);
+		if (!Number.isInteger(id) || id <= 0 || !reactivateEvent(locals.db, id)) {
+			return fail(404, { error: 'Event not found.' });
+		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,

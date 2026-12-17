@@ -202,7 +202,8 @@
 		"personManagesOwnNotes": "Esa persona es miembro de la Logia y gestiona sus propias notas.",
 		"noteTextRequired": "El texto de la nota es obligatorio.",
 		"validDateRequired": "Se requiere una fecha válida.",
-		"noteNotFound": "Nota no encontrada."
+		"noteNotFound": "Nota no encontrada.",
+		"emailInUse": "Otra persona ya utiliza esa dirección de correo electrónico."
 	},
 	"brothers": {
 		"title": "Hermanos",
@@ -428,7 +429,8 @@
 			"invalidEventType": "Tipo de evento no válido.",
 			"categoryLabelRequired": "El nombre de la categoría es obligatorio.",
 			"categoryAlreadyExists": "Ya existe una categoría de evento con ese nombre.",
-			"invalidUpcomingWeeks": "La ventana de anticipación debe tener entre 1 y 52 semanas."
+			"invalidUpcomingWeeks": "La ventana de anticipación debe tener entre 1 y 52 semanas.",
+			"invalidLogoUrl": "La URL del logotipo debe ser una URL http(s) o una ruta que empiece por /."
 		}
 	}
 }

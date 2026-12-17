@@ -2,6 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { t } from '$lib/i18n.js';
 import { login } from '$lib/server/auth.js';
 import { asString } from '$lib/server/validation.js';
+import { timingSafeEqual } from '$lib/server/csrf.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export function load({ locals }) {
@@ -17,7 +18,7 @@ export const actions = {
 	default: async ({ request, locals, cookies }) => {
 		const form = await request.formData();
 		const csrf = asString(form.get('csrf'));
-		if (csrf !== locals.csrf) {
+		if (!timingSafeEqual(csrf, locals.csrf)) {
 			return fail(403, {
 				errorKey: 'auth.invalidCsrf',
 				error: t(locals.locale, 'auth.invalidCsrf')

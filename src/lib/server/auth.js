@@ -55,7 +55,8 @@ export async function login(db, cookies, email, password) {
 	}
 
 	if (isLoginThrottled(db, emailNormalized)) {
-		recordLoginAttempt(db, emailNormalized, false);
+		// Do not record throttled attempts: they would keep refreshing the window and
+		// let anyone who knows an email lock that account out indefinitely.
 		recordAudit(db, {
 			actorEmail: emailNormalized,
 			action: 'login_throttled',

@@ -4,7 +4,7 @@ import { recordAudit } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
 import { getLodgeSettings, updateLodgeSettings } from '$lib/server/repos/settings.js';
-import { asString, isValidUpcomingWeeks } from '$lib/server/validation.js';
+import { asString, isValidLogoUrl, isValidUpcomingWeeks } from '$lib/server/validation.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export function load({ locals }) {
@@ -24,15 +24,18 @@ export const actions = {
 			return fail(400, { error: 'Upcoming window must be between 1 and 52 weeks.' });
 		}
 		const current = getLodgeSettings(locals.db);
+		if (!isValidLogoUrl(asString(form.get('logoUrl') ?? current.logoUrl))) {
+			return fail(400, { error: 'Logo URL must be an http(s) URL or a path starting with /.' });
+		}
 		const next = {
 			...current,
-			name: asString(form.get('name')) || 'Lodge',
-			number: asString(form.get('number')),
-			obedience: asString(form.get('obedience')),
-			contactEmail: asString(form.get('contactEmail')),
-			contactPhone: asString(form.get('contactPhone')),
-			address: asString(form.get('address')),
-			logoUrl: asString(form.get('logoUrl')),
+			name: asString(form.get('name')) || current.name || 'Lodge',
+			number: asString(form.get('number') ?? current.number),
+			obedience: asString(form.get('obedience') ?? current.obedience),
+			contactEmail: asString(form.get('contactEmail') ?? current.contactEmail),
+			contactPhone: asString(form.get('contactPhone') ?? current.contactPhone),
+			address: asString(form.get('address') ?? current.address),
+			logoUrl: asString(form.get('logoUrl') ?? current.logoUrl),
 			upcomingWeeks,
 			terminology: {
 				...current.terminology,

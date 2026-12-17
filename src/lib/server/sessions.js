@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { SESSION_COOKIE } from '../constants.js';
 import { Temporal, nowInstant, nowIso } from '../dates.js';
 
@@ -12,15 +12,25 @@ export function createSessionId() {
 }
 
 /**
+ * Only a SHA-256 digest of the session id is stored, so a leaked database copy
+ * cannot be replayed as live session cookies.
+ * @param {string} sessionId
+ * @returns {string}
+ */
+export function hashSessionId(sessionId) {
+	return createHash('sha256').update(sessionId).digest('hex');
+}
+
+/**
  * @param {import('better-sqlite3').Database} db
  * @param {number} userId
- * @returns {{ id: string, expiresAt: string }}
+ * @returns {{ id: string, expiresAt: string }} the raw id (for the cookie) and its expiry
  */
 export function createSession(db, userId) {
 	const id = createSessionId();
 	const expiresAt = nowInstant().add({ milliseconds: SESSION_TTL_MS }).toString();
 	db.prepare('INSERT INTO sessions (id, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').run(
-		id,
+		hashSessionId(id),
 		userId,
 		expiresAt,
 		nowIso()
@@ -35,6 +45,7 @@ export function createSession(db, userId) {
  */
 export function getSessionUser(db, sessionId) {
 	if (!sessionId) return null;
+	const sessionHash = hashSessionId(sessionId);
 	const row = db
 		.prepare(
 			`SELECT
@@ -55,20 +66,20 @@ export function getSessionUser(db, sessionId) {
 			 JOIN people p ON p.id = u.person_id
 			 WHERE s.id = ? AND u.deleted_at IS NULL`
 		)
-		.get(sessionId);
+		.get(sessionHash);
 
 	if (!row) return null;
 	if (row.person_status !== 'ACTIVE') {
-		db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionId);
+		db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionHash);
 		return null;
 	}
 	if (Temporal.Instant.compare(Temporal.Instant.from(row.expires_at), nowInstant()) <= 0) {
-		db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionId);
+		db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionHash);
 		return null;
 	}
 
 	return {
-		sessionId: row.session_id,
+		sessionId,
 		user: {
 			id: row.user_id,
 			personId: row.person_id,
@@ -92,7 +103,7 @@ export function getSessionUser(db, sessionId) {
  * @param {string} sessionId
  */
 export function deleteSession(db, sessionId) {
-	db.prepare('DELETE FROM sessions WHERE id = ?').run(sessionId);
+	db.prepare('DELETE FROM sessions WHERE id = ?').run(hashSessionId(sessionId));
 }
 
 /**

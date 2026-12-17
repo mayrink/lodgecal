@@ -2,7 +2,7 @@ import { error, fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
 import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
 import { childLabel, honorificName } from '$lib/display.js';
-import { recordAudit, summarizeChange } from '$lib/server/audit.js';
+import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
 import {
@@ -13,11 +13,11 @@ import {
 	retireKnowledge
 } from '$lib/server/repos/knowledge.js';
 import {
-	addHouseholdMember,
 	endHouseholdMembership,
 	getHouseholdForPerson,
 	getPersonById,
-	insertPerson,
+	insertHouseholdPerson,
+	isEmailTaken,
 	listHouseholdHeads,
 	updatePerson
 } from '$lib/server/repos/people.js';
@@ -38,7 +38,9 @@ export function load({ locals, params }) {
 	if (!person) error(404, 'Person not found.');
 	const terminology = locals.lodge?.terminology ?? {};
 	const userRow = locals.db
-		.prepare('SELECT * FROM users WHERE person_id = ? AND deleted_at IS NULL')
+		.prepare(
+			'SELECT id, person_id, role, must_change_password, created_at, updated_at FROM users WHERE person_id = ? AND deleted_at IS NULL'
+		)
 		.get(person.id);
 	const rawHousehold = getHouseholdForPerson(locals.db, person.id);
 
@@ -108,6 +110,9 @@ export const actions = {
 			status: form.get('status') || before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (isEmailTaken(locals.db, parsed.value.email, id)) {
+			return fail(400, { error: 'Another person already uses that email address.' });
+		}
 		updatePerson(locals.db, id, parsed.value);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
@@ -115,7 +120,7 @@ export const actions = {
 			action: 'person_update',
 			entityType: 'person',
 			entityId: id,
-			summary: summarizeChange(before, parsed.value)
+			summary: summarizeChange(personAuditShape(before), parsed.value)
 		});
 		return { saved: true };
 	},
@@ -160,9 +165,12 @@ export const actions = {
 			status: PERSON_STATUS.ACTIVE
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
-		const newId = insertPerson(locals.db, parsed.value);
-		const attached = addHouseholdMember(locals.db, userRow.id, newId, relationship);
-		if (!attached.ok) return fail(400, { error: attached.error });
+		if (isEmailTaken(locals.db, parsed.value.email, null)) {
+			return fail(400, { error: 'Another person already uses that email address.' });
+		}
+		const created = insertHouseholdPerson(locals.db, userRow.id, parsed.value, relationship);
+		if (!created.ok) return fail(400, { error: created.error });
+		const newId = created.personId;
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -230,7 +238,7 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('knowledgeId')));
-		retireKnowledge(locals.db, id);
+		if (!retireKnowledge(locals.db, id)) return fail(404, { error: 'Knowledge entry not found.' });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -243,7 +251,7 @@ export const actions = {
 	},
 
 	editKnowledge: async ({ request, locals }) => {
-		requireAdmin(locals);
+		const admin = requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
@@ -258,17 +266,33 @@ export const actions = {
 		} catch {
 			return fail(400, { error: 'A valid date is required.' });
 		}
-		correctKnowledge(locals.db, id, body, effectiveDate);
+		correctKnowledge(locals.db, id, body, effectiveDate, admin.id);
+		recordAudit(locals.db, {
+			actorUserId: admin.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_update',
+			entityType: 'knowledge',
+			entityId: id,
+			summary: `Corrected note ${id}`
+		});
 		return { saved: true };
 	},
 
 	deleteKnowledge: async ({ request, locals }) => {
-		requireAdmin(locals);
+		const admin = requireAdmin(locals);
 		const form = await request.formData();
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('knowledgeId')));
-		retireKnowledge(locals.db, id);
+		if (!retireKnowledge(locals.db, id)) return fail(404, { error: 'Knowledge entry not found.' });
+		recordAudit(locals.db, {
+			actorUserId: admin.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_retire',
+			entityType: 'knowledge',
+			entityId: id,
+			summary: `Retired note ${id}`
+		});
 		return { saved: true };
 	}
 };

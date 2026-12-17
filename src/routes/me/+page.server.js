@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
 import { plainDate } from '$lib/dates.js';
-import { recordAudit, summarizeChange } from '$lib/server/audit.js';
+import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
 import { csrfError } from '$lib/server/forms.js';
 import {
@@ -11,9 +11,9 @@ import {
 	retireKnowledge
 } from '$lib/server/repos/knowledge.js';
 import {
-	addHouseholdMember,
 	getPersonById,
-	insertPerson,
+	insertHouseholdPerson,
+	isEmailTaken,
 	updatePerson
 } from '$lib/server/repos/people.js';
 import { asString, validatePersonInput } from '$lib/server/validation.js';
@@ -44,9 +44,12 @@ export const actions = {
 			status: PERSON_STATUS.ACTIVE
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
-		const personId = insertPerson(locals.db, parsed.value);
-		const attached = addHouseholdMember(locals.db, user.id, personId, relationship);
-		if (!attached.ok) return fail(400, { error: attached.error });
+		if (isEmailTaken(locals.db, parsed.value.email, null)) {
+			return fail(400, { error: 'Another person already uses that email address.' });
+		}
+		const created = insertHouseholdPerson(locals.db, user.id, parsed.value, relationship);
+		if (!created.ok) return fail(400, { error: created.error });
+		const personId = created.personId;
 		recordAudit(locals.db, {
 			actorUserId: user.id,
 			actorEmail: locals.person?.email,
@@ -73,6 +76,9 @@ export const actions = {
 			status: before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (isEmailTaken(locals.db, parsed.value.email, user.personId)) {
+			return fail(400, { error: 'Another person already uses that email address.' });
+		}
 		if (!parsed.value.email) return fail(400, { error: 'Email is required for a User account.' });
 		updatePerson(locals.db, user.personId, { ...parsed.value, status: before.status });
 		recordAudit(locals.db, {
@@ -81,7 +87,7 @@ export const actions = {
 			action: 'person_update_self',
 			entityType: 'person',
 			entityId: user.personId,
-			summary: summarizeChange(before, parsed.value)
+			summary: summarizeChange(personAuditShape(before), parsed.value)
 		});
 		return { saved: true };
 	},
@@ -133,7 +139,15 @@ export const actions = {
 		} catch {
 			return fail(400, { error: 'A valid date is required.' });
 		}
-		correctKnowledge(locals.db, id, body, effectiveDate);
+		correctKnowledge(locals.db, id, body, effectiveDate, user.id);
+		recordAudit(locals.db, {
+			actorUserId: user.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_update',
+			entityType: 'knowledge',
+			entityId: id,
+			summary: `Corrected note ${id}`
+		});
 		return { saved: true };
 	},
 
@@ -147,6 +161,14 @@ export const actions = {
 		if (!entry || entry.person_id !== user.personId)
 			return fail(404, { error: 'Knowledge entry not found.' });
 		retireKnowledge(locals.db, id);
+		recordAudit(locals.db, {
+			actorUserId: user.id,
+			actorEmail: locals.person?.email,
+			action: 'knowledge_retire',
+			entityType: 'knowledge',
+			entityId: id,
+			summary: `Retired note ${id}`
+		});
 		return { saved: true };
 	}
 };

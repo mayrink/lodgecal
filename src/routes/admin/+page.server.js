@@ -12,7 +12,7 @@ import {
 	today
 } from '$lib/dates.js';
 import { childLabel, honorificName } from '$lib/display.js';
-import { recordAudit, summarizeChange } from '$lib/server/audit.js';
+import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { createEvent, getEventType, listEventTypes } from '$lib/server/events.js';
 import { csrfError, slugKey } from '$lib/server/forms.js';
@@ -33,11 +33,12 @@ import {
 	retireKnowledge
 } from '$lib/server/repos/knowledge.js';
 import {
-	addHouseholdMember,
 	endHouseholdMembership,
 	getPersonByEmail,
 	getPersonById,
+	insertHouseholdPerson,
 	insertPerson,
+	isEmailTaken,
 	listAdminBrothersWithFamilies,
 	listPeople,
 	setPersonStatus,
@@ -56,6 +57,7 @@ import { deleteUserSessions } from '$lib/server/sessions.js';
 import {
 	asString,
 	isValidEmail,
+	isValidLogoUrl,
 	isValidRole,
 	isValidUpcomingWeeks,
 	normalizeEmail,
@@ -422,6 +424,7 @@ export const actions = {
 		const temp = generateTemporaryPassword();
 		const passwordHash = await hashPassword(temp);
 		setTemporaryPassword(locals.db, userId, passwordHash);
+		deleteUserSessions(locals.db, userId);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -500,9 +503,15 @@ export const actions = {
 			status: PERSON_STATUS.ACTIVE
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
-		const personId = insertPerson(locals.db, parsed.value);
-		const attached = addHouseholdMember(locals.db, userId, personId, relationship);
-		if (!attached.ok) return fail(400, { error: attached.error });
+		if (isEmailTaken(locals.db, parsed.value.email, null)) {
+			return fail(400, {
+				errorKey: 'admin.errors.emailInUse',
+				error: t(locals.locale, 'admin.errors.emailInUse')
+			});
+		}
+		const created = insertHouseholdPerson(locals.db, userId, parsed.value, relationship);
+		if (!created.ok) return fail(400, { error: created.error });
+		const personId = created.personId;
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -536,6 +545,12 @@ export const actions = {
 			status: before.status
 		});
 		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (isEmailTaken(locals.db, parsed.value.email, personId)) {
+			return fail(400, {
+				errorKey: 'admin.errors.emailInUse',
+				error: t(locals.locale, 'admin.errors.emailInUse')
+			});
+		}
 		updatePerson(locals.db, personId, parsed.value);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
@@ -543,7 +558,7 @@ export const actions = {
 			action: 'person_update',
 			entityType: 'person',
 			entityId: personId,
-			summary: summarizeChange(before, parsed.value)
+			summary: summarizeChange(personAuditShape(before), parsed.value)
 		});
 		return { saved: true };
 	},
@@ -640,7 +655,7 @@ export const actions = {
 				error: t(locals.locale, 'admin.errors.validDateRequired')
 			});
 		}
-		correctKnowledge(locals.db, knowledgeId, body, effectiveDate);
+		correctKnowledge(locals.db, knowledgeId, body, effectiveDate, admin.id);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -658,7 +673,12 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const knowledgeId = Number(asString(form.get('knowledgeId')));
-		retireKnowledge(locals.db, knowledgeId);
+		if (!retireKnowledge(locals.db, knowledgeId)) {
+			return fail(404, {
+				errorKey: 'admin.errors.noteNotFound',
+				error: t(locals.locale, 'admin.errors.noteNotFound')
+			});
+		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -781,7 +801,9 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('eventId')));
-		archiveEvent(locals.db, id);
+		if (!Number.isInteger(id) || id <= 0 || !archiveEvent(locals.db, id)) {
+			return fail(404, { error: 'Event not found.' });
+		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -799,7 +821,9 @@ export const actions = {
 		const csrf = csrfError(form, locals);
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('eventId')));
-		reactivateEvent(locals.db, id);
+		if (!Number.isInteger(id) || id <= 0 || !reactivateEvent(locals.db, id)) {
+			return fail(404, { error: 'Event not found.' });
+		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -838,7 +862,8 @@ export const actions = {
 				entityId: id,
 				summary: `Created event type ${label}`
 			});
-		} catch {
+		} catch (err) {
+			if (err?.code !== 'SQLITE_CONSTRAINT_UNIQUE' && err?.code !== 'SQLITE_CONSTRAINT') throw err;
 			return fail(400, {
 				errorKey: 'admin.errors.categoryAlreadyExists',
 				error: t(locals.locale, 'admin.errors.categoryAlreadyExists')
@@ -860,10 +885,11 @@ export const actions = {
 				error: t(locals.locale, 'admin.errors.categoryLabelRequired')
 			});
 		}
-		updateEventType(locals.db, id, {
+		const changed = updateEventType(locals.db, id, {
 			label,
 			allowsRecurrence: asString(form.get('allowsRecurrence')) === 'on'
 		});
+		if (!changed) return fail(404, { error: 'Event type not found.' });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -882,7 +908,8 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('id')));
 		const active = asString(form.get('active')) === '1';
-		setEventTypeActive(locals.db, id, active);
+		if (!setEventTypeActive(locals.db, id, active))
+			return fail(404, { error: 'Event type not found.' });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -907,6 +934,12 @@ export const actions = {
 			});
 		}
 		const current = getLodgeSettings(locals.db);
+		if (!isValidLogoUrl(asString(form.get('logoUrl') ?? current.logoUrl))) {
+			return fail(400, {
+				errorKey: 'admin.errors.invalidLogoUrl',
+				error: t(locals.locale, 'admin.errors.invalidLogoUrl')
+			});
+		}
 		const next = {
 			...current,
 			name: asString(form.get('name')) || current.name || 'Lodge',

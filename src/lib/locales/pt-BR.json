@@ -202,7 +202,8 @@
 		"personManagesOwnNotes": "Essa pessoa é um irmão da Loja e gerencia suas próprias notas.",
 		"noteTextRequired": "O texto da nota é obrigatório.",
 		"validDateRequired": "Uma data válida é obrigatória.",
-		"noteNotFound": "Nota não encontrada."
+		"noteNotFound": "Nota não encontrada.",
+		"emailInUse": "Outra pessoa já utiliza esse endereço de e-mail."
 	},
 	"brothers": {
 		"title": "Irmãos",
@@ -428,7 +429,8 @@
 			"invalidEventType": "Tipo de evento inválido.",
 			"categoryLabelRequired": "O nome da categoria é obrigatório.",
 			"categoryAlreadyExists": "Já existe uma categoria de evento com esse nome.",
-			"invalidUpcomingWeeks": "A janela de antecedência deve ter entre 1 e 52 semanas."
+			"invalidUpcomingWeeks": "A janela de antecedência deve ter entre 1 e 52 semanas.",
+			"invalidLogoUrl": "A URL do logotipo deve ser uma URL http(s) ou um caminho começando com /."
 		}
 	}
 }

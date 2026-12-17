@@ -4,7 +4,9 @@ import { recordAudit } from '$lib/server/audit.js';
 import { requireAuthenticated } from '$lib/server/auth.js';
 import { hashPassword, validatePasswordStrength, verifyPassword } from '$lib/server/passwords.js';
 import { getUserById, setPassword } from '$lib/server/repos/users.js';
+import { createSession, deleteUserSessions, setSessionCookie } from '$lib/server/sessions.js';
 import { asString } from '$lib/server/validation.js';
+import { timingSafeEqual } from '$lib/server/csrf.js';
 
 /** @type {import('./$types').PageServerLoad} */
 export function load({ locals }) {
@@ -19,11 +21,11 @@ export function load({ locals }) {
 
 /** @type {import('./$types').Actions} */
 export const actions = {
-	default: async ({ request, locals }) => {
+	default: async ({ request, locals, cookies }) => {
 		const user = requireAuthenticated(locals);
 		const form = await request.formData();
 		const csrf = asString(form.get('csrf'));
-		if (csrf !== locals.csrf) {
+		if (!timingSafeEqual(csrf, locals.csrf)) {
 			return fail(403, {
 				errorKey: 'auth.invalidCsrf',
 				error: t(locals.locale, 'auth.invalidCsrf')
@@ -72,6 +74,10 @@ export const actions = {
 
 		const hash = await hashPassword(next);
 		setPassword(locals.db, user.id, hash);
+		// Evict every other session and re-issue a fresh one for this browser.
+		deleteUserSessions(locals.db, user.id);
+		const session = createSession(locals.db, user.id);
+		setSessionCookie(cookies, session.id, session.expiresAt);
 		recordAudit(locals.db, {
 			actorUserId: user.id,
 			actorEmail: locals.person?.email,

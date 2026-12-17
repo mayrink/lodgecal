@@ -33,21 +33,24 @@ export function listEvents(db) {
 export function updateEvent(db, id, input, eventType) {
 	const recurrence = resolveRecurrence(eventType, Boolean(input.recurring));
 	if (!recurrence.ok) return recurrence;
-	db.prepare(
-		`UPDATE events
+	const result = db
+		.prepare(
+			`UPDATE events
 		 SET event_type_id = ?, title = ?, iso_date = ?, details = ?, person_name = ?, recurring = ?, status = ?, updated_at = ?
 		 WHERE id = ?`
-	).run(
-		input.eventTypeId,
-		input.title,
-		input.isoDate,
-		input.details ?? '',
-		input.personName ?? '',
-		recurrence.recurring ? 1 : 0,
-		input.status || 'ACTIVE',
-		nowIso(),
-		id
-	);
+		)
+		.run(
+			input.eventTypeId,
+			input.title,
+			input.isoDate,
+			input.details ?? '',
+			input.personName ?? '',
+			recurrence.recurring ? 1 : 0,
+			input.status || 'ACTIVE',
+			nowIso(),
+			id
+		);
+	if (result.changes === 0) return { ok: false, error: 'Event not found.' };
 	return { ok: true };
 }
 
@@ -56,10 +59,10 @@ export function updateEvent(db, id, input, eventType) {
  * @param {number} id
  */
 export function archiveEvent(db, id) {
-	db.prepare(`UPDATE events SET status = 'ARCHIVED', updated_at = ? WHERE id = ?`).run(
-		nowIso(),
-		id
-	);
+	const result = db
+		.prepare(`UPDATE events SET status = 'ARCHIVED', updated_at = ? WHERE id = ?`)
+		.run(nowIso(), id);
+	return result.changes > 0;
 }
 
 /**
@@ -67,7 +70,10 @@ export function archiveEvent(db, id) {
  * @param {number} id
  */
 export function reactivateEvent(db, id) {
-	db.prepare(`UPDATE events SET status = 'ACTIVE', updated_at = ? WHERE id = ?`).run(nowIso(), id);
+	const result = db
+		.prepare(`UPDATE events SET status = 'ACTIVE', updated_at = ? WHERE id = ?`)
+		.run(nowIso(), id);
+	return result.changes > 0;
 }
 
 /**
@@ -91,9 +97,12 @@ export function insertEventType(db, input) {
  * @param {{ label: string, allowsRecurrence: boolean }} input
  */
 export function updateEventType(db, id, input) {
-	db.prepare(
-		`UPDATE event_types SET label = ?, allows_recurrence = ?, updated_at = ? WHERE id = ? AND is_system = 0`
-	).run(input.label, input.allowsRecurrence ? 1 : 0, nowIso(), id);
+	const result = db
+		.prepare(
+			`UPDATE event_types SET label = ?, allows_recurrence = ?, updated_at = ? WHERE id = ? AND is_system = 0`
+		)
+		.run(input.label, input.allowsRecurrence ? 1 : 0, nowIso(), id);
+	return result.changes > 0;
 }
 
 /**
@@ -102,7 +111,8 @@ export function updateEventType(db, id, input) {
  * @param {boolean} isActive
  */
 export function setEventTypeActive(db, id, isActive) {
-	db.prepare(
-		`UPDATE event_types SET is_active = ?, updated_at = ? WHERE id = ? AND is_system = 0`
-	).run(isActive ? 1 : 0, nowIso(), id);
+	const result = db
+		.prepare(`UPDATE event_types SET is_active = ?, updated_at = ? WHERE id = ? AND is_system = 0`)
+		.run(isActive ? 1 : 0, nowIso(), id);
+	return result.changes > 0;
 }

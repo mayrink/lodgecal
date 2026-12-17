@@ -61,25 +61,35 @@ export function getKnowledgeById(db, id) {
 }
 
 /**
- * Admin correction: retire an entry. History is preserved.
+ * Retire an entry. History is preserved.
  * @param {import('better-sqlite3').Database} db
  * @param {number} id
+ * @returns {boolean} whether an entry was retired
  */
 export function retireKnowledge(db, id) {
-	db.prepare('UPDATE knowledge_entries SET retired = 1 WHERE id = ?').run(id);
+	return db.prepare('UPDATE knowledge_entries SET retired = 1 WHERE id = ?').run(id).changes > 0;
 }
 
 /**
- * Admin correction of body text without deleting history — inserts a note via retire + new row is preferred.
- * This only toggles retired so previous entries remain.
+ * Correct an entry without destroying history: the old entry is retired and a new
+ * entry carrying the corrected text replaces it, in one transaction.
  * @param {import('better-sqlite3').Database} db
  * @param {number} id
  * @param {string} body
+ * @param {string} effectiveDate
+ * @param {number} authorUserId the user making the correction
+ * @returns {number | null} id of the new entry, or null when `id` does not exist
  */
-export function correctKnowledge(db, id, body, effectiveDate) {
-	db.prepare('UPDATE knowledge_entries SET body = ?, effective_date = ? WHERE id = ?').run(
-		body,
-		effectiveDate,
-		id
-	);
+export function correctKnowledge(db, id, body, effectiveDate, authorUserId) {
+	return db.transaction(() => {
+		const old = getKnowledgeById(db, id);
+		if (!old) return null;
+		retireKnowledge(db, id);
+		return insertKnowledge(db, {
+			personId: old.person_id,
+			body,
+			effectiveDate,
+			authorUserId
+		});
+	})();
 }

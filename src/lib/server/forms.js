@@ -1,3 +1,4 @@
+import { timingSafeEqual } from './csrf.js';
 import { asString } from './validation.js';
 
 /**
@@ -6,7 +7,7 @@ import { asString } from './validation.js';
  * @returns {string | null}
  */
 export function csrfError(form, locals) {
-	if (asString(form.get('csrf')) !== locals.csrf) return 'Invalid CSRF token.';
+	if (!timingSafeEqual(asString(form.get('csrf')), locals.csrf)) return 'Invalid CSRF token.';
 	return null;
 }
 

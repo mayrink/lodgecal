@@ -202,7 +202,8 @@
 		"personManagesOwnNotes": "That person is a Lodge member and manages their own notes.",
 		"noteTextRequired": "Note text is required.",
 		"validDateRequired": "A valid date is required.",
-		"noteNotFound": "Note not found."
+		"noteNotFound": "Note not found.",
+		"emailInUse": "Another person already uses that email address."
 	},
 	"brothers": {
 		"title": "Brothers",
@@ -428,7 +429,8 @@
 			"invalidEventType": "Invalid event type.",
 			"categoryLabelRequired": "Category label is required.",
 			"categoryAlreadyExists": "An event category with that name already exists.",
-			"invalidUpcomingWeeks": "Upcoming window must be between 1 and 52 weeks."
+			"invalidUpcomingWeeks": "Upcoming window must be between 1 and 52 weeks.",
+			"invalidLogoUrl": "Logo URL must be an http(s) URL or a path starting with /."
 		}
 	}
 }

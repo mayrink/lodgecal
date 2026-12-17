@@ -38,6 +38,23 @@ export function recordLoginAttempt(db, emailNormalized, success) {
 }
 
 /**
+ * Shape a raw `people` row like validated person input so summarizeChange compares
+ * like with like (snake_case columns vs camelCase fields).
+ * @param {{ full_name: string, gender: string, birth_date: string, email: string | null, phone: string | null, status: string } | null | undefined} row
+ */
+export function personAuditShape(row) {
+	if (!row) return {};
+	return {
+		fullName: row.full_name,
+		gender: row.gender,
+		birthDate: row.birth_date,
+		email: row.email,
+		phone: row.phone,
+		status: row.status
+	};
+}
+
+/**
  * @param {unknown} before
  * @param {unknown} after
  * @returns {string}

@@ -66,6 +66,18 @@ export function getPersonByEmail(db, email) {
 }
 
 /**
+ * Whether `email` already belongs to a person other than `exceptPersonId`.
+ * @param {import('better-sqlite3').Database} db
+ * @param {string | null | undefined} email
+ * @param {number | null} [exceptPersonId]
+ * @returns {boolean}
+ */
+export function isEmailTaken(db, email, exceptPersonId = null) {
+	const existing = getPersonByEmail(db, email);
+	return Boolean(existing && existing.id !== exceptPersonId);
+}
+
+/**
  * @param {import('better-sqlite3').Database} db
  * @param {{ includeInactive?: boolean }} [opts]
  */
@@ -192,6 +204,34 @@ export function addHouseholdMember(db, userId, personId, relationship) {
 		 VALUES (?, ?, ?, NULL, ?, ?)`
 	).run(userId, personId, relationship, ts, ts);
 	return { ok: true };
+}
+
+class HouseholdAttachError extends Error {}
+
+/**
+ * Create a person and attach them to a household atomically: if the attach step is
+ * rejected (taken spouse slot, unknown user) the new person row is rolled back.
+ * @param {import('better-sqlite3').Database} db
+ * @param {number} userId
+ * @param {object} person
+ * @param {'SPOUSE' | 'CHILD'} relationship
+ * @returns {{ ok: true, personId: number } | { ok: false, error: string }}
+ */
+export function insertHouseholdPerson(db, userId, person, relationship) {
+	const exists = db.prepare('SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL').get(userId);
+	if (!exists) return { ok: false, error: 'User not found.' };
+	try {
+		const personId = db.transaction(() => {
+			const id = insertPerson(db, person);
+			const attached = addHouseholdMember(db, userId, id, relationship);
+			if (!attached.ok) throw new HouseholdAttachError(attached.error);
+			return id;
+		})();
+		return { ok: true, personId };
+	} catch (err) {
+		if (err instanceof HouseholdAttachError) return { ok: false, error: err.message };
+		throw err;
+	}
 }
 
 /**

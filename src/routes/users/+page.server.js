@@ -158,6 +158,7 @@ export const actions = {
 		const temp = generateTemporaryPassword();
 		const passwordHash = await hashPassword(temp);
 		setTemporaryPassword(locals.db, userId, passwordHash);
+		deleteUserSessions(locals.db, userId);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,

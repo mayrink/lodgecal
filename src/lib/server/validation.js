@@ -101,6 +101,23 @@ export function validatePersonInput(input) {
 }
 
 /**
+ * Logo URLs may be empty, a site-relative path, or an http(s) URL. Anything else
+ * (javascript:, data:, protocol-relative //host) is rejected.
+ * @param {string} value
+ * @returns {boolean}
+ */
+export function isValidLogoUrl(value) {
+	if (!value) return true;
+	if (/^\/(?![/\\])/.test(value)) return true;
+	try {
+		const url = new URL(value);
+		return url.protocol === 'http:' || url.protocol === 'https:';
+	} catch {
+		return false;
+	}
+}
+
+/**
  * @param {number} weeks
  * @returns {boolean}
  */
