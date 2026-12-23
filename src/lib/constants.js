@@ -50,5 +50,3 @@ export const DEFAULT_LOCALE = 'pt-BR';
 
 export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 export const LOGIN_MAX_FAILURES = 8;
-
-export const TEMP_PASSWORD_BYTES = 18;

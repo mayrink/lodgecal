@@ -282,7 +282,7 @@ export const actions = {
 			});
 		}
 
-		const temp = generateTemporaryPassword();
+		const temp = generateTemporaryPassword(locals.locale);
 		const passwordHash = await hashPassword(temp);
 		const createAccount = locals.db.transaction(() => {
 			const personId = existing?.person_id ?? insertPerson(locals.db, parsed.value);

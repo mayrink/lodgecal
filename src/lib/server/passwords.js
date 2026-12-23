@@ -1,6 +1,11 @@
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import argon2 from 'argon2';
-import { TEMP_PASSWORD_BYTES } from '../constants.js';
+import { DEFAULT_LOCALE } from '../constants.js';
+import en from './words/en.js';
+import es from './words/es.js';
+import ptBR from './words/pt-BR.js';
+
+export const PASSWORD_WORDS = { 'pt-BR': ptBR, en, es };
 
 const ARGON2_OPTIONS = {
 	type: argon2.argon2id,
@@ -31,11 +36,19 @@ export async function verifyPassword(hash, password) {
 }
 
 /**
- * Cryptographically secure temporary password. Never derived from phone numbers.
+ * Temporary password made of two different random words, e.g. `janela-cavalo`, so it is
+ * easy to pass on and type. Never derived from personal data. It is far weaker than a
+ * random string: login throttling and the forced change at first login compensate.
+ * @param {string} [locale] language of the words
  * @returns {string}
  */
-export function generateTemporaryPassword() {
-	return randomBytes(TEMP_PASSWORD_BYTES).toString('base64url');
+export function generateTemporaryPassword(locale = DEFAULT_LOCALE) {
+	const words = PASSWORD_WORDS[locale] ?? PASSWORD_WORDS[DEFAULT_LOCALE];
+	const first = randomInt(words.length);
+	// Draw from one slot fewer and skip over the first pick, so the words never repeat.
+	let second = randomInt(words.length - 1);
+	if (second >= first) second += 1;
+	return `${words[first]}-${words[second]}`;
 }
 
 /**

@@ -76,7 +76,7 @@ export const actions = {
 			return fail(400, { error: 'An account with that email already exists.' });
 		}
 
-		const temp = generateTemporaryPassword();
+		const temp = generateTemporaryPassword(locals.locale);
 		const passwordHash = await hashPassword(temp);
 		const createAccount = locals.db.transaction(() => {
 			const personId = existing?.person_id ?? insertPerson(locals.db, parsed.value);

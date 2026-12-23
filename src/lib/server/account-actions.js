@@ -135,7 +135,7 @@ export function resetPasswordAction(keys) {
 		if (target.failure) return target.failure;
 		const { admin, userId, user } = target;
 
-		const temp = generateTemporaryPassword();
+		const temp = generateTemporaryPassword(locals.locale);
 		const passwordHash = await hashPassword(temp);
 		setTemporaryPassword(locals.db, userId, passwordHash);
 		deleteUserSessions(locals.db, userId);
