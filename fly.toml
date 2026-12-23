@@ -1,0 +1,25 @@
+app = "lodgecal"
+primary_region = "iad"
+
+[build]
+
+[env]
+  PORT = "3000"
+  ORIGIN = "https://lodgecal.fly.dev"
+  LODGECAL_DATABASE_PATH = "/data/lodgecal.sqlite"
+
+[[mounts]]
+  source = "lodgecal_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
