@@ -16,7 +16,7 @@ import {
 	plainDate,
 	today
 } from '$lib/dates.js';
-import { childLabel, honorificName } from '$lib/display.js';
+import { childLabel, honorificName, dormancy } from '$lib/display.js';
 import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
 import { createEvent, getEventType, listEventTypes } from '$lib/server/events.js';
@@ -127,6 +127,7 @@ export function load({ locals, url }) {
 		phone: b.phone || '',
 		status: b.person_status,
 		sleeping: b.person_status !== 'ACTIVE',
+		dormancy: dormancy(b.person_status),
 		knowledge: b.knowledge.map((k) => ({
 			...k,
 			dateFormatted: formatDateShortYear(k.effective_date, locals.locale)
@@ -144,6 +145,7 @@ export function load({ locals, url }) {
 			email: f.email || '',
 			phone: f.phone || '',
 			status: f.status || 'ACTIVE',
+			dormancy: dormancy(f.status, b.person_status),
 			hasAccount: f.hasAccount,
 			knowledge: f.knowledge.map((k) => ({
 				...k,
@@ -173,6 +175,7 @@ export function load({ locals, url }) {
 			role: b.role,
 			status: b.status,
 			sleeping: b.sleeping,
+			dormancy: b.dormancy,
 			householdSleeping: b.sleeping,
 			householdBrotherName: null,
 			householdUserId: b.userId,
@@ -198,6 +201,7 @@ export function load({ locals, url }) {
 				birthMonthDay: (f.birthDate || '').slice(5),
 				birthShort: f.birthShort,
 				age: f.age,
+				dormancy: f.dormancy,
 				email: f.email,
 				phone: f.phone,
 				role: null,

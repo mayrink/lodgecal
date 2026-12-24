@@ -1,4 +1,5 @@
 <script>
+	import StatusMark from '$lib/components/StatusMark.svelte';
 	import { enhance } from '$app/forms';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { tick } from 'svelte';
@@ -26,6 +27,7 @@
 	let sleepDialog;
 	let showAddFamilyMemberInPanel = $state(false);
 	let memberQuery = $state('');
+	let brothersOnly = $state(false);
 
 	let newEventOpen = $state(false);
 	let editEventId = $state(null);
@@ -164,8 +166,15 @@
 	}
 
 	const peopleList = $derived(data.people ?? []);
-	const activePeopleCount = $derived(peopleList.filter((p) => !p.sleeping).length);
-	const sleepingPeopleCount = $derived(peopleList.filter((p) => p.sleeping).length);
+	// The counts follow the Brothers-only filter, but not the search box
+	const countedPeople = $derived(
+		brothersOnly ? peopleList.filter((p) => p.category === 'BROTHER') : peopleList
+	);
+	const activePeopleCount = $derived(countedPeople.filter((p) => !p.sleeping).length);
+	const sleepingPeopleCount = $derived(countedPeople.filter((p) => p.dormancy === 'asleep').length);
+	const departedPeopleCount = $derived(
+		countedPeople.filter((p) => p.dormancy === 'departed').length
+	);
 
 	const currentEditTarget = $derived(
 		editTarget ? (peopleList.find((p) => p.id === editTarget.id) ?? editTarget) : null
@@ -173,8 +182,8 @@
 
 	const filteredPeople = $derived.by(() => {
 		const q = memberQuery.trim().toLowerCase();
-		if (!q) return peopleList;
-		return peopleList.filter(
+		if (!q) return countedPeople;
+		return countedPeople.filter(
 			(p) =>
 				p.displayName.toLowerCase().includes(q) ||
 				p.fullName.toLowerCase().includes(q) ||
@@ -280,6 +289,9 @@
 				<div class="admin-bar-left">
 					<p class="admin-counts">
 						{t('admin.counts', { active: activePeopleCount, sleeping: sleepingPeopleCount })}
+						{#if departedPeopleCount}
+							{t('admin.countsDeparted', { departed: departedPeopleCount })}
+						{/if}
 					</p>
 					<input
 						type="search"
@@ -288,6 +300,15 @@
 						placeholder={t('admin.filterPlaceholder')}
 						aria-label={t('admin.filterAriaLabel')}
 					/>
+					<button
+						type="button"
+						class="secondary family-filter"
+						aria-pressed={brothersOnly}
+						onclick={() => (brothersOnly = !brothersOnly)}
+					>
+						{#if brothersOnly}<Icon name="check" />{/if}
+						{t('admin.brothersOnly')}
+					</button>
 				</div>
 				<button type="button" class="accent" onclick={() => (newBrotherOpen = !newBrotherOpen)}>
 					{newBrotherOpen ? t('admin.close') : t('admin.newBrother')}
@@ -369,11 +390,7 @@
 										{#if person.role === 'ADMIN'}
 											<span class="pill tint">{t('nav.superadmin')}</span>
 										{/if}
-										{#if person.status === 'DEPARTED'}
-											<span class="pill">{t('brothers.departed')}</span>
-										{:else if person.sleeping && person.category === 'BROTHER'}
-											<span class="pill">{t('brothers.sleeping')}</span>
-										{/if}
+										<StatusMark state={person.dormancy} {t} />
 									</div>
 								</td>
 								<td data-sort-value={person.birthMonthDay} class="details-column">
@@ -443,26 +460,35 @@
 								</td>
 								<td class="row-actions">
 									<div class="row-buttons">
+										<a
+											class="icon-button"
+											href="/people/{person.personId}"
+											aria-label={t('admin.viewAria', { name: person.fullName })}
+											title={t('admin.viewProfile')}
+										>
+											<Icon name="eye" />
+										</a>
 										<button
 											type="button"
-											class="secondary row-btn"
-											class:open={openNotePersonId === person.personId}
-											onclick={() => toggleNoteDrawer(person.personId)}
-											aria-label={t('admin.notesAria', { name: person.fullName })}
-											aria-expanded={openNotePersonId === person.personId}
+											class="icon-button"
+											onclick={() => openEditPane(person)}
+											aria-label={t('admin.editAria', { name: person.fullName })}
+											title={t('admin.editBtn')}
 										>
-											{t('admin.notesBtn')}
-											{#if person.knowledge.length}
-												<span class="note-count">{person.knowledge.length}</span>
-											{/if}
+											<Icon name="edit" />
 										</button>
 										<button
 											type="button"
-											class="secondary row-btn"
-											onclick={() => openEditPane(person)}
-											aria-label={t('admin.editAria', { name: person.fullName })}
+											class="icon-button note-btn"
+											class:open={openNotePersonId === person.personId}
+											class:has-notes={person.knowledge.length}
+											onclick={() => toggleNoteDrawer(person.personId)}
+											aria-label="{t('admin.notesAria', { name: person.fullName })} ({person
+												.knowledge.length})"
+											aria-expanded={openNotePersonId === person.personId}
+											title="{t('admin.notesBtn')} ({person.knowledge.length})"
 										>
-											{t('admin.editBtn')}
+											<Icon name="note" />
 										</button>
 										<button
 											type="button"
@@ -473,10 +499,7 @@
 											<Icon name="more" />
 										</button>
 										<div id="menu-{person.id}" class="row-menu" popover ontoggle={placeMenu}>
-											<a class="row-menu-item" href="/people/{person.personId}">
-												<Icon name="eye" />{t('admin.viewProfile')}
-											</a>
-											{#if person.category === 'BROTHER'}
+											{#if person.category === 'BROTHER' && person.dormancy !== 'departed'}
 												{#if person.sleeping}
 													<form
 														method="POST"
@@ -498,7 +521,7 @@
 														class="row-menu-item"
 														onclick={() => openSleepModal(person)}
 													>
-														<Icon name="moon" />{t('admin.markSleeping')}
+														<Icon name="sleep" />{t('admin.markSleeping')}
 													</button>
 												{/if}
 											{/if}
@@ -1790,11 +1813,32 @@
 	}
 
 	.admin-person-row.is-sleeping {
-		background: var(--bg-muted);
+		background: var(--sleeping);
 	}
 
 	.admin-person-row.is-sleeping .person-name {
 		color: var(--text2);
+	}
+
+	/* Columns start on the same line. The nudges level the first line of text and
+	   the icons with the name, without shrinking the icons' click area. */
+	@media (min-width: 769px) {
+		.admin-person-row td {
+			vertical-align: top;
+		}
+
+		.admin-person-row .meta-cell {
+			padding-top: 0.125rem;
+		}
+
+		.admin-person-row .row-buttons {
+			margin-block: -0.625rem;
+		}
+	}
+
+	.family-filter[aria-pressed='true'] {
+		background: var(--tint);
+		border-color: var(--primary);
 	}
 
 	.name-column {
@@ -1863,23 +1907,25 @@
 		gap: 0.5rem;
 	}
 
-	.row-btn {
-		min-height: 2.75rem;
-		padding: 0 0.875rem;
+	.note-btn {
+		position: relative;
 	}
 
-	.row-btn.open {
+	.note-btn.open {
 		background: var(--tint);
 		border-color: var(--primary);
 	}
 
-	.note-count {
-		min-width: 1.25rem;
-		padding: 0 0.3rem;
+	/* Gold marks the place: this person has notes */
+	.note-btn.has-notes::after {
+		content: '';
+		position: absolute;
+		top: 0.25rem;
+		right: 0.25rem;
+		width: 0.5rem;
+		height: 0.5rem;
 		border-radius: 999px;
-		background: var(--tint);
-		font-size: 0.8125rem;
-		font-variant-numeric: tabular-nums;
+		background: var(--accent);
 	}
 
 	.row-menu {

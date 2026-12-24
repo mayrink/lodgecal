@@ -57,6 +57,19 @@ export function itemContext(item, terminology) {
 }
 
 /**
+ * Asleep and departed are different things. A family member also counts as
+ * asleep while the Brother of the household is.
+ * @param {string} status the person's own status
+ * @param {string} [householdStatus] the Brother's status, for a family member
+ * @returns {'asleep' | 'departed' | null}
+ */
+export function dormancy(status, householdStatus) {
+	if (status === 'DEPARTED') return 'departed';
+	if (status === 'INACTIVE' || householdStatus === 'INACTIVE') return 'asleep';
+	return null;
+}
+
+/**
  * @param {string} status
  * @returns {boolean}
  */

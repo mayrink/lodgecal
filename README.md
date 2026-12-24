@@ -30,14 +30,14 @@ Most Lodges track birthdays, anniversaries, and Masonic milestones in a spreadsh
 
 | | |
 | --- | --- |
-| **Upcoming dashboard** | Birthdays, anniversaries, and events in a rolling window, with stat cards for the month and the window ahead. |
+| **Upcoming dashboard** | Birthdays, anniversaries, and events in a rolling window, grouped by calendar week. The first day of the week (Sunday or Monday) is a Lodge setting. |
 | **Households** | Each Brother has one household: an optional spouse and any number of children. Deliberately not a family tree. |
 | **Dated knowledge** | An append-only, dated log of personal context (a new degree, an artistic talent) so greetings are always current. |
 | **Event types** | Seven built-in types plus your own, with a server-enforced rule that milestones never recur. |
-| **Sleeping and departed Brothers** | Retained in the database but hidden from regular users. Admins can see and reinstate them; on the Birthdays page they appear in the normal timeline as faded rows with a padlock. |
+| **Sleeping and departed Brothers** | Retained in the database but hidden from regular users. Admins see them marked apart ("Zz" for asleep, a cross for departed) and can reinstate them. |
 | **Roles** | `ADMIN` manages everything. `USER` manages only their own household. |
 | **Multilingual UI** | Português (Brasil) (default), English, and Español with instant language switcher, cookie persistence, localized date formatting, and 100% dictionary key parity. |
-| **Light and dark themes** | Warm "Lodge Ledger" design with accessible focus states, reduced-motion support, and a responsive layout (hamburger menu and stacked cards on phones). |
+| **Light and dark themes** | "Indigo and Gold" design (cool slate in the dark theme) with accessible focus states, reduced-motion support, and a responsive layout (hamburger menu and stacked cards on phones). |
 | **Audit log** | Logins and material changes are recorded. |
 
 ### Security

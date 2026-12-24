@@ -1,4 +1,5 @@
 <script>
+	import StatusMark from '$lib/components/StatusMark.svelte';
 	import { Temporal, formatDayMonthShort, daysIntoWeek } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
 	import { createTranslator } from '$lib/i18n.js';
@@ -144,7 +145,9 @@
 							</div>
 
 							<div class="bday-who">
-								<div class="bday-name">{item.displayName}</div>
+								<div class="bday-name">
+									{item.displayName}<StatusMark state={item.dormancy} {t} />
+								</div>
 								<div class="bday-relation">
 									{item.relation}{#if item.turns}<span class="bday-dot" aria-hidden="true">·</span
 										><span class="bday-turns">{item.turns}</span>{/if}
@@ -168,7 +171,6 @@
 							<div class="bday-details">
 								{#if item.inactive}
 									<div class="inactive-status">
-										<span class="pill">{t('home.sleepingBadge')}</span>
 										<button
 											type="button"
 											class="admin-lock"

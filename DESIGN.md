@@ -23,6 +23,7 @@ colors:
   rule-dark: "#343c4a"
   indigo-tint: "#eef0fa"
   indigo-tint-dark: "#262c38"
+  sleeping-slate: "#e3e6ee"
   gold-tint: "#fbf3e0"
   gold-tint-dark: "#242a35"
   success: "#28a745"
@@ -164,6 +165,7 @@ Blue Lodge and brass: one deep indigo for action, one gold for marking the place
 - **Ink** and **Secondary Ink**: names and copy; then dates, relationships and helper text.
 - **Rule**: hairline borders and row dividers.
 - **Indigo Tint**: table header rows and hover fills.
+- **Sleeping Slate** (`#e3e6ee`; dark `#262c38`): rows of members who are asleep or departed. The "Zz" or cross after the name says which; the shade never carries that alone.
 - **Gold Tint**: the "You" pill and callout boxes in light mode. In dark mode (`gold-tint-dark`) it is not gold at all: it is Slate Stone (`#242a35`), a cool blue-grey fill for the current-week highlight and callout boxes, with gold kept only as the thin rule or underline that marks it. Darkening pale gold produces brown; slate avoids that while keeping the same hierarchy.
 
 ### Semantic
@@ -204,6 +206,8 @@ One centred column, 1200px at most, with 2rem side padding (1rem at 768px and be
 - **Family and person pages:** a vertical stack of cards, one per person.
 - **Administration:** a tab row (members, events, settings, access log), then a list or table.
 - **Sign-in and setup:** two equal panels that wrap on narrow screens.
+
+Table rows align at the top: the first line of every column sits level.
 
 At 768px and below the navigation becomes a hamburger menu, forms go to one column, and the member lists become stacked cards. Other tables, such as the access log, scroll sideways inside their frame.
 

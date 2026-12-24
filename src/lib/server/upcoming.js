@@ -12,7 +12,7 @@ import {
 	today,
 	weekdayShort
 } from '../dates.js';
-import { childLabel, honorificName, itemContext } from '../display.js';
+import { childLabel, honorificName, itemContext, dormancy } from '../display.js';
 import { t, translateEventTypeLabel } from '../i18n.js';
 import { listEvents } from './repos/events.js';
 
@@ -227,6 +227,7 @@ export function collectUpcoming(db, opts, context) {
 				email: canSee ? person.email || meta.owner?.email || null : null,
 				personId: person.id,
 				inactive,
+				dormancy: dormancy(person.status, meta.owner?.status),
 				linkable: false
 			});
 		}

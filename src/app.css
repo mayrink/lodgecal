@@ -15,6 +15,7 @@
 	--bg: #f9fafc;
 	--bg-elevated: #f1f3f9;
 	--bg-muted: #eef0fa;
+	--sleeping: #e3e6ee;
 	--surface: #ffffff;
 	--text: #212529;
 	--text2: #495057;
@@ -48,6 +49,7 @@ html[data-theme='dark'] {
 	--bg: #16181d;
 	--bg-elevated: #202226;
 	--bg-muted: #262c38;
+	--sleeping: #262c38;
 	--surface: #1b1e24;
 	--text: #e6e8ec;
 	--text2: #a8adb8;
@@ -915,7 +917,8 @@ td {
 	text-align: left;
 	padding: 1rem 1.5rem;
 	border-bottom: 1px solid var(--border);
-	vertical-align: middle;
+	/* The first line of every column sits level, whatever its text size */
+	vertical-align: baseline;
 }
 
 tbody tr:last-child td {
@@ -923,6 +926,7 @@ tbody tr:last-child td {
 }
 
 th {
+	vertical-align: middle;
 	padding: 0.875rem 1.5rem;
 	font-size: 0.8125rem;
 	font-weight: 600;

@@ -1,4 +1,6 @@
 <script>
+	import { dormancy } from '$lib/display.js';
+	import StatusMark from '$lib/components/StatusMark.svelte';
 	import { enhance } from '$app/forms';
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
@@ -37,13 +39,7 @@
 			<p class="page-lead">
 				{data.userRow ? t('personView.brotherOfLodge') : t('personView.householdMember')}
 				&middot; {t('personView.age', { age: data.age })}
-				{#if data.person.status !== 'ACTIVE'}
-					&middot; <span class="pill"
-						>{data.person.status === 'DEPARTED'
-							? t('personView.departed')
-							: t('personView.sleeping')}</span
-					>
-				{/if}
+				<StatusMark state={dormancy(data.person.status)} {t} />
 			</p>
 		</div>
 		<button type="button" class="secondary" onclick={() => (editingSelf = !editingSelf)}>
@@ -224,7 +220,12 @@
 			<section class="surface-card gold-top">
 				<div class="card-split-head" style="margin-bottom: 0.875rem">
 					<div>
-						<h2>{member.full_name}</h2>
+						<h2>
+							{member.full_name}<StatusMark
+								state={dormancy(member.status, data.userRow ? data.person.status : undefined)}
+								{t}
+							/>
+						</h2>
 						<div class="muted" style="font-size:0.875rem">
 							{member.relLabel} &middot; {t('personView.age', { age: member.age })}
 						</div>

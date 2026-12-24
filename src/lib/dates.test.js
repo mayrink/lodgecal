@@ -15,6 +15,7 @@ import {
 	occurrencesInRange,
 	plainDate
 } from './dates.js';
+import { dormancy } from './display.js';
 import { validatePersonInput } from './server/validation.js';
 import { closeDb, getDb } from './server/db.js';
 import { createEvent, getEventTypeByKey, resolveRecurrence } from './server/events.js';
@@ -220,5 +221,15 @@ describe('daysIntoWeek', () => {
 		expect(daysIntoWeek('2026-12-24', 1)).toBe(3);
 		expect(daysIntoWeek('2026-12-20', 7)).toBe(0);
 		expect(daysIntoWeek('2026-12-20', 1)).toBe(6);
+	});
+});
+
+describe('dormancy', () => {
+	it('keeps asleep and departed apart', () => {
+		expect(dormancy('INACTIVE')).toBe('asleep');
+		expect(dormancy('DEPARTED')).toBe('departed');
+		expect(dormancy('ACTIVE', 'INACTIVE')).toBe('asleep');
+		expect(dormancy('ACTIVE', 'DEPARTED')).toBeNull();
+		expect(dormancy('DEPARTED', 'INACTIVE')).toBe('departed');
 	});
 });

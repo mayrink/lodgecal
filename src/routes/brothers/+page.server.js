@@ -1,6 +1,5 @@
 import { formatDayMonthLong } from '$lib/dates.js';
-import { honorificName } from '$lib/display.js';
-import { t } from '$lib/i18n.js';
+import { dormancy, honorificName } from '$lib/display.js';
 import { requireUser } from '$lib/server/auth.js';
 import { listBrothersDirectory } from '$lib/server/repos/people.js';
 
@@ -25,9 +24,7 @@ export function load({ locals }) {
 			email: row.email || '',
 			you: row.person_id === user.personId,
 			sleeping,
-			statusLabel: sleeping
-				? t(locals.locale, row.status === 'DEPARTED' ? 'brothers.departed' : 'brothers.sleeping')
-				: null
+			dormancy: isAdmin ? dormancy(row.status) : null
 		};
 	});
 

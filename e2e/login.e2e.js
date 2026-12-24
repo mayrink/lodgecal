@@ -96,10 +96,10 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await more.click();
 	await row.getByRole('button', { name: 'Mark sleeping' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Mark sleeping' }).click();
-	await expect(row).toContainText('Sleeping');
+	await expect(row.getByRole('img', { name: 'Sleeping' })).toBeVisible();
 	await more.click();
 	await row.getByRole('button', { name: 'Wake' }).click();
-	await expect(row).not.toContainText('Sleeping');
+	await expect(row.getByRole('img', { name: 'Sleeping' })).toHaveCount(0);
 
 	// Delete requires the exact name
 	await more.click();

@@ -1,4 +1,6 @@
 <script>
+	import { dormancy } from '$lib/display.js';
+	import StatusMark from '$lib/components/StatusMark.svelte';
 	import { enhance } from '$app/forms';
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
@@ -60,7 +62,7 @@
 			<section id="person-{member.id}" class="surface-card gold-top member-card">
 				<div class="member-head">
 					<div class="member-identity">
-						<h2>{member.full_name}</h2>
+						<h2>{member.full_name}<StatusMark state={dormancy(member.status)} {t} /></h2>
 						<div class="member-rel">
 							{member.relLabel}{#if member.isSelf && data.isAdmin && member.age != null}, {t(
 									'relations.ageSuffix',

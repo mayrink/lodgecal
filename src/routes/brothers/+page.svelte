@@ -1,4 +1,5 @@
 <script>
+	import StatusMark from '$lib/components/StatusMark.svelte';
 	import { sortableTable } from '$lib/sortable-table.js';
 	import { createTranslator } from '$lib/i18n.js';
 
@@ -77,9 +78,7 @@
 								{#if row.you}
 									<span class="pill you">{t('brothers.you')}</span>
 								{/if}
-								{#if row.sleeping}
-									<span class="pill">{row.statusLabel}</span>
-								{/if}
+								<StatusMark state={row.dormancy} {t} />
 							</div>
 						</td>
 						<td

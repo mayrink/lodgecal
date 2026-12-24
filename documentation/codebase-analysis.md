@@ -27,13 +27,8 @@
 ## 3. Current User Interface & Design System
 
 ### Aesthetic Direction: *"The Lodge Ledger"* (`DESIGN.md`, `src/app.css`)
-- **Palette:** Warm parchment tones (`#f4efe6` background, `#fffdf8` card surface, `#2a2118` deep ink text, `#d9ccb6` tan borders) with a single **Aged Brass** accent (`#8b4513` light / `#c4a574` dark) and a dark mode theme (`html[data-theme='dark']`).
-- **Typography:** `Source Serif 4` for headings, brand title, and stat numbers; `Source Sans 3` for body, tables, and inputs; `IBM Plex Mono` for inline code and date pills.
-- **Core Components (`src/lib/components/`):**
-  - `UpcomingRow.svelte`: The signature "torn desk-calendar day sheet" showing day + month abbreviation alongside the person/event title and relationship context.
-  - `FamilyMembers.svelte`: Renders household members with perspective-aware relationship pills (`Spouse`, `Son`, `Daughter`, `Mother`, `Father`, `Brother`, `Sister`).
-  - `PersonForm.svelte`: Shared 2-column form grid for person fields.
-  - `Icon.svelte` & `Toast.svelte`: Custom 18-glyph stroke icon set and fly-in status toast.
+- **Palette and type:** "Indigo and Gold", documented in `DESIGN.md`.
+- **Components (`src/lib/components/`):** `Icon`, `Toast`, `FlagIcon`, `AccessLog`, `PersonFacts` (born, phone, email) and `StatusMark` (asleep or departed).
 
 ### Screen-by-Screen Map
 | Route | Role | Current Layout & UI Pattern |
