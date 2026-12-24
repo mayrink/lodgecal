@@ -7,6 +7,8 @@ primary_region = "iad"
   PORT = "3000"
   ORIGIN = "https://lodgecal.fly.dev"
   LODGECAL_DATABASE_PATH = "/data/lodgecal.sqlite"
+  # Lodge time zone: decides what "today" is for birthdays and ages
+  TZ = "America/Sao_Paulo"
 
 [[mounts]]
   source = "lodgecal_data"
