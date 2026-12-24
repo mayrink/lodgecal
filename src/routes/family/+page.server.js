@@ -137,7 +137,7 @@ export const actions = {
 			phone: form.get('phone'),
 			status: before.status
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 		if (isEmailTaken(locals.db, parsed.value.email, user.personId)) {
 			return fail(400, {
 				errorKey: 'family.emailInUse',
@@ -187,7 +187,7 @@ export const actions = {
 			phone: form.get('phone'),
 			status: PERSON_STATUS.ACTIVE
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 		if (isEmailTaken(locals.db, parsed.value.email, null)) {
 			return fail(400, {
 				errorKey: 'family.emailInUse',
@@ -195,7 +195,7 @@ export const actions = {
 			});
 		}
 		const created = insertHouseholdPerson(locals.db, user.id, parsed.value, relationship);
-		if (!created.ok) return fail(400, { error: created.error });
+		if (!created.ok) return fail(400, { error: t(locals.locale, created.key) });
 		const personId = created.personId;
 		recordAudit(locals.db, {
 			actorUserId: user.id,
@@ -250,7 +250,7 @@ export const actions = {
 			phone: form.get('phone'),
 			status: before.status
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 		if (isEmailTaken(locals.db, parsed.value.email, personId)) {
 			return fail(400, {
 				errorKey: 'family.emailInUse',

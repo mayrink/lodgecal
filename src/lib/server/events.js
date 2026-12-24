@@ -24,12 +24,14 @@ export function getEventTypeByKey(db, key) {
  * @returns {{ ok: true, recurring: boolean } | { ok: false, error: string }}
  */
 export function resolveRecurrence(eventType, requested) {
-	if (!eventType) return { ok: false, error: 'Unknown event type.' };
+	if (!eventType)
+		return { ok: false, error: 'Unknown event type.', key: 'errors.eventTypeUnknown' };
 	if (NON_RECURRING_EVENT_TYPE_KEYS.includes(eventType.key) || eventType.allows_recurrence !== 1) {
 		if (requested) {
 			return {
 				ok: false,
-				error: `${eventType.label} events cannot recur.`
+				error: `${eventType.label} events cannot recur.`,
+				key: 'errors.eventCannotRecur'
 			};
 		}
 		return { ok: true, recurring: false };

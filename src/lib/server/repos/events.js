@@ -50,7 +50,8 @@ export function updateEvent(db, id, input, eventType) {
 			nowIso(),
 			id
 		);
-	if (result.changes === 0) return { ok: false, error: 'Event not found.' };
+	if (result.changes === 0)
+		return { ok: false, error: 'Event not found.', key: 'errors.eventNotFound' };
 	return { ok: true };
 }
 

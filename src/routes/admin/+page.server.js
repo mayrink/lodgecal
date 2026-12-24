@@ -279,7 +279,7 @@ export const actions = {
 			phone: form.get('phone'),
 			status: PERSON_STATUS.ACTIVE
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 		if (!parsed.value.email || !isValidEmail(parsed.value.email)) {
 			return fail(400, {
 				errorKey: 'admin.errors.brotherEmailRequired',
@@ -411,7 +411,7 @@ export const actions = {
 			phone: form.get('phone'),
 			status: PERSON_STATUS.ACTIVE
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 		if (isEmailTaken(locals.db, parsed.value.email, null)) {
 			return fail(400, {
 				errorKey: 'admin.errors.emailInUse',
@@ -419,7 +419,7 @@ export const actions = {
 			});
 		}
 		const created = insertHouseholdPerson(locals.db, userId, parsed.value, relationship);
-		if (!created.ok) return fail(400, { error: created.error });
+		if (!created.ok) return fail(400, { error: t(locals.locale, created.key) });
 		const personId = created.personId;
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
@@ -453,7 +453,7 @@ export const actions = {
 			phone: form.get('phone'),
 			status: before.status
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 		if (isEmailTaken(locals.db, parsed.value.email, personId)) {
 			return fail(400, {
 				errorKey: 'admin.errors.emailInUse',
@@ -640,7 +640,7 @@ export const actions = {
 			personName,
 			recurring
 		});
-		if (!created.ok) return fail(400, { error: created.error });
+		if (!created.ok) return fail(400, { error: t(locals.locale, created.key) });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -692,7 +692,7 @@ export const actions = {
 			{ eventTypeId, title, isoDate, details, personName, recurring },
 			type
 		);
-		if (!updated.ok) return fail(400, { error: updated.error });
+		if (!updated.ok) return fail(400, { error: t(locals.locale, updated.key) });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -711,7 +711,7 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('eventId')));
 		if (!Number.isInteger(id) || id <= 0 || !archiveEvent(locals.db, id)) {
-			return fail(404, { error: 'Event not found.' });
+			return fail(404, { error: t(locals.locale, 'errors.eventNotFound') });
 		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
@@ -731,7 +731,7 @@ export const actions = {
 		if (csrf) return fail(403, { error: csrf });
 		const id = Number(asString(form.get('eventId')));
 		if (!Number.isInteger(id) || id <= 0 || !reactivateEvent(locals.db, id)) {
-			return fail(404, { error: 'Event not found.' });
+			return fail(404, { error: t(locals.locale, 'errors.eventNotFound') });
 		}
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
@@ -798,7 +798,7 @@ export const actions = {
 			label,
 			allowsRecurrence: asString(form.get('allowsRecurrence')) === 'on'
 		});
-		if (!changed) return fail(404, { error: 'Event type not found.' });
+		if (!changed) return fail(404, { error: t(locals.locale, 'errors.eventTypeNotFound') });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,
@@ -818,7 +818,7 @@ export const actions = {
 		const id = Number(asString(form.get('id')));
 		const active = asString(form.get('active')) === '1';
 		if (!setEventTypeActive(locals.db, id, active))
-			return fail(404, { error: 'Event type not found.' });
+			return fail(404, { error: t(locals.locale, 'errors.eventTypeNotFound') });
 		recordAudit(locals.db, {
 			actorUserId: admin.id,
 			actorEmail: locals.person?.email,

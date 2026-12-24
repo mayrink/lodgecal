@@ -129,6 +129,20 @@
 									{item.relation}{#if item.turns}<span class="bday-dot" aria-hidden="true">·</span
 										><span class="bday-turns">{item.turns}</span>{/if}
 								</div>
+								{#if !item.inactive && item.canSee && (item.phone || item.email)}
+									<div class="contact-list">
+										{#if item.phone}
+											<div class="contact-item">
+												<Icon name="phone" /><a href="tel:{item.phone}">{item.phone}</a>
+											</div>
+										{/if}
+										{#if item.email}
+											<div class="contact-item">
+												<Icon name="mail" /><a href="mailto:{item.email}">{item.email}</a>
+											</div>
+										{/if}
+									</div>
+								{/if}
 							</div>
 
 							<div class="bday-details">
@@ -152,13 +166,6 @@
 													>
 												</p>
 											{/each}
-										</div>
-									{/if}
-
-									{#if item.phone || item.email}
-										<div class="contact-line">
-											{#if item.phone}<a href="tel:{item.phone}">{item.phone}</a>{/if}
-											{#if item.email}<a href="mailto:{item.email}">{item.email}</a>{/if}
 										</div>
 									{/if}
 
@@ -301,32 +308,30 @@
 	   When the column is wide enough, who and details sit side by side. */
 	.bday-row {
 		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr);
+		grid-template-columns: 6rem minmax(0, 1fr);
 		grid-template-areas:
 			'when who'
 			'when details';
-		column-gap: 1.25rem;
+		column-gap: 1rem;
 		row-gap: 0.75rem;
-		padding: 1.375rem 0;
+		padding: 1.375rem 1.125rem;
 		border-bottom: 1px solid var(--border);
 	}
 
 	@container (min-width: 46rem) {
 		.bday-row {
-			grid-template-columns: 9.25rem minmax(0, 13.75rem) minmax(0, 1fr);
+			grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr);
 			grid-template-areas: 'when who details';
-			column-gap: 1.75rem;
+			column-gap: 1.25rem;
 		}
 	}
 
-	/* Today leads: a tinted block with the largest date on the page. */
+	/* Today leads: a tinted band between two gold rules, with the largest date. */
 	.bday-row.today {
-		/* Bleeds outward so its columns stay aligned with the rows below. */
-		margin: 0.75rem -0.75rem 0;
-		padding: 1.5rem calc(0.75rem - 1px);
+		margin-top: 1.125rem;
+		padding-block: 2rem 1.75rem;
 		background: var(--goldtint);
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-lg);
+		border-block: 2px solid var(--accent);
 	}
 
 	.bday-row.today .bday-date {
@@ -391,6 +396,7 @@
 	.bday-turns {
 		color: var(--text);
 		font-weight: 600;
+		white-space: nowrap;
 	}
 
 	.bday-details {
@@ -422,16 +428,40 @@
 		white-space: nowrap;
 	}
 
-	.contact-line {
+	.contact-list {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
-		padding-top: 0.625rem;
-		border-top: 1px dashed var(--border);
-		align-self: stretch;
+		flex-direction: column;
+		align-items: flex-start;
+		margin-top: 0.625rem;
 		font-size: 0.875rem;
-		color: var(--text2);
 		overflow-wrap: anywhere;
+	}
+
+	.contact-item {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.contact-item a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 1.875rem;
+		color: var(--text);
+	}
+
+	.contact-item :global(svg.icon) {
+		flex: none;
+		width: 0.875rem;
+		height: 0.875rem;
+		color: var(--text2);
+	}
+
+	@media (pointer: coarse) {
+		.contact-item a {
+			min-height: 2.75rem;
+		}
 	}
 
 	.notes-link {

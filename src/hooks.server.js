@@ -70,7 +70,10 @@ export async function handle({ event, resolve }) {
 		if (event.locals.user.mustChangePassword && !startsWithAny(path, ['/change-password'])) {
 			return Response.redirect(new URL('/change-password', event.url), 303);
 		}
-		if (startsWithAny(path, ADMIN_PREFIXES) && event.locals.user.role !== 'ADMIN') {
+		// Page visits are refused by each page's requireAdmin, so the 403 renders
+		// inside the app. Anything that could write is refused here as well.
+		const isRead = event.request.method === 'GET' || event.request.method === 'HEAD';
+		if (!isRead && startsWithAny(path, ADMIN_PREFIXES) && event.locals.user.role !== 'ADMIN') {
 			error(403, 'Administrator access required.');
 		}
 	}

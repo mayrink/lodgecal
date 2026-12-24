@@ -195,7 +195,11 @@ export function addHouseholdMember(db, userId, personId, relationship) {
 	if (relationship === RELATIONSHIPS.SPOUSE) {
 		const existing = getActiveSpouse(db, userId);
 		if (existing) {
-			return { ok: false, error: 'A User may have at most one active spouse.' };
+			return {
+				ok: false,
+				error: 'A User may have at most one active spouse.',
+				key: 'errors.oneSpouse'
+			};
 		}
 	}
 	const ts = nowIso();
@@ -219,7 +223,7 @@ class HouseholdAttachError extends Error {}
  */
 export function insertHouseholdPerson(db, userId, person, relationship) {
 	const exists = db.prepare('SELECT 1 FROM users WHERE id = ? AND deleted_at IS NULL').get(userId);
-	if (!exists) return { ok: false, error: 'User not found.' };
+	if (!exists) return { ok: false, error: 'User not found.', key: 'errors.userNotFound' };
 	try {
 		const personId = db.transaction(() => {
 			const id = insertPerson(db, person);

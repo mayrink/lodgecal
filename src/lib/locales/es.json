@@ -251,7 +251,15 @@
 		"newFamilyMember": "Nuevo familiar",
 		"addToHousehold": "Añadir a la familia",
 		"removeFromHousehold": "Quitar de la familia",
-		"noFamilyMembers": "No hay familiares registrados para este hermano."
+		"noFamilyMembers": "No hay familiares registrados para este hermano.",
+		"age": "{age} años",
+		"ageBorn": "{relation} · {age} años (nacido(a) el {born})",
+		"sleeping": "Durmiente",
+		"departed": "Fallecido",
+		"active": "Activo",
+		"relation": "Parentesco",
+		"noNotes": "Aún no hay notas.",
+		"notePlaceholder": "Añade una nota sobre {name}…"
 	},
 	"admin": {
 		"title": "Administración de la Logia",
@@ -450,5 +458,31 @@
 			"event_type_archive": "Archivó categoría de evento",
 			"event_type_reactivate": "Reactivó categoría de evento"
 		}
+	},
+	"errorPage": {
+		"title403": "Esta página es para administradores",
+		"body403": "Tu cuenta no tiene acceso. Si lo necesitas, pídelo al Secretario de la Logia.",
+		"title404": "Página no encontrada",
+		"body404": "La dirección puede estar mal escrita o el registro ya no existe.",
+		"titleOther": "Algo salió mal",
+		"bodyOther": "Vuelve a intentarlo en un momento.",
+		"home": "Ir a Cumpleaños"
+	},
+	"logout": {
+		"question": "¿Salir de LodgeCal?"
+	},
+	"errors": {
+		"fullNameRequired": "El nombre completo es obligatorio.",
+		"birthDateInvalid": "Se requiere una fecha de nacimiento válida.",
+		"birthDateFuture": "La fecha de nacimiento no puede ser futura.",
+		"emailInvalid": "El correo no es válido.",
+		"statusInvalid": "Situación no válida.",
+		"oneSpouse": "Un hermano solo puede tener un cónyuge activo.",
+		"userNotFound": "Cuenta no encontrada.",
+		"eventNotFound": "Evento no encontrado.",
+		"eventTypeNotFound": "Categoría de evento no encontrada.",
+		"eventTypeUnknown": "Categoría de evento desconocida.",
+		"eventCannotRecur": "Los eventos de esta categoría no se repiten.",
+		"headMustBeBrother": "Solo un hermano de la Logia puede encabezar una familia."
 	}
 }

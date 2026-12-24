@@ -76,16 +76,28 @@ export function validatePersonInput(input) {
 		}
 	}
 
-	if (!fullName) return { ok: false, error: 'Full name is required.' };
-	if (!isValidGender(gender)) return { ok: false, error: 'Gender is required.' };
+	if (!fullName)
+		return { ok: false, error: 'Full name is required.', key: 'errors.fullNameRequired' };
+	if (!isValidGender(gender))
+		return { ok: false, error: 'Gender is required.', key: 'auth.genderRequired' };
 	if (!birthDate || !isValidIsoDate(birthDate)) {
-		return { ok: false, error: 'A valid date of birth (YYYY-MM-DD) is required.' };
+		return {
+			ok: false,
+			error: 'A valid date of birth (YYYY-MM-DD) is required.',
+			key: 'errors.birthDateInvalid'
+		};
 	}
 	if (Temporal.PlainDate.compare(plainDate(birthDate), today()) > 0) {
-		return { ok: false, error: 'Date of birth cannot be in the future.' };
+		return {
+			ok: false,
+			error: 'Date of birth cannot be in the future.',
+			key: 'errors.birthDateFuture'
+		};
 	}
-	if (email && !isValidEmail(email)) return { ok: false, error: 'Email is invalid.' };
-	if (!isValidPersonStatus(status)) return { ok: false, error: 'Invalid status.' };
+	if (email && !isValidEmail(email))
+		return { ok: false, error: 'Email is invalid.', key: 'errors.emailInvalid' };
+	if (!isValidPersonStatus(status))
+		return { ok: false, error: 'Invalid status.', key: 'errors.statusInvalid' };
 
 	return {
 		ok: true,

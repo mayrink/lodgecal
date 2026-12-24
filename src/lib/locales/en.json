@@ -251,7 +251,15 @@
 		"newFamilyMember": "New family member",
 		"addToHousehold": "Add to household",
 		"removeFromHousehold": "Remove from household",
-		"noFamilyMembers": "No family members on record for this brother."
+		"noFamilyMembers": "No family members on record for this brother.",
+		"age": "Age {age}",
+		"ageBorn": "{relation} · {age} years old (born {born})",
+		"sleeping": "Sleeping",
+		"departed": "Departed",
+		"active": "Active",
+		"relation": "Relationship",
+		"noNotes": "No notes yet.",
+		"notePlaceholder": "Add a note about {name}…"
 	},
 	"admin": {
 		"title": "Lodge administration",
@@ -450,5 +458,31 @@
 			"event_type_archive": "Archived event category",
 			"event_type_reactivate": "Reactivated event category"
 		}
+	},
+	"errorPage": {
+		"title403": "This page is for administrators",
+		"body403": "Your account does not have access to it. If you need it, ask the Lodge Secretary.",
+		"title404": "Page not found",
+		"body404": "The address may be wrong, or the record no longer exists.",
+		"titleOther": "Something went wrong",
+		"bodyOther": "Please try again in a moment.",
+		"home": "Go to Birthdays"
+	},
+	"logout": {
+		"question": "Sign out of LodgeCal?"
+	},
+	"errors": {
+		"fullNameRequired": "Full name is required.",
+		"birthDateInvalid": "A valid date of birth is required.",
+		"birthDateFuture": "Date of birth cannot be in the future.",
+		"emailInvalid": "Email is invalid.",
+		"statusInvalid": "Invalid status.",
+		"oneSpouse": "A brother may have at most one active spouse.",
+		"userNotFound": "Account not found.",
+		"eventNotFound": "Event not found.",
+		"eventTypeNotFound": "Event category not found.",
+		"eventTypeUnknown": "Unknown event category.",
+		"eventCannotRecur": "Events of this category cannot repeat.",
+		"headMustBeBrother": "Only a Lodge brother can head a household."
 	}
 }

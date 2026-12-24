@@ -1,3 +1,4 @@
+import { t } from '$lib/i18n.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
 import { recordAudit, summarizeChange } from '$lib/server/audit.js';
@@ -33,10 +34,10 @@ export const actions = {
 			phone: form.get('phone'),
 			status: PERSON_STATUS.ACTIVE
 		});
-		if (!parsed.ok) return fail(400, { error: parsed.error });
+		if (!parsed.ok) return fail(400, { error: t(locals.locale, parsed.key) });
 
 		if (isEmailTaken(locals.db, parsed.value.email)) {
-			return fail(400, { error: 'Another person already uses that email address.' });
+			return fail(400, { error: t(locals.locale, 'admin.errors.emailInUse') });
 		}
 		const attachUserId = Number(asString(form.get('householdUserId')));
 		const relationship = asString(form.get('relationship')).toUpperCase();
@@ -46,7 +47,7 @@ export const actions = {
 			(relationship === RELATIONSHIPS.SPOUSE || relationship === RELATIONSHIPS.CHILD)
 		) {
 			const created = insertHouseholdPerson(locals.db, attachUserId, parsed.value, relationship);
-			if (!created.ok) return fail(400, { error: created.error });
+			if (!created.ok) return fail(400, { error: t(locals.locale, created.key) });
 			id = created.personId;
 		} else {
 			id = insertPerson(locals.db, parsed.value);

@@ -1,13 +1,16 @@
+import { t } from '../i18n.js';
 import { timingSafeEqual } from './csrf.js';
 import { asString } from './validation.js';
 
 /**
  * @param {FormData} form
- * @param {{ csrf: string }} locals
+ * @param {{ csrf: string, locale?: string }} locals
  * @returns {string | null}
  */
 export function csrfError(form, locals) {
-	if (!timingSafeEqual(asString(form.get('csrf')), locals.csrf)) return 'Invalid CSRF token.';
+	if (!timingSafeEqual(asString(form.get('csrf')), locals.csrf)) {
+		return t(locals.locale, 'auth.invalidCsrf');
+	}
 	return null;
 }
 

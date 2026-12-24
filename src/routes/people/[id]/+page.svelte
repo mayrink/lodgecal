@@ -3,11 +3,13 @@
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
 	import Toast from '$lib/components/Toast.svelte';
+	import { createTranslator } from '$lib/i18n.js';
 
 	let { data, form } = $props();
 	let editingSelf = $state(false);
 	let addingFamily = $state(false);
 	let toastKey = $state(0);
+	const t = $derived(createTranslator(data.locale));
 
 	function enhanceDone() {
 		return () =>
@@ -24,24 +26,26 @@
 
 <div class="person-view-page">
 	<div class="back-row">
-		<a href="/brothers">&larr; Back to Brothers</a>
+		<a href="/brothers">{t('personView.backToBrothers')}</a>
 	</div>
 
 	<div class="person-title-bar">
 		<div>
 			<h1>{data.person.displayName}</h1>
 			<p class="page-lead">
-				{#if data.userRow}Brother of the lodge{:else}Household member{/if}
-				&middot; Age {data.age}
+				{data.userRow ? t('personView.brotherOfLodge') : t('personView.householdMember')}
+				&middot; {t('personView.age', { age: data.age })}
 				{#if data.person.status !== 'ACTIVE'}
 					&middot; <span class="pill"
-						>{data.person.status === 'DEPARTED' ? 'Departed' : 'Sleeping'}</span
+						>{data.person.status === 'DEPARTED'
+							? t('personView.departed')
+							: t('personView.sleeping')}</span
 					>
 				{/if}
 			</p>
 		</div>
 		<button type="button" class="secondary" onclick={() => (editingSelf = !editingSelf)}>
-			{editingSelf ? 'Close' : 'Edit details'}
+			{editingSelf ? t('family.close') : t('family.editDetails')}
 		</button>
 	</div>
 
@@ -50,7 +54,7 @@
 	{/if}
 	{#if form?.saved}
 		{#key toastKey}
-			<Toast message="Record updated." duration={3500} />
+			<Toast message={t('family.savedToast')} duration={3500} />
 		{/key}
 	{/if}
 
@@ -60,15 +64,26 @@
 				<div>
 					<h2>{data.person.full_name}</h2>
 					<div class="muted" style="font-size:0.875rem">
-						Born {data.person.birth_date} ({data.person.birthdayFormatted}, age {data.age})
+						{t('personView.bornLine', {
+							iso: data.person.birth_date,
+							formatted: data.person.birthdayFormatted,
+							age: data.age
+						})}
 					</div>
 				</div>
 				<div class="card-meta-list">
 					<div>
-						<span class="muted">Birthday</span> <strong>{data.person.birthdayFormatted}</strong>
+						<span class="muted">{t('family.birthdayLabel')}</span>
+						<strong>{data.person.birthdayFormatted}</strong>
 					</div>
-					<div><span class="muted">Phone</span> {data.person.phone || 'Not provided'}</div>
-					<div><span class="muted">Email</span> {data.person.email || 'Not provided'}</div>
+					<div>
+						<span class="muted">{t('family.phoneLabel')}</span>
+						{data.person.phone || t('family.notProvided')}
+					</div>
+					<div>
+						<span class="muted">{t('family.emailLabel')}</span>
+						{data.person.email || t('family.notProvided')}
+					</div>
 				</div>
 			</div>
 
@@ -77,11 +92,11 @@
 					<input type="hidden" name="csrf" value={data.csrf} />
 					<div class="field-grid">
 						<div class="field">
-							<label for="p-fn">Full name</label>
+							<label for="p-fn">{t('family.fullName')}</label>
 							<input id="p-fn" name="fullName" value={data.person.full_name} required />
 						</div>
 						<div class="field">
-							<label for="p-bd">Birth date</label>
+							<label for="p-bd">{t('family.birthDate')}</label>
 							<input
 								id="p-bd"
 								name="birthDate"
@@ -92,41 +107,41 @@
 							/>
 						</div>
 						<div class="field">
-							<label for="p-gn">Gender</label>
+							<label for="p-gn">{t('family.gender')}</label>
 							<select id="p-gn" name="gender" value={data.person.gender}>
-								<option value="MALE">Male</option>
-								<option value="FEMALE">Female</option>
-								<option value="OTHER">Other</option>
+								<option value="MALE">{t('auth.male')}</option>
+								<option value="FEMALE">{t('auth.female')}</option>
+								<option value="OTHER">{t('auth.other')}</option>
 							</select>
 						</div>
 						<div class="field">
-							<label for="p-st">Status</label>
+							<label for="p-st">{t('family.status')}</label>
 							<select id="p-st" name="status" value={data.person.status}>
-								<option value="ACTIVE">Active</option>
-								<option value="INACTIVE">Sleeping (Inactive)</option>
-								<option value="DEPARTED">Departed</option>
+								<option value="ACTIVE">{t('personView.active')}</option>
+								<option value="INACTIVE">{t('personView.sleeping')}</option>
+								<option value="DEPARTED">{t('personView.departed')}</option>
 							</select>
 						</div>
 						<div class="field">
-							<label for="p-ph">Phone</label>
+							<label for="p-ph">{t('family.phoneLabel')}</label>
 							<input id="p-ph" name="phone" value={data.person.phone ?? ''} />
 						</div>
 						<div class="field">
-							<label for="p-em">Email</label>
+							<label for="p-em">{t('family.emailLabel')}</label>
 							<input id="p-em" name="email" type="email" value={data.person.email ?? ''} />
 						</div>
 					</div>
 					<div style="margin-top:1rem;display:flex;gap:0.75rem">
-						<button type="submit">Save details</button>
+						<button type="submit">{t('family.saveDetails')}</button>
 						<button type="button" class="secondary" onclick={() => (editingSelf = false)}
-							>Cancel</button
+							>{t('family.cancel')}</button
 						>
 					</div>
 				</form>
 			{/if}
 
 			<div class="notes-area">
-				<h3>Notes for the birthday card</h3>
+				<h3>{t('family.notesTitle')}</h3>
 				{#if data.knowledge.length}
 					<ul class="notes-list">
 						{#each data.knowledge as entry (entry.id)}
@@ -141,8 +156,8 @@
 									<button
 										type="submit"
 										class="icon-button"
-										aria-label="Remove note"
-										title="Remove note"
+										aria-label={t('family.removeNote')}
+										title={t('family.removeNote')}
 									>
 										<Icon name="close" />
 									</button>
@@ -151,7 +166,7 @@
 						{/each}
 					</ul>
 				{:else}
-					<p class="muted" style="font-size:0.875rem">No notes yet.</p>
+					<p class="muted" style="font-size:0.875rem">{t('personView.noNotes')}</p>
 				{/if}
 
 				<form
@@ -165,20 +180,20 @@
 					<input
 						name="body"
 						type="text"
-						placeholder="Add a note for {data.person.full_name}..."
+						placeholder={t('personView.notePlaceholder', { name: data.person.full_name })}
 						required
 					/>
 					<input name="effectiveDate" type="date" value={data.today} class="date-input" required />
-					<button type="submit" class="accent">Add note</button>
+					<button type="submit" class="accent">{t('family.addNote')}</button>
 				</form>
 			</div>
 		</section>
 
 		<div class="family-section-header">
-			<h2>Family ({data.householdMembers.length})</h2>
+			<h2>{t('personView.familyHeading', { count: data.householdMembers.length })}</h2>
 			{#if data.userRow}
 				<button type="button" class="secondary" onclick={() => (addingFamily = !addingFamily)}>
-					{addingFamily ? 'Close' : 'Add family member'}
+					{addingFamily ? t('family.close') : t('family.addFamilyMember')}
 				</button>
 			{/if}
 		</div>
@@ -190,34 +205,34 @@
 				class="surface-card gold-top"
 				use:enhance={enhanceDone()}
 			>
-				<h3>New family member</h3>
+				<h3>{t('personView.newFamilyMember')}</h3>
 				<input type="hidden" name="csrf" value={data.csrf} />
 				<div class="field-grid" style="margin-top:0.75rem">
 					<div class="field">
-						<label for="nf-name">Full name</label>
+						<label for="nf-name">{t('family.fullName')}</label>
 						<input id="nf-name" name="fullName" required />
 					</div>
 					<div class="field">
-						<label for="nf-rel">Relation</label>
+						<label for="nf-rel">{t('personView.relation')}</label>
 						<select id="nf-rel" name="relationChoice">
-							<option value="Wife">Wife</option>
-							<option value="Son">Son</option>
-							<option value="Daughter">Daughter</option>
-							<option value="Spouse">Spouse</option>
-							<option value="Child">Child</option>
+							<option value="Wife">{t('relations.wife')}</option>
+							<option value="Son">{t('relations.son')}</option>
+							<option value="Daughter">{t('relations.daughter')}</option>
+							<option value="Spouse">{t('relations.spouse')}</option>
+							<option value="Child">{t('relations.child')}</option>
 						</select>
 					</div>
 					<div class="field">
-						<label for="nf-birth">Birth date</label>
+						<label for="nf-birth">{t('family.birthDate')}</label>
 						<input id="nf-birth" name="birthDate" type="date" max={data.today} required />
 					</div>
 					<div class="field">
-						<label for="nf-phone">Phone (optional)</label>
+						<label for="nf-phone">{t('family.phoneOptional')}</label>
 						<input id="nf-phone" name="phone" />
 					</div>
 				</div>
 				<div style="margin-top:1rem">
-					<button type="submit">Add to household</button>
+					<button type="submit">{t('personView.addToHousehold')}</button>
 				</div>
 			</form>
 		{/if}
@@ -228,15 +243,26 @@
 					<div>
 						<h2>{member.full_name}</h2>
 						<div class="muted" style="font-size:0.875rem">
-							{member.relLabel} &middot; Age {member.age} (born {member.birth_date})
+							{t('personView.ageBorn', {
+								relation: member.relLabel,
+								age: member.age,
+								born: member.birth_date
+							})}
 						</div>
 					</div>
 					<div class="card-meta-list">
 						<div>
-							<span class="muted">Birthday</span> <strong>{member.birthdayFormatted}</strong>
+							<span class="muted">{t('family.birthdayLabel')}</span>
+							<strong>{member.birthdayFormatted}</strong>
 						</div>
-						{#if member.phone}<div><span class="muted">Phone</span> {member.phone}</div>{/if}
-						{#if member.email}<div><span class="muted">Email</span> {member.email}</div>{/if}
+						{#if member.phone}<div>
+								<span class="muted">{t('family.phoneLabel')}</span>
+								{member.phone}
+							</div>{/if}
+						{#if member.email}<div>
+								<span class="muted">{t('family.emailLabel')}</span>
+								{member.email}
+							</div>{/if}
 						{#if member.membership_id}
 							<form
 								method="POST"
@@ -251,7 +277,7 @@
 									class="danger-outline"
 									style="min-height:2.25rem;padding:0 0.75rem;font-size:0.8125rem"
 								>
-									Remove from household
+									{t('personView.removeFromHousehold')}
 								</button>
 							</form>
 						{/if}
@@ -259,7 +285,7 @@
 				</div>
 
 				<div class="notes-area">
-					<h3>Notes for the birthday card</h3>
+					<h3>{t('family.notesTitle')}</h3>
 					{#if member.notes?.length}
 						<ul class="notes-list">
 							{#each member.notes as entry (entry.id)}
@@ -271,7 +297,7 @@
 									<form method="POST" action="?/retireKnowledge" use:enhance={enhanceDone()}>
 										<input type="hidden" name="csrf" value={data.csrf} />
 										<input type="hidden" name="knowledgeId" value={entry.id} />
-										<button type="submit" class="icon-button" aria-label="Remove note">
+										<button type="submit" class="icon-button" aria-label={t('family.removeNote')}>
 											<Icon name="close" />
 										</button>
 									</form>
@@ -279,7 +305,7 @@
 							{/each}
 						</ul>
 					{:else}
-						<p class="muted" style="font-size:0.875rem">No notes yet.</p>
+						<p class="muted" style="font-size:0.875rem">{t('personView.noNotes')}</p>
 					{/if}
 
 					<form
@@ -293,7 +319,7 @@
 						<input
 							name="body"
 							type="text"
-							placeholder="Add a note for {member.full_name}..."
+							placeholder={t('personView.notePlaceholder', { name: member.full_name })}
 							required
 						/>
 						<input
@@ -303,12 +329,12 @@
 							class="date-input"
 							required
 						/>
-						<button type="submit" class="accent">Add note</button>
+						<button type="submit" class="accent">{t('family.addNote')}</button>
 					</form>
 				</div>
 			</section>
 		{:else}
-			<p class="muted">No family members on record for this brother.</p>
+			<p class="muted">{t('personView.noFamilyMembers')}</p>
 		{/each}
 	</div>
 </div>

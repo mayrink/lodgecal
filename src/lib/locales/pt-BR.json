@@ -251,7 +251,15 @@
 		"newFamilyMember": "Novo familiar",
 		"addToHousehold": "Adicionar à família",
 		"removeFromHousehold": "Remover da família",
-		"noFamilyMembers": "Nenhum familiar registrado para este irmão."
+		"noFamilyMembers": "Nenhum familiar registrado para este irmão.",
+		"age": "{age} anos",
+		"ageBorn": "{relation} · {age} anos (nascido(a) em {born})",
+		"sleeping": "Adormecido",
+		"departed": "Falecido",
+		"active": "Ativo",
+		"relation": "Parentesco",
+		"noNotes": "Ainda não há notas.",
+		"notePlaceholder": "Adicione uma nota sobre {name}…"
 	},
 	"admin": {
 		"title": "Administração da Loja",
@@ -450,5 +458,31 @@
 			"event_type_archive": "Arquivou categoria de evento",
 			"event_type_reactivate": "Reativou categoria de evento"
 		}
+	},
+	"errorPage": {
+		"title403": "Esta página é para administradores",
+		"body403": "Sua conta não tem acesso a ela. Se precisar, peça ao Secretário da Loja.",
+		"title404": "Página não encontrada",
+		"body404": "O endereço pode estar errado ou o registro não existe mais.",
+		"titleOther": "Algo deu errado",
+		"bodyOther": "Tente novamente em instantes.",
+		"home": "Ir para Aniversários"
+	},
+	"logout": {
+		"question": "Sair do LodgeCal?"
+	},
+	"errors": {
+		"fullNameRequired": "O nome completo é obrigatório.",
+		"birthDateInvalid": "Informe uma data de nascimento válida.",
+		"birthDateFuture": "A data de nascimento não pode estar no futuro.",
+		"emailInvalid": "E-mail inválido.",
+		"statusInvalid": "Situação inválida.",
+		"oneSpouse": "Um irmão pode ter no máximo um cônjuge ativo.",
+		"userNotFound": "Conta não encontrada.",
+		"eventNotFound": "Evento não encontrado.",
+		"eventTypeNotFound": "Categoria de evento não encontrada.",
+		"eventTypeUnknown": "Categoria de evento desconhecida.",
+		"eventCannotRecur": "Eventos desta categoria não se repetem.",
+		"headMustBeBrother": "Somente um irmão da Loja pode ser o responsável pela família."
 	}
 }
