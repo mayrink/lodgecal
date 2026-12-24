@@ -1,5 +1,5 @@
 <script>
-	import { Temporal, formatDayMonthShort } from '$lib/dates.js';
+	import { Temporal, formatDayMonthShort, daysIntoWeek } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
 	import { createTranslator } from '$lib/i18n.js';
 
@@ -34,39 +34,47 @@
 	});
 
 	const weekGroups = $derived.by(() => {
-		const startPlain = Temporal.PlainDate.from(data.from);
+		const from = Temporal.PlainDate.from(data.from);
+		// Calendar weeks: the current one began on the Lodge's first day of the week.
+		const offset = daysIntoWeek(from, data.weekStart);
+		const startPlain = from.subtract({ days: offset });
 		/** @type {Map<number, object[]>} */
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- local, not reactive state
 		const byWeek = new Map();
 		for (const item of filteredBirthdays) {
-			const g = Math.floor(item.daysAway / 7);
+			const g = Math.floor((item.daysAway + offset) / 7);
 			const arr = byWeek.get(g) ?? [];
 			arr.push(item);
 			byWeek.set(g, arr);
 		}
 
-		return Array.from(byWeek.keys())
-			.sort((a, b) => a - b)
-			.map((g) => {
-				const weekStart = startPlain.add({ days: g * 7 });
-				const weekEnd = weekStart.add({ days: 6 });
-				const range =
-					weekStart.month === weekEnd.month
-						? `${weekStart.day}–${formatDayMonthShort(weekEnd, data.locale)}`
-						: `${formatDayMonthShort(weekStart, data.locale)} – ${formatDayMonthShort(weekEnd, data.locale)}`;
-				const label =
-					g === 0
-						? t('home.thisWeek')
-						: g === 1
-							? t('home.nextWeek')
-							: t('home.inWeeks', { weeks: g });
-				return {
-					weekIndex: g,
-					label,
-					range,
-					items: byWeek.get(g) ?? []
-				};
-			});
+		// Show quiet weeks too, except while searching by name.
+		const indexes = searchQuery.trim()
+			? [...byWeek.keys()].sort((a, b) => a - b)
+			: byWeek.size
+				? [...Array(Math.max(...byWeek.keys()) + 1).keys()]
+				: [];
+
+		return indexes.map((g) => {
+			const weekStart = startPlain.add({ days: g * 7 });
+			const weekEnd = weekStart.add({ days: 6 });
+			const range =
+				weekStart.month === weekEnd.month
+					? `${weekStart.day}–${formatDayMonthShort(weekEnd, data.locale)}`
+					: `${formatDayMonthShort(weekStart, data.locale)} – ${formatDayMonthShort(weekEnd, data.locale)}`;
+			const label =
+				g === 0
+					? t('home.thisWeek')
+					: g === 1
+						? t('home.nextWeek')
+						: t('home.inWeeks', { weeks: g });
+			return {
+				weekIndex: g,
+				label,
+				range,
+				items: byWeek.get(g) ?? []
+			};
+		});
 	});
 
 	const visibleEvents = $derived.by(() => {
@@ -120,6 +128,9 @@
 						<h2>{group.label}</h2>
 						<span class="week-range">{group.range}</span>
 					</div>
+					{#if !group.items.length}
+						<p class="week-empty">{t('home.emptyWeek')}</p>
+					{/if}
 					{#each group.items as item (item.id)}
 						<article
 							class="bday-row"
@@ -300,6 +311,12 @@
 		gap: 0.25rem 1rem;
 		padding-bottom: 0.625rem;
 		border-bottom: 2px solid var(--accent);
+	}
+
+	.week-empty {
+		margin: 0.75rem 0 0;
+		color: var(--text2);
+		font-size: 0.9375rem;
 	}
 
 	.week-header h2 {

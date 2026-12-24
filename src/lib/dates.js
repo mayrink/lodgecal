@@ -188,6 +188,16 @@ export function birthdayOccurrencesInRange(birthIso, from, to) {
 }
 
 /**
+ * How many days `date` is past the first day of its week.
+ * @param {Temporal.PlainDate | string} date
+ * @param {number} weekStart ISO day number the week begins on (1 = Monday, 7 = Sunday)
+ */
+export function daysIntoWeek(date, weekStart) {
+	const d = typeof date === 'string' ? plainDate(date) : date;
+	return (d.dayOfWeek - weekStart + 7) % 7;
+}
+
+/**
  * Add weeks to a civil date.
  * @param {Temporal.PlainDate | string} date
  * @param {number} weeks

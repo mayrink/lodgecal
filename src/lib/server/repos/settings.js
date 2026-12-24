@@ -35,6 +35,7 @@ export function getLodgeSettings(db) {
 		terminology,
 		logoUrl: row.logo_url,
 		upcomingWeeks: row.upcoming_weeks || DEFAULT_UPCOMING_WEEKS,
+		weekStart: row.week_start,
 		setupCompleted: Boolean(row.setup_completed)
 	};
 }
@@ -48,6 +49,7 @@ export function updateLodgeSettings(db, settings) {
 		`UPDATE lodge_settings SET
 			name = ?, number = ?, obedience = ?, contact_email = ?, contact_phone = ?,
 			address = ?, terminology_json = ?, logo_url = ?, upcoming_weeks = ?,
+			week_start = ?,
 			updated_at = ?
 		 WHERE id = 1`
 	).run(
@@ -60,6 +62,7 @@ export function updateLodgeSettings(db, settings) {
 		JSON.stringify(settings.terminology ?? DEFAULT_TERMINOLOGY),
 		settings.logoUrl ?? '',
 		settings.upcomingWeeks ?? DEFAULT_UPCOMING_WEEKS,
+		settings.weekStart ?? 7,
 		nowIso()
 	);
 }

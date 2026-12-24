@@ -939,6 +939,13 @@
 					<div class="until-preview">
 						{t('admin.untilPreview', { weeks: weeksValue, date: untilPreview })}
 					</div>
+					<div class="field" style="margin-top: 1.5rem; max-width: 16rem">
+						<label for="week-start">{t('admin.weekStart')}</label>
+						<select id="week-start" name="weekStart" value={data.settings?.weekStart ?? 7}>
+							<option value={7}>{t('admin.weekStartSunday')}</option>
+							<option value={1}>{t('admin.weekStartMonday')}</option>
+						</select>
+					</div>
 				</div>
 
 				<div class="surface-card settings-card">

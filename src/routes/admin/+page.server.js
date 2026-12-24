@@ -859,6 +859,7 @@ export const actions = {
 			address: asString(form.get('address') ?? current.address),
 			logoUrl: asString(form.get('logoUrl') ?? current.logoUrl),
 			upcomingWeeks,
+			weekStart: { 1: 1, 7: 7 }[asString(form.get('weekStart'))] ?? current.weekStart,
 			terminology: {
 				...current.terminology,
 				brother: asString(form.get('termBrother')) || current.terminology.brother,

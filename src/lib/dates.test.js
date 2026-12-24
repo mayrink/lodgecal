@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	Temporal,
+	daysIntoWeek,
 	ageOn,
 	birthdayOccurrencesInRange,
 	nextBirthday,
@@ -209,5 +210,15 @@ describe('auth boundaries', () => {
 		expect(canAccessPerson(db, userA, b)).toBe(false);
 		expect(canAccessPerson(db, { id: 9, personId: a, role: 'ADMIN' }, b)).toBe(true);
 		closeDb();
+	});
+});
+
+describe('daysIntoWeek', () => {
+	// 2026-12-24 is a Thursday.
+	it('counts from a Sunday or a Monday start', () => {
+		expect(daysIntoWeek('2026-12-24', 7)).toBe(4);
+		expect(daysIntoWeek('2026-12-24', 1)).toBe(3);
+		expect(daysIntoWeek('2026-12-20', 7)).toBe(0);
+		expect(daysIntoWeek('2026-12-20', 1)).toBe(6);
 	});
 });

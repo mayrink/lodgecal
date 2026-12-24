@@ -17,6 +17,7 @@ export function load({ locals }) {
 		...dash,
 		isAdmin: user.role === 'ADMIN',
 		upcomingWeeks,
+		weekStart: locals.lodge?.weekStart ?? 7,
 		locale: locals.locale,
 		untilFormatted: formatDateLongYear(dash.to, locals.locale)
 	};
