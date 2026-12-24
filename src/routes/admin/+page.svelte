@@ -3,11 +3,13 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { fly } from 'svelte/transition';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { sortableTable } from '$lib/sortable-table.js';
 	import { Temporal, addWeeks, formatDateLongYear } from '$lib/dates.js';
 	import { createTranslator } from '$lib/i18n.js';
 	import AccessLog from '$lib/components/AccessLog.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import { arrive } from '$lib/motion.js';
 	import Toast from '$lib/components/Toast.svelte';
 
 	let { data, form } = $props();
@@ -61,10 +63,12 @@
 		goto('/admin?tab=log', { noScroll: true, replaceState: true, invalidateAll: true });
 	}
 
-	function enhanceAction(onDone = () => {}) {
+	// Pass { reset: false } for a form that stays on screen showing saved values: a
+	// native reset would blank every field Svelte filled in.
+	function enhanceAction(onDone = () => {}, options = {}) {
 		return () =>
 			async ({ result, update }) => {
-				await update();
+				await update(options);
 				if (result.type === 'success') {
 					newBrotherOpen = false;
 					newEventOpen = false;
@@ -526,7 +530,7 @@
 											{#if person.knowledge.length}
 												<div class="drawer-notes-pills">
 													{#each person.knowledge as k (k.id)}
-														<span class="drawer-note-tag">
+														<span class="drawer-note-tag" in:arrive>
 															<span>{k.body}</span>
 															<small class="muted">({k.dateFormatted})</small>
 															<form method="POST" action="?/removeNote" use:enhance>
@@ -741,7 +745,7 @@
 								(t) => String(t.id) === String(editSelectedEventTypeId ?? ev.event_type_id)
 							)}
 							<div class="drawer-panel">
-								<form method="POST" action="?/updateEvent" use:enhance>
+								<form method="POST" action="?/updateEvent" use:enhance={enhanceAction()}>
 									<input type="hidden" name="csrf" value={data.csrf} />
 									<input type="hidden" name="id" value={ev.id} />
 									<div class="admin-form-row">
@@ -909,7 +913,7 @@
 				method="POST"
 				action="?/saveSettings"
 				class="settings-stack"
-				use:enhance={enhanceAction(() => (sliderWeeks = null))}
+				use:enhance={enhanceAction(() => (sliderWeeks = null), { reset: false })}
 			>
 				<input type="hidden" name="csrf" value={data.csrf} />
 
@@ -1019,7 +1023,7 @@
 		class="slide-pane"
 		use:modalPane
 		aria-label={t('admin.editAria', { name: currentEditTarget.displayName })}
-		transition:fly={{ x: 380, duration: 180 }}
+		transition:fly={{ x: prefersReducedMotion.current ? 0 : 380, duration: 180 }}
 	>
 		<div class="pane-header">
 			<div>

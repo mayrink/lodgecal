@@ -448,7 +448,7 @@
 
 	.trivia-date {
 		margin-left: 0.25rem;
-		font-size: 0.75rem;
+		font-size: 0.8125rem;
 		color: var(--text2);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
@@ -628,7 +628,6 @@
 		font-size: 0.8125rem;
 		color: var(--text2);
 		margin-top: 0.25rem;
-		font-style: italic;
 	}
 
 	.aside-empty {

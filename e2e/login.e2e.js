@@ -112,4 +112,17 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await dialog.locator('#confirm-name').fill(updatedName);
 	await deleteBtn.click();
 	await expect(row).toHaveCount(0);
+
+	// Saving settings must leave the saved values in the form
+	await page.goto('/admin?tab=settings');
+	await page.waitForLoadState('networkidle');
+	await page.fill('#s-obedience', 'GOB');
+	await page.locator('#weeks-range').fill('6');
+	// Wait for the save and the data reload that follows it
+	const reloaded = page.waitForResponse((r) => r.url().includes('__data.json'));
+	await page.locator('form[action="?/saveSettings"] button[type=submit]').first().click();
+	await reloaded;
+	await expect(page.locator('#s-name')).toHaveValue('E2E Lodge');
+	await expect(page.locator('#s-obedience')).toHaveValue('GOB');
+	await expect(page.locator('#weeks-range')).toHaveValue('6');
 });

@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
+	import { arrive } from '$lib/motion.js';
 	import PersonFacts from '$lib/components/PersonFacts.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import { createTranslator } from '$lib/i18n.js';
@@ -123,30 +124,29 @@
 
 			<div class="notes-area">
 				<h3>{t('family.notesTitle')}</h3>
-				{#if data.knowledge.length}
-					<ul class="notes-list">
-						{#each data.knowledge as entry (entry.id)}
-							<li class="note-row">
-								<div>
-									<span>{entry.body}</span>
-									<small class="muted"> &middot; {entry.dateFormatted}</small>
-								</div>
-								<form method="POST" action="?/retireKnowledge" use:enhance={enhanceDone()}>
-									<input type="hidden" name="csrf" value={data.csrf} />
-									<input type="hidden" name="knowledgeId" value={entry.id} />
-									<button
-										type="submit"
-										class="icon-button"
-										aria-label={t('family.removeNote')}
-										title={t('family.removeNote')}
-									>
-										<Icon name="close" />
-									</button>
-								</form>
-							</li>
-						{/each}
-					</ul>
-				{:else}
+				<ul class="notes-list">
+					{#each data.knowledge as entry (entry.id)}
+						<li class="note-row" in:arrive>
+							<div>
+								<span>{entry.body}</span>
+								<small class="muted"> &middot; {entry.dateFormatted}</small>
+							</div>
+							<form method="POST" action="?/retireKnowledge" use:enhance={enhanceDone()}>
+								<input type="hidden" name="csrf" value={data.csrf} />
+								<input type="hidden" name="knowledgeId" value={entry.id} />
+								<button
+									type="submit"
+									class="icon-button"
+									aria-label={t('family.removeNote')}
+									title={t('family.removeNote')}
+								>
+									<Icon name="close" />
+								</button>
+							</form>
+						</li>
+					{/each}
+				</ul>
+				{#if !data.knowledge?.length}
 					<p class="muted" style="font-size:0.875rem">{t('personView.noNotes')}</p>
 				{/if}
 
@@ -248,25 +248,24 @@
 
 				<div class="notes-area">
 					<h3>{t('family.notesTitle')}</h3>
-					{#if member.notes?.length}
-						<ul class="notes-list">
-							{#each member.notes as entry (entry.id)}
-								<li class="note-row">
-									<div>
-										<span>{entry.body}</span>
-										<small class="muted"> &middot; {entry.dateFormatted}</small>
-									</div>
-									<form method="POST" action="?/retireKnowledge" use:enhance={enhanceDone()}>
-										<input type="hidden" name="csrf" value={data.csrf} />
-										<input type="hidden" name="knowledgeId" value={entry.id} />
-										<button type="submit" class="icon-button" aria-label={t('family.removeNote')}>
-											<Icon name="close" />
-										</button>
-									</form>
-								</li>
-							{/each}
-						</ul>
-					{:else}
+					<ul class="notes-list">
+						{#each member.notes as entry (entry.id)}
+							<li class="note-row" in:arrive>
+								<div>
+									<span>{entry.body}</span>
+									<small class="muted"> &middot; {entry.dateFormatted}</small>
+								</div>
+								<form method="POST" action="?/retireKnowledge" use:enhance={enhanceDone()}>
+									<input type="hidden" name="csrf" value={data.csrf} />
+									<input type="hidden" name="knowledgeId" value={entry.id} />
+									<button type="submit" class="icon-button" aria-label={t('family.removeNote')}>
+										<Icon name="close" />
+									</button>
+								</form>
+							</li>
+						{/each}
+					</ul>
+					{#if !member.notes?.length}
 						<p class="muted" style="font-size:0.875rem">{t('personView.noNotes')}</p>
 					{/if}
 

@@ -1,6 +1,7 @@
 <script>
 	import Icon from './Icon.svelte';
 	import { fade, fly } from 'svelte/transition';
+	import { prefersReducedMotion } from 'svelte/motion';
 
 	let {
 		message = 'Saved successfully.',
@@ -32,7 +33,7 @@
 		class="toast-notification {type}"
 		role="status"
 		aria-live="polite"
-		in:fly={{ y: 16, duration: 200 }}
+		in:fly={{ y: prefersReducedMotion.current ? 0 : 16, duration: 200 }}
 		out:fade={{ duration: 150 }}
 	>
 		<div class="toast-icon">
@@ -59,10 +60,8 @@
 		color: var(--text);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		box-shadow:
-			0 4px 16px rgba(42, 33, 24, 0.12),
-			0 1px 3px rgba(42, 33, 24, 0.08);
-		font-size: 0.9rem;
+		box-shadow: var(--shadow);
+		font-size: 0.9375rem;
 		max-width: calc(100vw - 3rem);
 	}
 

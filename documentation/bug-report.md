@@ -40,7 +40,9 @@
 
 **Fix:** have the reset actions refuse, or at least warn ("this member is sleeping and cannot sign in until reactivated"), when the person is not `ACTIVE`. Keep the login error generic.
 
-### BUG-010: `/brothers` sends full birth dates (including year) to regular users
+### BUG-010: `/brothers` sends full birth dates (including year) to regular users — RESOLVED
+**Resolution:** the loader sends only day and month (checked 2026-12-24).
+
 **Where:** `load` in `src/routes/brothers/+page.server.js`.
 
 **Problem:** every row includes `birthDate` and `fullName`/`email`/`phone`, regardless of role. The page only displays day and month, but the full date is in the page data, so any member can derive other members' ages, which the product rule reserves for admins. The edit button itself is correctly restricted (see below).

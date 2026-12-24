@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
+	import { arrive } from '$lib/motion.js';
 	import PersonFacts from '$lib/components/PersonFacts.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import { createTranslator } from '$lib/i18n.js';
@@ -167,78 +168,73 @@
 						{t('family.notesHint', { name: firstName(member.full_name) })}
 					</p>
 
-					{#if member.notes?.length}
-						<ul class="notes-list">
-							{#each member.notes as note (note.id)}
-								<li class="note-item">
-									{#if editingNoteId === note.id}
-										<form
-											method="POST"
-											action="?/editNote"
-											class="note-edit-form"
-											use:enhance={enhanceSave()}
+					<ul class="notes-list">
+						{#each member.notes as note (note.id)}
+							<li class="note-item" in:arrive>
+								{#if editingNoteId === note.id}
+									<form
+										method="POST"
+										action="?/editNote"
+										class="note-edit-form"
+										use:enhance={enhanceSave()}
+									>
+										<input type="hidden" name="csrf" value={data.csrf} />
+										<input type="hidden" name="knowledgeId" value={note.id} />
+										<input
+											type="text"
+											name="body"
+											value={note.body}
+											required
+											aria-label="Note text"
+										/>
+										<input
+											type="date"
+											name="effectiveDate"
+											value={note.effectiveDate}
+											required
+											aria-label="Note date"
+											class="note-date-input"
+										/>
+										<button type="submit">{t('family.save')}</button>
+										<button type="button" class="secondary" onclick={() => (editingNoteId = null)}>
+											{t('family.cancel')}
+										</button>
+									</form>
+								{:else}
+									<div class="note-content">
+										<span class="note-text">{note.body}</span>
+										<time class="note-date-badge" datetime={note.effectiveDate}
+											>{note.dateFormatted}</time
 										>
+									</div>
+									<div class="note-actions">
+										<button
+											type="button"
+											class="note-icon-btn"
+											onclick={() => (editingNoteId = note.id)}
+											aria-label="{t('family.editNote')}: {note.body}"
+											title={t('family.editNote')}
+										>
+											<Icon name="edit" />
+										</button>
+										<form method="POST" action="?/removeNote" use:enhance>
 											<input type="hidden" name="csrf" value={data.csrf} />
 											<input type="hidden" name="knowledgeId" value={note.id} />
-											<input
-												type="text"
-												name="body"
-												value={note.body}
-												required
-												aria-label="Note text"
-											/>
-											<input
-												type="date"
-												name="effectiveDate"
-												value={note.effectiveDate}
-												required
-												aria-label="Note date"
-												class="note-date-input"
-											/>
-											<button type="submit">{t('family.save')}</button>
 											<button
-												type="button"
-												class="secondary"
-												onclick={() => (editingNoteId = null)}
+												type="submit"
+												class="note-icon-btn"
+												aria-label="{t('family.removeNote')}: {note.body}"
+												title={t('family.removeNote')}
 											>
-												{t('family.cancel')}
+												<Icon name="close" />
 											</button>
 										</form>
-									{:else}
-										<div class="note-content">
-											<span class="note-text">{note.body}</span>
-											<time class="note-date-badge" datetime={note.effectiveDate}
-												>{note.dateFormatted}</time
-											>
-										</div>
-										<div class="note-actions">
-											<button
-												type="button"
-												class="note-icon-btn"
-												onclick={() => (editingNoteId = note.id)}
-												aria-label="{t('family.editNote')}: {note.body}"
-												title={t('family.editNote')}
-											>
-												<Icon name="edit" />
-											</button>
-											<form method="POST" action="?/removeNote" use:enhance>
-												<input type="hidden" name="csrf" value={data.csrf} />
-												<input type="hidden" name="knowledgeId" value={note.id} />
-												<button
-													type="submit"
-													class="note-icon-btn"
-													aria-label="{t('family.removeNote')}: {note.body}"
-													title={t('family.removeNote')}
-												>
-													<Icon name="close" />
-												</button>
-											</form>
-										</div>
-									{/if}
-								</li>
-							{/each}
-						</ul>
-					{:else}
+									</div>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+					{#if !member.notes?.length}
 						<div class="empty-notes-box">{t('family.noNotesBox')}</div>
 					{/if}
 
@@ -392,7 +388,7 @@
 	}
 
 	.member-identity h2 {
-		font-size: 1.5rem;
+		font-size: 1.375rem;
 		margin: 0;
 	}
 
@@ -471,7 +467,7 @@
 	}
 
 	.note-date-badge {
-		font-size: 0.78rem;
+		font-size: 0.8125rem;
 		color: var(--text2);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;

@@ -37,3 +37,18 @@ Tokens are what each helper agent reports. The main conversation is not included
 
 - Haiku: mechanical work (scans, screenshots, repetitive checks).
 - Sonnet: design judgement and code changes.
+
+## Parked ideas (discuss one by one)
+
+1. Send congratulations from the birthday card (ready-written WhatsApp or e-mail greeting).
+2. "Who's next" line on days with no birthday.
+3. Greeting when the signed-in person has a birthday.
+4. Small gold mark on round birthdays.
+5. After saving a note, say it will appear on the birthday card.
+
+## Motion and type (Impeccable `animate` and `typeset`, 2026-12-24)
+
+- [x] New notes arrive lit; menus, dialogs, panels and the phone menu ease in; buttons respond to a press; movement off under reduced motion.
+- [x] Smallest text sizes raised, family card name matches `DESIGN.md`, synthetic italic removed, toast shadow no longer brown.
+- [ ] Decide: serve the fonts from the app instead of Google Fonts.
+- [ ] A few large sizes in `app.css` (1.5, 1.75, 2rem) are not in the `DESIGN.md` scale.

@@ -1188,3 +1188,46 @@ th[aria-sort='descending'] .sort-button::after {
 		min-height: 2.75rem !important;
 	}
 }
+
+/* Motion: quick feedback, and a short arrival for whatever has just opened.
+   Reduced motion is handled by the rule near the top of this file. */
+button:active:not(:disabled),
+.button:active {
+	transform: scale(0.97);
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+		transform: translateY(-0.375rem);
+	}
+}
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+.inline-edit-panel,
+.inline-edit-box,
+.inline-note-drawer,
+.drawer-panel,
+.header-menu.open,
+.row-menu:popover-open,
+dialog.modal-dialog[open] {
+	animation: appear 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog.modal-dialog[open]::backdrop,
+.slide-pane[open]::backdrop {
+	animation: fade-in 180ms ease-out;
+}
+
+.notes-list:empty {
+	display: none;
+}
+
+p {
+	text-wrap: pretty;
+}
