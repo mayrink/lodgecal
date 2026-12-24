@@ -110,6 +110,29 @@
 		openNotePersonId = openNotePersonId === personId ? null : personId;
 	}
 
+	// Row menus live in the top layer, so the scrolling table can't clip them.
+	function positionMenu(menu) {
+		const button = document.querySelector(`[popovertarget="${menu.id}"]`);
+		const box = button.getBoundingClientRect();
+		const below = box.bottom + 4;
+		const fits = below + menu.offsetHeight <= window.innerHeight;
+		menu.style.top = `${fits ? below : box.top - 4 - menu.offsetHeight}px`;
+		menu.style.left = `${Math.max(8, box.right - menu.offsetWidth)}px`;
+	}
+
+	function placeMenu(event) {
+		if (event.newState === 'open') positionMenu(event.currentTarget);
+	}
+
+	function followMenu() {
+		const menu = document.querySelector('.row-menu:popover-open');
+		if (menu) positionMenu(menu);
+	}
+
+	function closeMenus() {
+		document.querySelector('.row-menu:popover-open')?.hidePopover();
+	}
+
 	function onKeydown(event) {
 		if (event.key === 'Escape' && editTarget) {
 			closeEditPane();
@@ -154,7 +177,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKeydown} onscroll={followMenu} onresize={followMenu} />
 
 <div class="admin-page">
 	<h1>{t('admin.title')}</h1>
@@ -302,8 +325,6 @@
 				<table use:sortableTable>
 					<thead>
 						<tr>
-							<th scope="col" class="role-column" aria-label={t('admin.role')}>{t('admin.role')}</th
-							>
 							<th scope="col">{t('admin.name')}</th>
 							<th scope="col">{t('admin.details')}</th>
 							<th scope="col" class="actions-column">{t('admin.actions')}</th>
@@ -316,13 +337,6 @@
 								class="admin-person-row"
 								class:is-sleeping={person.sleeping}
 							>
-								<td data-sort-value={person.categoryOrder} class="role-cell">
-									<span
-										class="role-dot dot-{person.category.toLowerCase()}"
-										title={person.categoryLabel}
-										aria-label={person.categoryLabel}
-									></span>
-								</td>
 								<td data-sort-value={person.fullName} class="name-column">
 									<div class="name-cell">
 										<span class="person-name" class:sleeping={person.sleeping}>
@@ -333,6 +347,8 @@
 										{/if}
 										{#if person.status === 'DEPARTED'}
 											<span class="pill">{t('brothers.departed')}</span>
+										{:else if person.sleeping && person.category === 'BROTHER'}
+											<span class="pill">{t('brothers.sleeping')}</span>
 										{/if}
 									</div>
 								</td>
@@ -402,74 +418,81 @@
 									</div>
 								</td>
 								<td class="row-actions">
-									<div class="action-icons">
-										<a
-											class="icon-button"
-											href="/people/{person.personId}"
-											aria-label={t('admin.viewAria', { name: person.fullName })}
-											title={t('admin.viewProfile')}
-										>
-											<Icon name="eye" />
-										</a>
+									<div class="row-buttons">
 										<button
 											type="button"
-											class="icon-button"
-											onclick={() => openEditPane(person)}
-											aria-label={t('admin.editAria', { name: person.fullName })}
-											title={t('admin.editBtn')}
-										>
-											<Icon name="edit" />
-										</button>
-										<button
-											type="button"
-											class="icon-button"
-											class:active-note-btn={openNotePersonId === person.personId}
+											class="secondary row-btn"
+											class:open={openNotePersonId === person.personId}
 											onclick={() => toggleNoteDrawer(person.personId)}
 											aria-label={t('admin.notesAria', { name: person.fullName })}
-											title={t('admin.notesTitle', { count: person.knowledge.length })}
 											aria-expanded={openNotePersonId === person.personId}
 										>
-											<Icon name="tag" />
+											{t('admin.notesBtn')}
+											{#if person.knowledge.length}
+												<span class="note-count">{person.knowledge.length}</span>
+											{/if}
 										</button>
-										{#if person.category === 'BROTHER'}
-											<form method="POST" action="?/toggleSleep" use:enhance>
-												<input type="hidden" name="csrf" value={data.csrf} />
-												<input type="hidden" name="userId" value={person.userId} />
-												<button
-													type={person.sleeping ? 'submit' : 'button'}
-													onclick={person.sleeping ? undefined : () => openSleepModal(person)}
-													class="icon-button sleep-btn"
-													class:is-sleeping={person.sleeping}
-													aria-pressed={person.sleeping}
-													aria-label={person.sleeping
-														? t('admin.wakeAria', { name: person.fullName })
-														: t('admin.sleepAria', { name: person.fullName })}
-													title={person.sleeping
-														? t('admin.sleepingTitle')
-														: t('admin.activeTitle')}
-												>
-													<Icon name="moon" />
-												</button>
-											</form>
-										{:else}
-											<span class="icon-placeholder" aria-hidden="true"></span>
-										{/if}
 										<button
 											type="button"
-											class="icon-button danger-icon-btn"
-											onclick={() => openDeleteModal(person)}
-											aria-label={t('admin.deleteAria', { name: person.fullName })}
-											title={t('admin.deleteBtn')}
+											class="secondary row-btn"
+											onclick={() => openEditPane(person)}
+											aria-label={t('admin.editAria', { name: person.fullName })}
 										>
-											<Icon name="trash" />
+											{t('admin.editBtn')}
 										</button>
+										<button
+											type="button"
+											class="icon-button"
+											popovertarget="menu-{person.id}"
+											aria-label={t('admin.moreAria', { name: person.fullName })}
+										>
+											<Icon name="more" />
+										</button>
+										<div id="menu-{person.id}" class="row-menu" popover ontoggle={placeMenu}>
+											<a class="row-menu-item" href="/people/{person.personId}">
+												<Icon name="eye" />{t('admin.viewProfile')}
+											</a>
+											{#if person.category === 'BROTHER'}
+												{#if person.sleeping}
+													<form
+														method="POST"
+														action="?/toggleSleep"
+														use:enhance={() => {
+															closeMenus();
+															return enhanceAction()();
+														}}
+													>
+														<input type="hidden" name="csrf" value={data.csrf} />
+														<input type="hidden" name="userId" value={person.userId} />
+														<button type="submit" class="row-menu-item">
+															<Icon name="sun" />{t('admin.wakeBtn')}
+														</button>
+													</form>
+												{:else}
+													<button
+														type="button"
+														class="row-menu-item"
+														onclick={() => openSleepModal(person)}
+													>
+														<Icon name="moon" />{t('admin.markSleeping')}
+													</button>
+												{/if}
+											{/if}
+											<button
+												type="button"
+												class="row-menu-item danger-item"
+												onclick={() => openDeleteModal(person)}
+											>
+												<Icon name="trash" />{t('admin.deleteBtn')}
+											</button>
+										</div>
 									</div>
 								</td>
 							</tr>
 
 							{#if openNotePersonId === person.personId}
 								<tr class="inline-note-row">
-									<td colspan="4">
+									<td colspan="3">
 										<div class="inline-note-drawer">
 											<div class="note-drawer-header">
 												<strong>{t('admin.birthdayNotesFor', { name: person.displayName })}</strong>
@@ -536,7 +559,7 @@
 							{/if}
 						{:else}
 							<tr>
-								<td colspan="4" class="empty-people"> {t('admin.emptyPeople')} </td>
+								<td colspan="3" class="empty-people"> {t('admin.emptyPeople')} </td>
 							</tr>
 						{/each}
 					</tbody>
@@ -1441,6 +1464,27 @@
 		font-weight: 600;
 	}
 
+	@media (max-width: 600px) {
+		.admin-tablist {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	@media (min-width: 601px) {
+		.admin-search {
+			min-width: 24rem;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.admin-bar-left,
+		.admin-search {
+			width: 100%;
+			max-width: none;
+		}
+	}
+
 	.admin-section {
 		margin-top: 1.75rem;
 	}
@@ -1701,40 +1745,8 @@
 		margin-top: 1.25rem;
 	}
 
-	.role-column {
-		width: 3.5rem;
-		text-align: center;
-	}
-
-	.role-cell {
-		text-align: center;
-		vertical-align: middle;
-		padding: 0.75rem 0.5rem;
-	}
-
-	.role-dot {
-		display: inline-block;
-		width: 9px;
-		height: 9px;
-		border-radius: 50%;
-		vertical-align: middle;
-		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
-	}
-
-	.role-dot.dot-brother {
-		background-color: #2563eb;
-	}
-
-	.role-dot.dot-spouse {
-		background-color: #a855f7;
-	}
-
-	.role-dot.dot-child {
-		background-color: #eab308;
-	}
-
 	.admin-person-row.is-sleeping {
-		opacity: 0.62;
+		background: var(--bg-muted);
 	}
 
 	.admin-person-row.is-sleeping .person-name {
@@ -1788,7 +1800,7 @@
 	}
 
 	.household-badge {
-		color: var(--accent);
+		color: var(--text);
 		font-weight: 500;
 	}
 
@@ -1800,39 +1812,81 @@
 		white-space: nowrap;
 	}
 
-	.action-icons {
+	.row-buttons {
 		display: inline-flex;
 		align-items: center;
 		justify-content: flex-end;
-		gap: 0.25rem;
+		gap: 0.5rem;
 	}
 
-	.icon-placeholder {
-		display: inline-block;
-		width: 2.75rem;
-		min-width: 2.75rem;
-		height: 2.75rem;
+	.row-btn {
+		min-height: 2.75rem;
+		padding: 0 0.875rem;
 	}
 
-	.sleep-btn.is-sleeping {
-		background: var(--goldtint);
-		border-color: var(--accent);
-		color: var(--text);
-	}
-
-	.active-note-btn {
+	.row-btn.open {
 		background: var(--tint);
-		border-color: var(--border);
+		border-color: var(--primary);
+	}
+
+	.note-count {
+		min-width: 1.25rem;
+		padding: 0 0.3rem;
+		border-radius: 999px;
+		background: var(--tint);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.row-menu {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		min-width: 13rem;
+		padding: 0.375rem;
+		background: var(--surface);
+		color: var(--text);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		text-align: left;
+	}
+
+	.row-menu-item {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 0.625rem;
+		width: 100%;
+		min-height: 2.75rem;
+		padding: 0 0.75rem;
+		border: 0;
+		border-radius: var(--radius);
+		background: transparent;
+		color: var(--text);
+		font: 500 0.9375rem var(--font-ui);
+		text-decoration: none;
+	}
+
+	.row-menu-item:hover {
+		background: var(--tint);
 		color: var(--text);
 	}
 
-	.danger-icon-btn {
+	.row-menu-item :global(svg.icon) {
+		width: 1.125rem;
+		height: 1.125rem;
+	}
+
+	.danger-item {
+		margin-top: 0.375rem;
+		border-top: 1px solid var(--border);
+		border-radius: 0 0 var(--radius) var(--radius);
 		color: var(--warn);
 	}
 
-	.danger-icon-btn:hover {
+	.danger-item:hover {
 		background: var(--warntint);
-		border-color: var(--warn);
 		color: var(--warn);
 	}
 
@@ -1903,10 +1957,7 @@
 		}
 
 		.admin-person-row {
-			display: grid;
-			grid-template-columns: 1.25rem minmax(0, 1fr);
-			column-gap: 0.625rem;
-			align-items: start;
+			display: block;
 			margin-bottom: 0.75rem;
 			background: var(--surface);
 			border: 1px solid var(--border);
@@ -1920,19 +1971,7 @@
 			border: 0;
 		}
 
-		.admin-person-row .role-cell {
-			grid-column: 1;
-			grid-row: 1;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			height: 1.5rem;
-			padding: 0;
-		}
-
 		.admin-person-row .name-column {
-			grid-column: 2;
-			grid-row: 1;
 			white-space: normal;
 		}
 
@@ -1941,8 +1980,6 @@
 		}
 
 		.admin-person-row .details-column {
-			grid-column: 2;
-			grid-row: 2;
 			max-width: none;
 			margin-top: 0.375rem;
 			overflow-wrap: anywhere;
@@ -1953,22 +1990,14 @@
 		}
 
 		.admin-person-row .row-actions {
-			grid-column: 2;
-			grid-row: 3;
-			margin-top: 0.5rem;
-			padding-top: 0.25rem;
+			margin-top: 0.75rem;
+			padding-top: 0.5rem;
 			border-top: 1px solid var(--border);
 		}
 
-		.action-icons {
+		.row-buttons {
 			display: flex;
 			justify-content: flex-start;
-			gap: 0.25rem;
-			margin-left: -0.75rem;
-		}
-
-		.icon-placeholder {
-			display: none;
 		}
 
 		.inline-note-row {

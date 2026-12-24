@@ -60,7 +60,7 @@
 <p class="muted log-zone">{t('accessLog.timeZone', { zone: timeZone })}</p>
 
 {#if log.entries.length}
-	<div class="table-wrap">
+	<div class="table-wrap log-wrap">
 		<table class="log-table">
 			<thead>
 				<tr>
@@ -125,12 +125,62 @@
 	}
 
 	.log-failed {
-		color: var(--danger, #b00020);
+		color: var(--danger);
 	}
 
 	.log-details strong,
 	.log-details small {
 		display: block;
 		overflow-wrap: anywhere;
+	}
+
+	/* Phones: each entry is a card, so Details is never pushed off screen. */
+	@media (max-width: 768px) {
+		.log-filters label {
+			flex-basis: 100%;
+		}
+
+		.log-wrap {
+			overflow: visible;
+			background: transparent;
+			border: 0;
+		}
+
+		.log-table,
+		.log-table tbody,
+		.log-table td {
+			display: block;
+		}
+
+		.log-table {
+			background: transparent;
+		}
+
+		.log-table thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+
+		.log-table tr {
+			display: block;
+			margin-bottom: 0.75rem;
+			padding: 0.875rem 1rem;
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-lg);
+		}
+
+		.log-table td {
+			padding: 0;
+			border: 0;
+		}
+
+		.log-when {
+			font-size: 0.8125rem;
+			color: var(--text2);
+		}
 	}
 </style>

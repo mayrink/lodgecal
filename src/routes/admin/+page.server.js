@@ -78,10 +78,10 @@ const ADMIN_KEYS = {
 	cannotSleepOwn: 'admin.errors.cannotSleepSelf'
 };
 
-function formatFamilyRole(member, terminology) {
+function formatFamilyRole(member, terminology, locale) {
 	if (member.relationship === 'SPOUSE') {
-		if (member.gender === 'FEMALE') return 'Wife';
-		if (member.gender === 'MALE') return 'Husband';
+		if (member.gender === 'FEMALE') return t(locale, 'relations.wife');
+		if (member.gender === 'MALE') return t(locale, 'relations.husband');
 		return terminology?.spouse || 'Spouse';
 	}
 	return childLabel(member, terminology);
@@ -135,7 +135,7 @@ export function load({ locals, url }) {
 			membershipId: f.membership_id,
 			personId: f.person_id,
 			relationship: f.relationship,
-			relationLabel: formatFamilyRole(f, terminology),
+			relationLabel: formatFamilyRole(f, terminology, locals.locale),
 			fullName: f.full_name,
 			gender: f.gender,
 			birthDate: f.birth_date,
@@ -161,7 +161,6 @@ export function load({ locals, url }) {
 			membershipId: null,
 			category: 'BROTHER',
 			categoryOrder: 1,
-			categoryLabel: 'Brother',
 			fullName: b.fullName,
 			displayName: b.displayName,
 			gender: b.gender,
@@ -192,7 +191,6 @@ export function load({ locals, url }) {
 				membershipId: f.membershipId,
 				category: isSpouse ? 'SPOUSE' : 'CHILD',
 				categoryOrder: isSpouse ? 2 : 3,
-				categoryLabel: isSpouse ? 'Wife' : 'Child',
 				fullName: f.fullName,
 				displayName: f.fullName,
 				gender: f.gender,

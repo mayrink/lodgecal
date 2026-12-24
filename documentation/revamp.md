@@ -10,13 +10,13 @@ Goal: a more polished look that stays readable.
   - [x] Sleep confirmation, `/people/new` blank page, truthful delete dialog (typed name)
   - [x] Brothers is a read-only directory; management is in Admin
   - [x] Birthdays: Today block, quieter rows, privacy note once, tap-to-call and email
-  - [ ] Admin: labelled row actions, role dots, phone tabs and access log
+  - [x] Admin: labelled row actions and menu, role dots removed, phone tabs and access log
   - [ ] Error pages (403, 404) and leftover English strings
   - [ ] Sign-in headline, header, forms, person page, gold card edges
 - [ ] 4. Polish pass
 - [ ] 5. Update `DESIGN.md`
 
-Not committed or deployed yet (2026-12-24).
+First rework and Admin screen committed and deployed 2026-12-24.
 
 ## Usage log
 

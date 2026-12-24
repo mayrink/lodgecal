@@ -92,13 +92,18 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await expect(row).toContainText(updatedName);
 
 	// Sleep asks for confirmation; waking does not
-	await row.getByRole('button', { name: /Mark .* sleeping/ }).click();
-	await page.getByRole('button', { name: 'Mark sleeping', exact: true }).click();
-	await row.getByRole('button', { name: /Wake / }).click();
-	await expect(row.getByRole('button', { name: /Mark .* sleeping/ })).toBeVisible();
+	const more = row.getByRole('button', { name: /More actions/ });
+	await more.click();
+	await row.getByRole('button', { name: 'Mark sleeping' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Mark sleeping' }).click();
+	await expect(row).toContainText('Sleeping');
+	await more.click();
+	await row.getByRole('button', { name: 'Wake' }).click();
+	await expect(row).not.toContainText('Sleeping');
 
 	// Delete requires the exact name
-	await row.getByRole('button', { name: /Delete / }).click();
+	await more.click();
+	await row.getByRole('button', { name: 'Delete' }).click();
 	const dialog = page.locator('dialog.purge-modal');
 	const deleteBtn = dialog.getByRole('button', { name: 'Delete permanently' });
 	await expect(deleteBtn).toBeDisabled();
