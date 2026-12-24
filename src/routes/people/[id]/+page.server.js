@@ -61,7 +61,11 @@ export function load({ locals, params }) {
 				notes: formatNotes(listKnowledge(locals.db, rawHousehold.spouse.id))
 			});
 		}
-		for (const child of rawHousehold.children ?? []) {
+		// Spouse stays first; children follow oldest to youngest (ISO dates sort as text).
+		const children = [...(rawHousehold.children ?? [])].sort((a, b) =>
+			a.birth_date.localeCompare(b.birth_date)
+		);
+		for (const child of children) {
 			if (child.id === person.id) continue;
 			householdMembers.push({
 				...child,
