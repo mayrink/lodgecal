@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { tick } from 'svelte';
-	import { fly, fade } from 'svelte/transition';
+	import { fly } from 'svelte/transition';
 	import { sortableTable } from '$lib/sortable-table.js';
 	import { Temporal, addWeeks, formatDateLongYear } from '$lib/dates.js';
 	import { createTranslator } from '$lib/i18n.js';
@@ -85,6 +85,32 @@
 		showAddFamilyMemberInPanel = false;
 	}
 
+	/** Opens the edit pane as a modal dialog: focus is kept inside and returned on close. */
+	function modalPane(node) {
+		const opener = document.activeElement;
+		const onCancel = (event) => {
+			event.preventDefault();
+			closeEditPane();
+		};
+		// A click on the backdrop lands on the dialog itself, left of its box.
+		const onClick = (event) => {
+			if (event.target === node && event.clientX < node.getBoundingClientRect().left) {
+				closeEditPane();
+			}
+		};
+		node.addEventListener('cancel', onCancel);
+		node.addEventListener('click', onClick);
+		node.showModal();
+		return {
+			destroy() {
+				node.removeEventListener('cancel', onCancel);
+				node.removeEventListener('click', onClick);
+				node.close();
+				opener?.focus?.();
+			}
+		};
+	}
+
 	function openDeleteModal(person) {
 		deleteTarget = person;
 		deleteTypedName = '';
@@ -133,12 +159,6 @@
 		document.querySelector('.row-menu:popover-open')?.hidePopover();
 	}
 
-	function onKeydown(event) {
-		if (event.key === 'Escape' && editTarget) {
-			closeEditPane();
-		}
-	}
-
 	const peopleList = $derived(data.people ?? []);
 	const activePeopleCount = $derived(peopleList.filter((p) => !p.sleeping).length);
 	const sleepingPeopleCount = $derived(peopleList.filter((p) => p.sleeping).length);
@@ -177,7 +197,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={onKeydown} onscroll={followMenu} onresize={followMenu} />
+<svelte:window onscroll={followMenu} onresize={followMenu} />
 
 <div class="admin-page">
 	<h1>{t('admin.title')}</h1>
@@ -680,9 +700,7 @@
 									{/if}
 								</div>
 								<div class="brother-meta-line">
-									{ev.dateFormatted}{#if ev.person_name}
-										&middot; {ev.person_name}{/if}{#if ev.details}
-										&middot; {ev.details}{/if}
+									{[ev.dateFormatted, ev.person_name, ev.details].filter(Boolean).join(' · ')}
 								</div>
 							</div>
 
@@ -895,7 +913,7 @@
 			>
 				<input type="hidden" name="csrf" value={data.csrf} />
 
-				<div class="surface-card gold-top settings-card">
+				<div class="surface-card settings-card">
 					<h2>{t('admin.windowTitle')}</h2>
 					<p class="muted" style="margin:0 0 1.5rem;font-size:0.9375rem">
 						{t('admin.windowSub')}
@@ -962,6 +980,7 @@
 							<label for="s-address">{t('admin.address')}</label>
 							<textarea id="s-address" name="address" rows="2">{data.settings.address}</textarea>
 						</div>
+						<h3 class="field-full terms-title">{t('admin.termsTitle')}</h3>
 						<div class="field">
 							<label for="t-bro">{t('admin.brotherPrefix')}</label>
 							<input id="t-bro" name="termBrother" value={data.settings.terminology.brother} />
@@ -989,15 +1008,9 @@
 </div>
 
 {#if currentEditTarget}
-	<button
-		type="button"
-		class="slide-scrim"
-		aria-label={t('admin.closeEditPaneAria')}
-		onclick={closeEditPane}
-		transition:fade={{ duration: 140 }}
-	></button>
-	<aside
+	<dialog
 		class="slide-pane"
+		use:modalPane
 		aria-label={t('admin.editAria', { name: currentEditTarget.displayName })}
 		transition:fly={{ x: 380, duration: 180 }}
 	>
@@ -1262,7 +1275,7 @@
 				</div>
 			</form>
 		{/if}
-	</aside>
+	</dialog>
 {/if}
 
 <dialog
@@ -1527,17 +1540,30 @@
 	}
 
 	.admin-form-row {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 1rem;
+		align-items: end;
 	}
 
 	.f-col-2 {
-		flex: 2 1 14rem;
+		grid-column: span 2;
 	}
 
-	.f-col-1 {
-		flex: 1 1 9.5rem;
+	@media (max-width: 768px) {
+		.admin-form-row {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 480px) {
+		.admin-form-row {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.f-col-2 {
+			grid-column: auto;
+		}
 	}
 
 	.create-brother-foot {
@@ -1723,6 +1749,13 @@
 
 	.settings-card h2 {
 		margin: 0 0 0.375rem;
+	}
+
+	.terms-title {
+		margin: 0.75rem 0 0;
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
+		font-size: 1rem;
 	}
 
 	.range-marks {

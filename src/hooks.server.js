@@ -9,7 +9,7 @@ import { getLodgeSettings } from '$lib/server/repos/settings.js';
 import { getSessionUser } from '$lib/server/sessions.js';
 
 const PUBLIC_PREFIXES = ['/setup', '/login', '/set-locale'];
-const ADMIN_PREFIXES = ['/admin', '/people', '/events', '/event-types', '/users', '/settings'];
+const ADMIN_PREFIXES = ['/admin', '/people'];
 
 function startsWithAny(path, prefixes) {
 	return prefixes.some((p) => path === p || path.startsWith(`${p}/`));

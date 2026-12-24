@@ -84,7 +84,7 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await page.getByRole('link', { name: 'Manage brothers in Administration' }).click();
 	let row = page.locator('tbody tr').filter({ hasText: email });
 	await row.getByRole('button', { name: /Edit / }).click();
-	const pane = page.locator('aside.slide-pane');
+	const pane = page.locator('dialog.slide-pane');
 	await pane.getByLabel('Full name').fill(updatedName);
 	await pane.getByRole('button', { name: 'Save brother' }).click();
 	await expect(pane).toHaveCount(0);

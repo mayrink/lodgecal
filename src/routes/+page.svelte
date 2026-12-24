@@ -90,6 +90,15 @@
 	{/if}
 </header>
 
+{#if visibleEvents.length}
+	{@const next = visibleEvents[0]}
+	<a class="next-event" href="#lodge-events">
+		<span class="next-event-label">{t('home.nextEvent')}</span>
+		<span class="next-event-title">{next.title}</span>
+		<span class="next-event-meta">{next.weekday} {next.dateText} &middot; {next.countdown}</span>
+	</a>
+{/if}
+
 <div class="dashboard-layout">
 	<section class="dashboard-main">
 		<div class="filter-bar">
@@ -197,7 +206,7 @@
 	</section>
 
 	<aside class="dashboard-aside">
-		<div class="surface-card events-aside-card">
+		<div class="surface-card events-aside-card" id="lodge-events">
 			<h2>{t('home.lodgeEventsTitle')}</h2>
 			<p class="aside-sub">{t('home.lodgeEventsSub')}</p>
 
@@ -526,6 +535,34 @@
 	.admin-lock :global(svg.icon) {
 		width: 1rem;
 		height: 1rem;
+	}
+
+	/* Phones: the aside sits below the list, so the next event is repeated on top */
+	.next-event {
+		display: none;
+	}
+
+	@media (max-width: 768px) {
+		.next-event {
+			display: flex;
+			flex-direction: column;
+			margin-top: 1.25rem;
+			padding: 0.75rem 1rem;
+			border: 1px solid var(--border);
+			border-left: 3px solid var(--accent);
+			color: var(--text);
+			text-decoration: none;
+		}
+	}
+
+	.next-event-label,
+	.next-event-meta {
+		color: var(--text2);
+		font-size: 0.9375rem;
+	}
+
+	.next-event-title {
+		font-weight: 600;
 	}
 
 	/* Right Aside */

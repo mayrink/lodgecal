@@ -1,7 +1,7 @@
 import { t } from '$lib/i18n.js';
 import { error, fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
-import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
+import { ageOn, formatDateShortYear, plainDate, today } from '$lib/dates.js';
 import { childLabel, honorificName } from '$lib/display.js';
 import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireAdmin } from '$lib/server/auth.js';
@@ -58,7 +58,7 @@ export function load({ locals, params }) {
 							? t(locals.locale, 'relations.husband')
 							: terminology.spouse || 'Spouse',
 				age: ageOn(rawHousehold.spouse.birth_date),
-				birthdayFormatted: formatDayMonthLong(rawHousehold.spouse.birth_date, locals.locale),
+				bornFormatted: formatDateShortYear(rawHousehold.spouse.birth_date, locals.locale),
 				notes: formatNotes(listKnowledge(locals.db, rawHousehold.spouse.id), locals.locale)
 			});
 		}
@@ -73,7 +73,7 @@ export function load({ locals, params }) {
 				relationship: 'CHILD',
 				relLabel: childLabel(child, terminology),
 				age: ageOn(child.birth_date),
-				birthdayFormatted: formatDayMonthLong(child.birth_date, locals.locale),
+				bornFormatted: formatDateShortYear(child.birth_date, locals.locale),
 				notes: formatNotes(listKnowledge(locals.db, child.id), locals.locale)
 			});
 		}
@@ -84,7 +84,7 @@ export function load({ locals, params }) {
 		person: {
 			...person,
 			displayName: userRow ? honorificName(person, terminology) : person.full_name,
-			birthdayFormatted: formatDayMonthLong(person.birth_date, locals.locale)
+			bornFormatted: formatDateShortYear(person.birth_date, locals.locale)
 		},
 		age: ageOn(person.birth_date),
 		today: today().toString(),

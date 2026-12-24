@@ -13,13 +13,15 @@ Goal: a more polished look that stays readable.
   - [x] Admin: labelled row actions and menu, role dots removed, phone tabs and access log
   - [x] Today card restyled to the owner's mock-up (gold rules, phone and email under the name)
   - [x] Error pages (403, 404) and leftover English strings on reachable screens
-  - [ ] Decide: delete the unlinked old pages (`/events`, `/event-types`, `/settings`, `/users`, `/people`, `/people/new`, and the unused screens of `/me`, `/family/[id]`); still in English
-  - [ ] Sign-in headline, header, forms, person page, gold card edges
-- [ ] 4. Polish pass
-- [ ] 5. Update `DESIGN.md`
+  - [x] Unlinked old pages deleted (2026-12-24); `/me` and `/family/[id]` only redirect
+  - [x] Sign-in headline and kept email, quieter header, aligned forms, person page facts, settings gold edge
+  - [x] Cool slate dark theme (owner's `DESIGN.md` edit: no brown tones)
+  - [x] "Superadmin" now reads "Administrator"; phones show the next Lodge event above the list
+  - [ ] Left: shared person card (person page, My family, Admin)
+- [x] 4. Polish pass: edit pane is a dialog, a title per page, 44px touch targets, font variable tidied
+- [x] 5. Update `DESIGN.md`
 
-First rework and Admin screen committed and deployed 2026-12-24.
-Today card and error pages committed and deployed 2026-12-24.
+Everything ticked above is committed and deployed (2026-12-24).
 
 ## Usage log
 

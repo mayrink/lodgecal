@@ -31,6 +31,7 @@ export const actions = {
 		if (!result.ok) {
 			return fail(400, {
 				errorKey: 'auth.invalidCredentials',
+				email,
 				error: t(locals.locale, 'auth.invalidCredentials')
 			});
 		}

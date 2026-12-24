@@ -40,18 +40,12 @@
 | :--- | :--- | :--- |
 | `src/routes/+layout.svelte` | All | Single-row top header (brand, nav, user name, flag-only language picker, theme toggle, sign out); hamburger menu at `≤768px` (user name, nav, theme and sign-out rows; flag stays in the bar). Site footer on every page (tagline, version, copyright). |
 | `/` (Home) | All | 4 stat cards (*Active Brothers*, *Active people*, *This month*, *Next N weeks*) + chronological `UpcomingRow` list + dashed Admin panel for inactive/departed items. |
-| `/me` | All | Monogram header + 2-column grid (*Personal Details* card + *Household* card) + *Dated knowledge* sortable table + 5 native `<dialog>` modals. |
+| `/me` | All | Redirects to `/family`. |
 | `/family` | All | Sortable table of spouse/children + `Add family member` and `Edit` modals (with a link inside the Edit modal to `/family/[id]`). |
 | `/family/[id]` | All | Dependent detail view: 2-column grid (*Personal Details* + *Household*) + *Dated knowledge* table + 4 `<dialog>` modals. |
-| `/people` | Admin | Sortable table of all people (with Age & Status) + `Add person` button linking to `/people/new`. |
-| `/people/new` | Admin | Full-page card form (`PersonForm` + optional household attachment dropdowns). |
 | `/people/[id]` | Admin | Admin person profile: 2-column grid (*Personal Details* + *Household* with trash buttons) + *Dated knowledge* table + 5 `<dialog>` modals. |
-| `/events` | Admin | Sortable events table + `Add`, `Edit`, and `Archive` `<dialog>` modals. |
-| `/event-types` | Admin | Sortable event types table + inline `Add type` card form at the bottom + `Edit` and `Archive` modals. |
-| `/users` | Admin | Sortable users table with 4 inline icon actions (*Edit*, *Reset password*, *Archive/Reactivate*, *Delete*) + `use:enhance` modals + temporary password banner. |
-| `/admin` | Admin | Large unified registry (added after the original snapshot): people, families, accounts, knowledge, events, event types and settings actions in one page (~1,600 lines of Svelte, uses `use:enhance`). Overlaps with `/people`, `/events`, `/event-types`, `/users`, `/settings`, which still exist. |
+| `/admin` | Admin | Large unified registry (added after the original snapshot): people, families, accounts, knowledge, events, event types and settings actions in one page (~1,600 lines of Svelte, uses `use:enhance`). The only management screen; the older separate pages were removed 2026-12-24. |
 | `/brothers` | All | Brothers directory (added later); sleeping brothers excluded for non-admins; uses `use:enhance`. |
-| `/settings` | Admin | Single wide form card for Lodge identity, contact info, upcoming window, and terminology strings. |
 
 ---
 

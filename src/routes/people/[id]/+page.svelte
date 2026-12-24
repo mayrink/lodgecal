@@ -60,32 +60,26 @@
 
 	<div class="person-cards-stack">
 		<section class="surface-card gold-top">
-			<div class="card-split-head">
+			<dl class="facts">
 				<div>
-					<h2>{data.person.full_name}</h2>
-					<div class="muted" style="font-size:0.875rem">
-						{t('personView.bornLine', {
-							iso: data.person.birth_date,
-							formatted: data.person.birthdayFormatted,
-							age: data.age
-						})}
-					</div>
+					<dt>{t('personView.born')}</dt>
+					<dd>{data.person.bornFormatted}</dd>
 				</div>
-				<div class="card-meta-list">
-					<div>
-						<span class="muted">{t('family.birthdayLabel')}</span>
-						<strong>{data.person.birthdayFormatted}</strong>
-					</div>
-					<div>
-						<span class="muted">{t('family.phoneLabel')}</span>
-						{data.person.phone || t('family.notProvided')}
-					</div>
-					<div>
-						<span class="muted">{t('family.emailLabel')}</span>
-						{data.person.email || t('family.notProvided')}
-					</div>
+				<div>
+					<dt>{t('family.phoneLabel')}</dt>
+					<dd>
+						{#if data.person.phone}<a href="tel:{data.person.phone}">{data.person.phone}</a>
+						{:else}{t('family.notProvided')}{/if}
+					</dd>
 				</div>
-			</div>
+				<div>
+					<dt>{t('family.emailLabel')}</dt>
+					<dd>
+						{#if data.person.email}<a href="mailto:{data.person.email}">{data.person.email}</a>
+						{:else}{t('family.notProvided')}{/if}
+					</dd>
+				</div>
+			</dl>
 
 			{#if editingSelf}
 				<form method="POST" action="?/save" class="inline-edit-box" use:enhance={enhanceDone()}>
@@ -189,14 +183,16 @@
 			</div>
 		</section>
 
-		<div class="family-section-header">
-			<h2>{t('personView.familyHeading', { count: data.householdMembers.length })}</h2>
-			{#if data.userRow}
-				<button type="button" class="secondary" onclick={() => (addingFamily = !addingFamily)}>
-					{addingFamily ? t('family.close') : t('family.addFamilyMember')}
-				</button>
-			{/if}
-		</div>
+		{#if data.userRow || data.householdMembers.length}
+			<div class="family-section-header">
+				<h2>{t('personView.familyHeading', { count: data.householdMembers.length })}</h2>
+				{#if data.userRow}
+					<button type="button" class="secondary" onclick={() => (addingFamily = !addingFamily)}>
+						{addingFamily ? t('family.close') : t('family.addFamilyMember')}
+					</button>
+				{/if}
+			</div>
+		{/if}
 
 		{#if addingFamily}
 			<form
@@ -243,26 +239,26 @@
 					<div>
 						<h2>{member.full_name}</h2>
 						<div class="muted" style="font-size:0.875rem">
-							{t('personView.ageBorn', {
-								relation: member.relLabel,
-								age: member.age,
-								born: member.birth_date
-							})}
+							{member.relLabel} &middot; {t('personView.age', { age: member.age })}
 						</div>
 					</div>
 					<div class="card-meta-list">
 						<div>
-							<span class="muted">{t('family.birthdayLabel')}</span>
-							<strong>{member.birthdayFormatted}</strong>
+							<span class="muted">{t('personView.born')}</span>
+							{member.bornFormatted}
 						</div>
-						{#if member.phone}<div>
+						{#if member.phone}
+							<div>
 								<span class="muted">{t('family.phoneLabel')}</span>
-								{member.phone}
-							</div>{/if}
-						{#if member.email}<div>
+								<a href="tel:{member.phone}">{member.phone}</a>
+							</div>
+						{/if}
+						{#if member.email}
+							<div>
 								<span class="muted">{t('family.emailLabel')}</span>
-								{member.email}
-							</div>{/if}
+								<a href="mailto:{member.email}">{member.email}</a>
+							</div>
+						{/if}
 						{#if member.membership_id}
 							<form
 								method="POST"
@@ -334,7 +330,9 @@
 				</div>
 			</section>
 		{:else}
-			<p class="muted">{t('personView.noFamilyMembers')}</p>
+			{#if data.userRow}
+				<p class="muted">{t('personView.noFamilyMembers')}</p>
+			{/if}
 		{/each}
 	</div>
 </div>
@@ -366,6 +364,23 @@
 		gap: 1rem 2rem;
 		justify-content: space-between;
 		align-items: flex-start;
+	}
+
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 3rem;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.facts dt {
+		font-size: 0.875rem;
+		color: var(--text2);
+	}
+
+	.facts dd {
+		margin: 0.125rem 0 0;
 	}
 
 	.card-meta-list {

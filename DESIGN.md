@@ -12,19 +12,19 @@ colors:
   on-primary: "#ffffff"
   on-accent: "#1a1b1e"
   page: "#f9fafc"
-  page-dark: "#1a1b1e"
+  page-dark: "#16181d"
   surface: "#ffffff"
-  surface-dark: "#25272b"
+  surface-dark: "#1b1e24"
   ink: "#212529"
-  ink-dark: "#e1e3e8"
+  ink-dark: "#e6e8ec"
   ink-secondary: "#495057"
-  ink-secondary-dark: "#a1a3a8"
+  ink-secondary-dark: "#a8adb8"
   rule: "#e2e5e9"
-  rule-dark: "#3a3c42"
+  rule-dark: "#343c4a"
   indigo-tint: "#eef0fa"
-  indigo-tint-dark: "#2d3050"
+  indigo-tint-dark: "#262c38"
   gold-tint: "#fbf3e0"
-  gold-tint-dark: "#3a3322"
+  gold-tint-dark: "#242a35"
   success: "#28a745"
   success-dark: "#5fc27e"
   danger: "#d9534f"
@@ -164,13 +164,13 @@ Blue Lodge and brass: one deep indigo for action, one gold for marking the place
 - **Ink** and **Secondary Ink**: names and copy; then dates, relationships and helper text.
 - **Rule**: hairline borders and row dividers.
 - **Indigo Tint**: table header rows and hover fills.
-- **Gold Tint**: the "You" pill and callout boxes.
+- **Gold Tint**: the "You" pill and callout boxes in light mode. In dark mode (`gold-tint-dark`) it is not gold at all: it is Slate Stone (`#242a35`), a cool blue-grey fill for the current-week highlight and callout boxes, with gold kept only as the thin rule or underline that marks it. Darkening pale gold produces brown; slate avoids that while keeping the same hierarchy.
 
 ### Semantic
 - **Success** and **Danger**: confirmations, errors, destructive actions, failed sign-ins.
 
 ### Named Rules
-**The Bookmark Rule.** Gold marks a place or an edge. It is never body text and never a large background.
+**The Bookmark Rule.** Gold marks a place or an edge. It is never body text and never a large background. This rule is absolute in dark mode: no warm fill (amber, bronze, taupe, warm grey, darkened gold) may stand in for the light-mode gold tint. Use Slate Stone for the fill and gold only for the edge.
 
 ## Typography
 
@@ -194,13 +194,13 @@ Blue Lodge and brass: one deep indigo for action, one gold for marking the place
 ### Named Rules
 **The Two Voices Rule.** Serif for names, dates and headings; sans for controls, tables and labels. Numbers that line up use tabular figures.
 
-Use `--font-ui` for interface text. Despite its name, `--font-sans` currently holds the serif stack.
+Use `--font-ui` for interface text and `--font-serif` for names, dates and headings.
 
 ## Layout
 
 One centred column, 1200px at most, with 2rem side padding (1rem at 768px and below). A single-row header sits above; a ruled footer below.
 
-- **Birthdays:** main list beside a narrow events column (3rem gap), wrapping to one column when space runs out. Rows are grouped by week under a gold rule. A row stacks date and person, and goes to three columns once its container reaches 46rem.
+- **Birthdays:** main list beside a narrow events column (3rem gap), wrapping to one column when space runs out. Rows are grouped by week under a gold rule. A row stacks date and person, and goes to three columns once its container reaches 46rem: a narrow date column (6rem), then person with phone and email, then notes, the last two of equal width. Today's row is a tinted band between two gold rules.
 - **Family and person pages:** a vertical stack of cards, one per person.
 - **Administration:** a tab row (members, events, settings, access log), then a list or table.
 - **Sign-in and setup:** two equal panels that wrap on narrow screens.
@@ -240,8 +240,8 @@ Plain and practical: clear labels, modest corners, no flourishes.
 
 ### Cards / Containers
 - **Style:** surface fill, rule border, 14px corners, 1.75rem by 2rem padding.
-- **Gold top:** for a person's card, inline creation forms and the events sidebar.
-- **Callout:** gold tint, no border, for an aside.
+- **Gold top:** for a person's card and inline creation forms only.
+- **Callout:** gold tint in light mode, Slate Stone (`gold-tint-dark`) in dark mode, no border, for an aside. The current-week highlight follows the same pairing, with gold top and bottom rules and no vertical borders.
 
 ### Pills
 - Small, fully round, outlined. The "You" pill takes a gold tint and border. Countdowns are plain text, bold when the birthday is near.
@@ -250,10 +250,10 @@ Plain and practical: clear labels, modest corners, no flourishes.
 - Framed with a 14px radius, indigo-tint header in uppercase labels, hairline row dividers.
 
 ### Navigation
-- Indigo bar, 0.9375rem links. Hover adds a 14% white wash; the current page gets a pale gold bar and bold text.
+- Indigo bar, 0.9375rem links. Header controls (language, theme, sign out) have no border, only the hover wash. Hover adds a 14% white wash; the current page gets a pale gold bar and bold text.
 
 ### Overlays
-- A side pane for viewing and editing without losing the list; a dialog to confirm something destructive; a toast, bottom right, to confirm a save.
+- A side pane (a modal dialog) for viewing and editing without losing the list; a dialog to confirm something destructive; a toast, bottom right, to confirm a save.
 
 ## Do's and Don'ts
 
@@ -267,6 +267,7 @@ Plain and practical: clear labels, modest corners, no flourishes.
 ### Don't:
 - **Don't** add Masonic symbols as decoration, background textures or decorative effects.
 - **Don't** use gold as text on light surfaces.
+- **Don't** darken the gold tint for dark mode; that is how the brown highlight happened. Dark fills are cool slate, gold stays an accent.
 - **Don't** shadow a card that sits on the page.
 - **Don't** open a dialog for routine editing that can happen in place.
 - **Don't** rely on colour alone to say something failed or is inactive.

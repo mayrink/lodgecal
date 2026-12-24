@@ -20,6 +20,7 @@
 			name="email"
 			type="email"
 			autocomplete="username"
+			value={form?.email ?? ''}
 			placeholder="you@example.com"
 			required
 		/>

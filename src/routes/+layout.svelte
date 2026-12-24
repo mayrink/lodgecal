@@ -17,6 +17,22 @@
 		menuOpen = false;
 	});
 	const t = $derived(createTranslator(data.locale));
+
+	const PAGE_TITLES = {
+		'/': 'nav.birthdays',
+		'/family': 'nav.family',
+		'/brothers': 'nav.brothers',
+		'/admin': 'nav.admin',
+		'/login': 'auth.signInTitle',
+		'/setup': 'auth.setupTitle',
+		'/change-password': 'auth.changePasswordTitle'
+	};
+	const pageTitle = $derived.by(() => {
+		const lodge = data.lodge?.name || 'LodgeCal';
+		const key = PAGE_TITLES[data.path];
+		const section = data.path.startsWith('/people/') ? 'nav.admin' : key;
+		return section ? `${t(section)} · ${lodge}` : lodge;
+	});
 	const isAdmin = $derived(data.user?.role === 'ADMIN');
 	const authed = $derived(Boolean(data.user));
 	const authPage = $derived(
@@ -69,21 +85,14 @@
 	}
 
 	function isAdminActive(path) {
-		return path.startsWith('/admin') ||
-			path.startsWith('/people') ||
-			path.startsWith('/users') ||
-			path.startsWith('/events') ||
-			path.startsWith('/event-types') ||
-			path.startsWith('/settings')
-			? 'page'
-			: undefined;
+		return path.startsWith('/admin') || path.startsWith('/people') ? 'page' : undefined;
 	}
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
 
 <svelte:head>
-	<title>{data.lodge?.name || 'LodgeCal'}</title>
+	<title>{pageTitle}</title>
 	<link rel="icon" type="image/svg+xml" href={favicon} />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
