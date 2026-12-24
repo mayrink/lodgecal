@@ -90,7 +90,10 @@ export function toIso(value) {
 export function ageOn(birthIso, onDate = today()) {
 	const birth = plainDate(birthIso);
 	const on = typeof onDate === 'string' ? plainDate(onDate) : onDate;
-	return birth.until(on, { largestUnit: 'years' }).years;
+	// Count from the day the birthday is observed: a Feb 29 birth turns a year
+	// older on Feb 28 in non-leap years, which Temporal's `until` would miss.
+	const observed = occurrenceInYear(on.year, birth.month, birth.day);
+	return on.year - birth.year - (Temporal.PlainDate.compare(on, observed) < 0 ? 1 : 0);
 }
 
 /**

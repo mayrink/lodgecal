@@ -75,7 +75,8 @@ const ADMIN_KEYS = {
 	emailRequired: 'admin.errors.validEmailRequired',
 	cannotRemoveOwnAdmin: 'admin.errors.cannotRemoveOwnAdmin',
 	emailInUse: 'admin.errors.emailInUse',
-	cannotSleepOwn: 'admin.errors.cannotSleepSelf'
+	cannotSleepOwn: 'admin.errors.cannotSleepSelf',
+	resetInactive: 'admin.errors.resetInactive'
 };
 
 function formatFamilyRole(member, terminology, locale) {

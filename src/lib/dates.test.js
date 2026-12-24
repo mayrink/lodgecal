@@ -233,3 +233,12 @@ describe('dormancy', () => {
 		expect(dormancy('DEPARTED', 'INACTIVE')).toBe('departed');
 	});
 });
+
+describe('ageOn for Feb 29 births', () => {
+	it('turns a year older on the observed day', () => {
+		expect(ageOn('2000-02-29', '2023-02-27')).toBe(22);
+		expect(ageOn('2000-02-29', '2023-02-28')).toBe(23);
+		expect(ageOn('2000-02-29', '2024-02-28')).toBe(23);
+		expect(ageOn('2000-02-29', '2024-02-29')).toBe(24);
+	});
+});

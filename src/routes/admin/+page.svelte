@@ -1228,16 +1228,29 @@
 			</div>
 
 			<div class="pane-section password-reset-strip">
-				<span class="muted">
-					{t('admin.resetPasswordPrompt', { name: currentEditTarget.displayName })}
-				</span>
-				<form method="POST" action="?/resetPassword" use:enhance>
-					<input type="hidden" name="csrf" value={data.csrf} />
-					<input type="hidden" name="userId" value={currentEditTarget.userId} />
-					<button type="submit" class="secondary action-btn">
-						{t('admin.issueTempPassword')}
-					</button>
-				</form>
+				{#if currentEditTarget.dormancy}
+					<span class="muted">{t('admin.resetUnavailable')}</span>
+				{:else}
+					<span class="muted">
+						{t('admin.resetPasswordPrompt', { name: currentEditTarget.displayName })}
+					</span>
+					<!-- Close the pane on success, so the new password on the page can be read -->
+					<form
+						method="POST"
+						action="?/resetPassword"
+						use:enhance={() =>
+							async ({ result, update }) => {
+								await update();
+								if (result.type === 'success') closeEditPane();
+							}}
+					>
+						<input type="hidden" name="csrf" value={data.csrf} />
+						<input type="hidden" name="userId" value={currentEditTarget.userId} />
+						<button type="submit" class="secondary action-btn">
+							{t('admin.issueTempPassword')}
+						</button>
+					</form>
+				{/if}
 			</div>
 		{:else}
 			<form

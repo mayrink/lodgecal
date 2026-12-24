@@ -26,7 +26,8 @@ import {
  *   emailRequired: string,
  *   cannotRemoveOwnAdmin: string,
  *   emailInUse: string,
- *   cannotSleepOwn: string
+ *   cannotSleepOwn: string,
+ *   resetInactive: string
  * }} AccountErrorKeys
  */
 
@@ -134,6 +135,10 @@ export function resetPasswordAction(keys) {
 		const target = await loadTarget(event, keys);
 		if (target.failure) return target.failure;
 		const { admin, userId, user } = target;
+		// Only active members can sign in, so a password for anyone else is useless.
+		if (user.person_status !== PERSON_STATUS.ACTIVE) {
+			return localized(locals, 400, keys.resetInactive);
+		}
 
 		const temp = generateTemporaryPassword(locals.locale);
 		const passwordHash = await hashPassword(temp);

@@ -57,5 +57,5 @@ Tokens are what each helper agent reports. The main conversation is not included
 
 - [x] Admin row actions are same-size icons with tooltips (view, edit, notes with a gold dot, menu); replaces the worded buttons from the critique.
 - [x] Asleep ("Zz") and departed (cross) are marked and counted separately.
-- [ ] Ask: should a departed Brother's family still appear to all members on Birthdays? Today it is hidden.
+- [x] Departed and sleeping households stay hidden from regular members (owner's decision).
 - [x] Table rows align at the top; "Brothers only" filter in Admin (counts follow it); darker shade for sleeping rows.

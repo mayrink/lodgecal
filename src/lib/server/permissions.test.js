@@ -17,6 +17,7 @@ import {
 	setPersonStatus
 } from './repos/people.js';
 import { hashPassword } from './passwords.js';
+import { resetPasswordAction } from './account-actions.js';
 import { insertUser, purgeBrotherAndFamily } from './repos/users.js';
 import { isLoginThrottled, GENERIC_LOGIN_FAILURE } from './auth.js';
 import { recordLoginAttempt } from './audit.js';
@@ -420,5 +421,31 @@ describe('admin brothers with families listing', () => {
 		expect(brothers[0].person_status).toBe('ACTIVE');
 		expect(brothers[0].family).toHaveLength(1);
 		expect(brothers[0].family[0].status).toBe('ACTIVE');
+	});
+});
+
+describe('temporary passwords', () => {
+	afterEach(() => closeDb());
+
+	it('are refused for a member who cannot sign in', async () => {
+		const db = tempDb();
+		const person = insertPerson(db, {
+			fullName: 'Asleep Brother',
+			gender: 'MALE',
+			birthDate: '1970-01-01',
+			email: 'z@example.com',
+			phone: null,
+			status: PERSON_STATUS.INACTIVE
+		});
+		const passwordHash = await hashPassword('temporary-password-ok');
+		const userId = insertUser(db, { personId: person, passwordHash, role: ROLES.USER });
+		const body = new URLSearchParams({ csrf: 'token', userId: String(userId) });
+		const result = await resetPasswordAction({ resetInactive: 'admin.errors.resetInactive' })({
+			locals: { db, csrf: 'token', locale: 'en', user: { id: 999, role: ROLES.ADMIN } },
+			request: new Request('http://localhost', { method: 'POST', body })
+		});
+		expect(result.status).toBe(400);
+		const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(userId);
+		expect(row.password_hash).toBe(passwordHash);
 	});
 });

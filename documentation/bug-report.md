@@ -13,7 +13,9 @@
 
 ## 🟠 High
 
-### BUG-001: Feb 29 birthdays show the wrong age on Feb 28
+### BUG-001: Feb 29 birthdays show the wrong age on Feb 28 — RESOLVED 2026-12-24
+**Resolution:** `ageOn` counts from the observed day (Feb 28 in non-leap years); tested.
+
 **Where:** `src/lib/server/upcoming.js` (~line 183, `ageOn(person.birth_date, date)`) and `ageOn` in `src/lib/dates.js`.
 
 **Problem:** In non-leap years a Feb 29 birthday is deliberately observed on Feb 28 (`occurrenceInYear`). But `ageOn` uses Temporal's `until`, which only increments the age on Mar 1. Verified: `ageOn('2000-02-29', '2023-02-28')` returns **22**, while `ageOn('2000-02-29', '2023-03-01')` returns 23. The dashboard therefore says "Turns 22" on the day the person turns 23 (visible to admins and to a Brother for their own household).
@@ -33,7 +35,9 @@
 
 **Fix:** wrap both calls in `db.transaction` (a `transaction()` helper already exists in `src/lib/server/db.js`) and throw or roll back when attach fails. Alternatively, check the spouse rule before inserting.
 
-### BUG-009: Issuing a temporary password to a sleeping/inactive member silently produces an unusable password
+### BUG-009: Issuing a temporary password to a sleeping/inactive member silently produces an unusable password — RESOLVED 2026-12-24
+**Resolution:** the reset is refused for anyone not active, and the edit panel says why instead of offering the button; tested.
+
 **Where:** `resetPassword` in `src/routes/admin/+page.server.js` and `src/routes/users/+page.server.js`; `login()` in `src/lib/server/auth.js`.
 
 **Problem:** `login()` rejects any user whose person status is not `ACTIVE` with the generic "Invalid email or password." The reset actions do not check status, so an admin gets a valid-looking temporary password that can never be used. Found in the real database: a reset for a sleeping member (audit log 17:09:45Z) was followed by two failed logins for that account; the hash and `must_change_password` were updated correctly.
