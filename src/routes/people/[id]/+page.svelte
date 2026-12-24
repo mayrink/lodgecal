@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
+	import PersonFacts from '$lib/components/PersonFacts.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import { createTranslator } from '$lib/i18n.js';
 
@@ -60,26 +61,12 @@
 
 	<div class="person-cards-stack">
 		<section class="surface-card gold-top">
-			<dl class="facts">
-				<div>
-					<dt>{t('personView.born')}</dt>
-					<dd>{data.person.bornFormatted}</dd>
-				</div>
-				<div>
-					<dt>{t('family.phoneLabel')}</dt>
-					<dd>
-						{#if data.person.phone}<a href="tel:{data.person.phone}">{data.person.phone}</a>
-						{:else}{t('family.notProvided')}{/if}
-					</dd>
-				</div>
-				<div>
-					<dt>{t('family.emailLabel')}</dt>
-					<dd>
-						{#if data.person.email}<a href="mailto:{data.person.email}">{data.person.email}</a>
-						{:else}{t('family.notProvided')}{/if}
-					</dd>
-				</div>
-			</dl>
+			<PersonFacts
+				born={data.person.bornFormatted}
+				phone={data.person.phone}
+				email={data.person.email}
+				{t}
+			/>
 
 			{#if editingSelf}
 				<form method="POST" action="?/save" class="inline-edit-box" use:enhance={enhanceDone()}>
@@ -235,50 +222,29 @@
 
 		{#each data.householdMembers as member (member.id)}
 			<section class="surface-card gold-top">
-				<div class="card-split-head">
+				<div class="card-split-head" style="margin-bottom: 0.875rem">
 					<div>
 						<h2>{member.full_name}</h2>
 						<div class="muted" style="font-size:0.875rem">
 							{member.relLabel} &middot; {t('personView.age', { age: member.age })}
 						</div>
 					</div>
-					<div class="card-meta-list">
-						<div>
-							<span class="muted">{t('personView.born')}</span>
-							{member.bornFormatted}
-						</div>
-						{#if member.phone}
-							<div>
-								<span class="muted">{t('family.phoneLabel')}</span>
-								<a href="tel:{member.phone}">{member.phone}</a>
-							</div>
-						{/if}
-						{#if member.email}
-							<div>
-								<span class="muted">{t('family.emailLabel')}</span>
-								<a href="mailto:{member.email}">{member.email}</a>
-							</div>
-						{/if}
-						{#if member.membership_id}
-							<form
-								method="POST"
-								action="?/endRelationship"
-								style="margin-top:0.5rem"
-								use:enhance={enhanceDone()}
+					{#if member.membership_id}
+						<form method="POST" action="?/endRelationship" use:enhance={enhanceDone()}>
+							<input type="hidden" name="csrf" value={data.csrf} />
+							<input type="hidden" name="membershipId" value={member.membership_id} />
+							<button
+								type="submit"
+								class="danger-outline"
+								style="min-height:2.25rem;padding:0 0.75rem;font-size:0.8125rem"
 							>
-								<input type="hidden" name="csrf" value={data.csrf} />
-								<input type="hidden" name="membershipId" value={member.membership_id} />
-								<button
-									type="submit"
-									class="danger-outline"
-									style="min-height:2.25rem;padding:0 0.75rem;font-size:0.8125rem"
-								>
-									{t('personView.removeFromHousehold')}
-								</button>
-							</form>
-						{/if}
-					</div>
+								{t('personView.removeFromHousehold')}
+							</button>
+						</form>
+					{/if}
 				</div>
+
+				<PersonFacts born={member.bornFormatted} phone={member.phone} email={member.email} {t} />
 
 				<div class="notes-area">
 					<h3>{t('family.notesTitle')}</h3>
@@ -364,28 +330,6 @@
 		gap: 1rem 2rem;
 		justify-content: space-between;
 		align-items: flex-start;
-	}
-
-	.facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem 3rem;
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-
-	.facts dt {
-		font-size: 0.875rem;
-		color: var(--text2);
-	}
-
-	.facts dd {
-		margin: 0.125rem 0 0;
-	}
-
-	.card-meta-list {
-		font-size: 0.875rem;
-		line-height: 1.65;
 	}
 
 	.inline-edit-box {

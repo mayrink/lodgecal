@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { Temporal } from '$lib/dates.js';
 	import Icon from '$lib/components/Icon.svelte';
+	import PersonFacts from '$lib/components/PersonFacts.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import { createTranslator } from '$lib/i18n.js';
 
@@ -68,16 +69,12 @@
 					</div>
 
 					<div class="member-meta">
-						<div>
-							<span class="muted">{t('family.birthdayLabel')}</span>
-							<strong>{member.birthdayFormatted}</strong>
-						</div>
-						{#if member.phone}
-							<div><span class="muted">{t('family.phoneLabel')}</span> {member.phone}</div>
-						{/if}
-						{#if member.email}
-							<div><span class="muted">{t('family.emailLabel')}</span> {member.email}</div>
-						{/if}
+						<PersonFacts
+							born={member.bornFormatted}
+							phone={member.phone}
+							email={member.email}
+							{t}
+						/>
 					</div>
 					{#if member.isSelf || !member.hasAccount}
 						<button
@@ -384,7 +381,7 @@
 	}
 
 	.member-meta {
-		grid-column: 1;
+		grid-column: 1 / -1;
 		grid-row: 2;
 	}
 
@@ -403,11 +400,6 @@
 		font-size: 0.875rem;
 		color: var(--text2);
 		margin-top: 0.125rem;
-	}
-
-	.member-meta {
-		font-size: 0.875rem;
-		line-height: 1.7;
 	}
 
 	.edit-person-btn {

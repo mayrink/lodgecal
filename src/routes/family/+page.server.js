@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { PERSON_STATUS, RELATIONSHIPS } from '$lib/constants.js';
-import { ageOn, formatDateShortYear, formatDayMonthLong, plainDate, today } from '$lib/dates.js';
+import { ageOn, formatDateShortYear, plainDate, today } from '$lib/dates.js';
 import { t } from '$lib/i18n.js';
 import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audit.js';
 import { requireUser } from '$lib/server/auth.js';
@@ -66,7 +66,7 @@ export function load({ locals }) {
 			hasAccount: true,
 			age: isAdmin ? ageOn(selfPerson.birth_date) : null,
 			relLabel: relationDescription(selfPerson, terminology, true, locals.locale),
-			birthdayFormatted: formatDayMonthLong(selfPerson.birth_date, locals.locale),
+			bornFormatted: formatDateShortYear(selfPerson.birth_date, locals.locale),
 			notes: formatNotes(listKnowledge(locals.db, selfPerson.id), locals.locale)
 		},
 		...(rawHousehold?.spouse
@@ -78,7 +78,7 @@ export function load({ locals }) {
 						hasAccount: Boolean(rawHousehold.spouse.has_account),
 						age: ageOn(rawHousehold.spouse.birth_date),
 						relLabel: `${relationDescription(rawHousehold.spouse, terminology, false, locals.locale)}, ${t(locals.locale, 'relations.ageSuffix', { age: ageOn(rawHousehold.spouse.birth_date) })}`,
-						birthdayFormatted: formatDayMonthLong(rawHousehold.spouse.birth_date, locals.locale),
+						bornFormatted: formatDateShortYear(rawHousehold.spouse.birth_date, locals.locale),
 						notes: formatNotes(listKnowledge(locals.db, rawHousehold.spouse.id), locals.locale)
 					}
 				]
@@ -95,7 +95,7 @@ export function load({ locals }) {
 				false,
 				locals.locale
 			),
-			birthdayFormatted: formatDayMonthLong(child.birth_date, locals.locale),
+			bornFormatted: formatDateShortYear(child.birth_date, locals.locale),
 			notes: formatNotes(listKnowledge(locals.db, child.id), locals.locale)
 		}))
 	];

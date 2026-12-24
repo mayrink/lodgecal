@@ -6,7 +6,7 @@ Goal: a more polished look that stays readable.
 
 - [x] 1. Critique of the whole app, 2026-12-24: 21/40 (report in `.impeccable/critique/`)
 - [x] 2. Direction: evolve Indigo and Gold (decided 2026-12-24)
-- [ ] 3. Rework screen by screen
+- [x] 3. Rework screen by screen
   - [x] Sleep confirmation, `/people/new` blank page, truthful delete dialog (typed name)
   - [x] Brothers is a read-only directory; management is in Admin
   - [x] Birthdays: Today block, quieter rows, privacy note once, tap-to-call and email
@@ -17,7 +17,7 @@ Goal: a more polished look that stays readable.
   - [x] Sign-in headline and kept email, quieter header, aligned forms, person page facts, settings gold edge
   - [x] Cool slate dark theme (owner's `DESIGN.md` edit: no brown tones)
   - [x] "Superadmin" now reads "Administrator"; phones show the next Lodge event above the list
-  - [ ] Left: shared person card (person page, My family, Admin)
+  - [x] One block for born, phone and email on the person page and My family (`PersonFacts.svelte`); Admin stays a table
 - [x] 4. Polish pass: edit pane is a dialog, a title per page, 44px touch targets, font variable tidied
 - [x] 5. Update `DESIGN.md`
 
