@@ -21,6 +21,11 @@ import { personAuditShape, recordAudit, summarizeChange } from '$lib/server/audi
 import { requireAdmin } from '$lib/server/auth.js';
 import { createEvent, getEventType, listEventTypes } from '$lib/server/events.js';
 import { csrfError, slugKey } from '$lib/server/forms.js';
+import {
+	ACCESS_LOG_PAGE_SIZE,
+	listAccessLog,
+	listAccessLogActors
+} from '$lib/server/repos/access-log.js';
 import { generateTemporaryPassword, hashPassword } from '$lib/server/passwords.js';
 import {
 	archiveEvent,
@@ -80,6 +85,23 @@ function formatFamilyRole(member, terminology) {
 		return terminology?.spouse || 'Spouse';
 	}
 	return childLabel(member, terminology);
+}
+
+function loadAccessLog(db, query) {
+	const userId = Number(query.get('who')) || null;
+	const kind = ['signin', 'change'].includes(query.get('kind')) ? query.get('kind') : 'all';
+	const limit = Math.min(
+		Math.max(Number.parseInt(query.get('limit'), 10) || 0, ACCESS_LOG_PAGE_SIZE),
+		5000
+	);
+	return {
+		...listAccessLog(db, { userId, kind, limit }),
+		actors: listAccessLogActors(db),
+		userId,
+		kind,
+		limit,
+		pageSize: ACCESS_LOG_PAGE_SIZE
+	};
 }
 
 /** @type {import('./$types').PageServerLoad} */
@@ -219,6 +241,7 @@ export function load({ locals, url }) {
 
 	return {
 		locale: locals.locale,
+		accessLog: initialTab === 'log' ? loadAccessLog(locals.db, url.searchParams) : null,
 		csrf: locals.csrf,
 		today: todayPlain.toString(),
 		initialTab,

@@ -1,11 +1,12 @@
 <script>
 	import { enhance } from '$app/forms';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { tick } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
 	import { sortableTable } from '$lib/sortable-table.js';
 	import { Temporal, addWeeks, formatDateLongYear } from '$lib/dates.js';
 	import { createTranslator } from '$lib/i18n.js';
+	import AccessLog from '$lib/components/AccessLog.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 
@@ -43,11 +44,19 @@
 		);
 	});
 
+	// Derived so that reloading data (e.g. after a form action) doesn't switch tabs again.
+	const urlTab = $derived(data.initialTab);
 	$effect(() => {
-		if (data.initialTab && ['members', 'events', 'settings'].includes(data.initialTab)) {
-			activeTab = data.initialTab;
+		if (['members', 'events', 'settings', 'log'].includes(urlTab)) {
+			activeTab = urlTab;
 		}
 	});
+
+	// The log is only queried when asked for, so opening it goes through the server.
+	function openAccessLog() {
+		activeTab = 'log';
+		goto('/admin?tab=log', { noScroll: true, replaceState: true, invalidateAll: true });
+	}
 
 	function enhanceAction(onDone = () => {}) {
 		return () =>
@@ -186,7 +195,23 @@
 		>
 			{t('admin.tabSettings')}
 		</button>
+		<button
+			type="button"
+			role="tab"
+			class="admin-tab"
+			class:active={activeTab === 'log'}
+			aria-selected={activeTab === 'log'}
+			onclick={openAccessLog}
+		>
+			{t('admin.tabAccessLog')}
+		</button>
 	</div>
+
+	{#if activeTab === 'log' && data.accessLog}
+		<section class="admin-section">
+			<AccessLog log={data.accessLog} locale={data.locale} />
+		</section>
+	{/if}
 
 	{#if activeTab === 'members'}
 		<section class="admin-section">
