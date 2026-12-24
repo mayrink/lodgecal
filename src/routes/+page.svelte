@@ -82,6 +82,12 @@
 			? t('home.leadOne', { weeks, count: filteredBirthdays.length })
 			: t('home.leadMany', { weeks, count: filteredBirthdays.length })}
 	</p>
+	{#if filteredBirthdays.some((item) => !item.inactive && !item.canSee)}
+		<p class="privacy-notice">
+			<Icon name="lock" />
+			<span>{t('home.privacyNotice')}</span>
+		</p>
+	{/if}
 </header>
 
 <div class="dashboard-layout">
@@ -96,14 +102,6 @@
 					placeholder={t('home.searchPlaceholder')}
 				/>
 			</div>
-			<div class="lookahead-box">
-				<div class="lookahead-label">{t('home.lookAhead')}</div>
-				<div class="lookahead-static">
-					<strong
-						>{weeks === 1 ? t('home.weekOne', { weeks }) : t('home.weekMany', { weeks })}</strong
-					>, {t('home.untilDate', { date: data.untilFormatted })}
-				</div>
-			</div>
 		</div>
 
 		<div class="groups-wrap">
@@ -114,7 +112,11 @@
 						<span class="week-range">{group.range}</span>
 					</div>
 					{#each group.items as item (item.id)}
-						<article class="bday-row" class:inactive-row={item.inactive}>
+						<article
+							class="bday-row"
+							class:today={item.daysAway === 0}
+							class:inactive-row={item.inactive}
+						>
 							<div class="bday-when">
 								<div class="bday-date">{item.dateText}</div>
 								<div class="bday-weekday">{item.weekday}</div>
@@ -151,35 +153,29 @@
 												</p>
 											{/each}
 										</div>
-									{:else}
-										<div class="no-trivia">{t('home.noNotesYet')}</div>
 									{/if}
 
 									{#if item.phone || item.email}
 										<div class="contact-line">
-											{#if item.phone}<span>{item.phone}</span>{/if}
-											{#if item.email}<span>{item.email}</span>{/if}
+											{#if item.phone}<a href="tel:{item.phone}">{item.phone}</a>{/if}
+											{#if item.email}<a href="mailto:{item.email}">{item.email}</a>{/if}
 										</div>
 									{/if}
 
-									{#if item.isMine}
-										<div class="notes-action">
-											<a class="notes-link" href="/family#person-{item.personId}"
-												><Icon name="edit" />{t('home.addOrEditNotes')}</a
-											>
-										</div>
-									{:else if data.isAdmin}
-										<div class="notes-action">
-											<a class="notes-link" href="/admin?tab=members&notes={item.personId}"
-												><Icon name="edit" />{t('home.addOrEditNotes')}</a
-											>
-										</div>
+									{#if item.isMine || data.isAdmin}
+										<a
+											class="notes-link"
+											href={item.isMine
+												? `/family#person-${item.personId}`
+												: `/admin?tab=members&notes=${item.personId}`}
+											aria-label="{item.trivia?.length
+												? t('home.editNotes')
+												: t('home.addNote')}: {item.displayName}"
+											><Icon name="edit" />{item.trivia?.length
+												? t('home.editNotes')
+												: t('home.addNote')}</a
+										>
 									{/if}
-								{:else}
-									<div class="privacy-notice">
-										<Icon name="lock" />
-										<span>{t('home.privacyNotice')}</span>
-									</div>
 								{/if}
 							</div>
 						</article>
@@ -194,7 +190,7 @@
 	</section>
 
 	<aside class="dashboard-aside">
-		<div class="surface-card gold-top events-aside-card">
+		<div class="surface-card events-aside-card">
 			<h2>{t('home.lodgeEventsTitle')}</h2>
 			<p class="aside-sub">{t('home.lodgeEventsSub')}</p>
 
@@ -272,26 +268,6 @@
 		flex: 1 1 15rem;
 	}
 
-	.lookahead-label {
-		font-size: 0.8125rem;
-		color: var(--text2);
-		margin-bottom: 0.375rem;
-	}
-
-	.lookahead-static {
-		min-height: 2.875rem;
-		padding: 0 1rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
-		color: var(--text);
-		font-size: 0.9375rem;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-variant-numeric: tabular-nums;
-	}
-
 	.groups-wrap {
 		margin-top: 2.25rem;
 		container-type: inline-size;
@@ -341,6 +317,24 @@
 			grid-template-areas: 'when who details';
 			column-gap: 1.75rem;
 		}
+	}
+
+	/* Today leads: a tinted block with the largest date on the page. */
+	.bday-row.today {
+		/* Bleeds outward so its columns stay aligned with the rows below. */
+		margin: 0.75rem -0.75rem 0;
+		padding: 1.5rem calc(0.75rem - 1px);
+		background: var(--goldtint);
+		border: 1px solid var(--accent);
+		border-radius: var(--radius-lg);
+	}
+
+	.bday-row.today .bday-date {
+		font-size: 1.75rem;
+	}
+
+	.bday-row.today .bday-name {
+		font-size: 1.25rem;
 	}
 
 	.bday-when {
@@ -428,12 +422,6 @@
 		white-space: nowrap;
 	}
 
-	.no-trivia {
-		font-size: 0.875rem;
-		font-style: italic;
-		color: var(--text2);
-	}
-
 	.contact-line {
 		display: flex;
 		flex-wrap: wrap;
@@ -446,17 +434,16 @@
 		overflow-wrap: anywhere;
 	}
 
-	.notes-action {
-		font-size: 0.875rem;
-	}
-
-	.notes-action :global(.notes-link) {
+	.notes-link {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
+		min-height: 2.75rem;
+		margin: -0.625rem 0;
+		font-size: 0.875rem;
 	}
 
-	.notes-action :global(.notes-link svg.icon) {
+	.notes-link :global(svg.icon) {
 		width: 0.875rem;
 		height: 0.875rem;
 	}
@@ -464,16 +451,17 @@
 	.privacy-notice {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.625rem;
+		gap: 0.5rem;
+		margin: 0.5rem 0 0;
 		font-size: 0.875rem;
 		color: var(--text2);
-		line-height: 1.5;
 	}
 
 	.privacy-notice :global(svg.icon) {
+		flex: none;
 		width: 1rem;
 		height: 1rem;
-		margin-top: 0.2rem;
+		margin-top: 0.15rem;
 	}
 
 	.empty-upcoming {
@@ -513,7 +501,6 @@
 	/* Right Aside */
 	.events-aside-card {
 		padding: 1.5rem;
-		border-radius: 12px;
 	}
 
 	.events-aside-card h2 {
@@ -576,7 +563,6 @@
 	}
 
 	.aside-callout {
-		border-radius: 12px;
 		padding: 1.25rem 1.5rem;
 		font-size: 0.875rem;
 	}

@@ -45,9 +45,6 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await expect(page.locator('h1')).toHaveText(/Upcoming birthdays/);
 	await expect(page.getByRole('heading', { name: 'Lodge events' })).toBeVisible();
 
-	// Look-ahead static display on dashboard
-	await expect(page.locator('.lookahead-static')).toContainText(/weeks?, until /);
-
 	// Navigate to Admin and create a test brother + check Lodge events category order
 	await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Admin' }).click();
 	await expect(page.locator('h1')).toHaveText('Lodge administration');
@@ -75,46 +72,39 @@ test('first-run setup, login, upcoming birthdays, family, brothers actions, and 
 	await page.getByRole('button', { name: 'Create brother' }).click();
 	await expect(page.locator('.generated-password')).toContainText(email);
 
-	// Navigate to Brothers directory and test Sortable Table, Edit slide-in pane, Sleep toggle, View, and Purge Delete modal
-	await page
-		.getByRole('navigation', { name: 'Main' })
-		.getByRole('link', { name: 'Brothers' })
-		.click();
+	// The Brothers directory is read-only
+	const nav = page.getByRole('navigation', { name: 'Main' });
+	await nav.getByRole('link', { name: 'Brothers' }).click();
 	await expect(page.locator('h1')).toHaveText('Brothers');
 	await expect(page.getByRole('button', { name: 'Sort by Name' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Sort by Birthday' })).toBeVisible();
+	await expect(page.locator('tbody tr').filter({ hasText: email })).toBeVisible();
+	await expect(page.locator('tbody button')).toHaveCount(0);
 
+	// Management lives in Administration
+	await page.getByRole('link', { name: 'Manage brothers in Administration' }).click();
 	let row = page.locator('tbody tr').filter({ hasText: email });
-	await expect(row).toBeVisible();
-
-	// Open slide-in Edit pane
 	await row.getByRole('button', { name: /Edit / }).click();
 	const pane = page.locator('aside.slide-pane');
-	await expect(pane).toBeVisible();
 	await pane.getByLabel('Full name').fill(updatedName);
-	await pane.getByRole('button', { name: 'Save changes' }).click();
+	await pane.getByRole('button', { name: 'Save brother' }).click();
 	await expect(pane).toHaveCount(0);
-
 	row = page.locator('tbody tr').filter({ hasText: email });
 	await expect(row).toContainText(updatedName);
 
-	// Toggle Sleep on and off
-	await row.getByRole('button', { name: /Mark .* as sleeping/ }).click();
-	await expect(row).toContainText('Sleeping');
-	await row.getByRole('button', { name: /wake from sleep/ }).click();
+	// Sleep asks for confirmation; waking does not
+	await row.getByRole('button', { name: /Mark .* sleeping/ }).click();
+	await page.getByRole('button', { name: 'Mark sleeping', exact: true }).click();
+	await row.getByRole('button', { name: /Wake / }).click();
+	await expect(row.getByRole('button', { name: /Mark .* sleeping/ })).toBeVisible();
 
-	// Purge Delete modal requiring exact name match
+	// Delete requires the exact name
 	await row.getByRole('button', { name: /Delete / }).click();
 	const dialog = page.locator('dialog.purge-modal');
-	await expect(dialog).toBeVisible();
 	const deleteBtn = dialog.getByRole('button', { name: 'Delete permanently' });
 	await expect(deleteBtn).toBeDisabled();
-
-	await dialog.locator('#confirm-brother-name').fill('Wrong Name');
+	await dialog.locator('#confirm-name').fill('Wrong Name');
 	await expect(deleteBtn).toBeDisabled();
-
-	await dialog.locator('#confirm-brother-name').fill(updatedName);
-	await expect(deleteBtn).toBeEnabled();
+	await dialog.locator('#confirm-name').fill(updatedName);
 	await deleteBtn.click();
 	await expect(row).toHaveCount(0);
 });

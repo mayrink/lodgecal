@@ -357,6 +357,15 @@ export const actions = {
 				error: t(locals.locale, 'admin.errors.cannotDeleteSelf')
 			});
 		}
+		// Deleting a Brother erases the household too, so require the typed name.
+		const typedName = asString(form.get('confirmName'));
+		const expectedDisplay = honorificName(user, locals.lodge?.terminology ?? {});
+		if (typedName !== expectedDisplay && typedName !== user.full_name) {
+			return fail(400, {
+				errorKey: 'brothers.nameMismatch',
+				error: t(locals.locale, 'brothers.nameMismatch')
+			});
+		}
 		const purged = purgeBrotherAndFamily(locals.db, userId);
 		recordAudit(locals.db, {
 			actorUserId: admin.id,

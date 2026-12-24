@@ -18,7 +18,10 @@
 	let openNotePersonId = $state(null);
 	let editTarget = $state(null);
 	let deleteTarget = $state(null);
+	let deleteTypedName = $state('');
 	let deleteDialog;
+	let sleepTarget = $state(null);
+	let sleepDialog;
 	let showAddFamilyMemberInPanel = $state(false);
 	let memberQuery = $state('');
 
@@ -84,12 +87,23 @@
 
 	function openDeleteModal(person) {
 		deleteTarget = person;
+		deleteTypedName = '';
 		deleteDialog?.showModal();
 	}
 
 	function closeDeleteModal() {
 		deleteDialog?.close();
 		deleteTarget = null;
+	}
+
+	function openSleepModal(person) {
+		sleepTarget = person;
+		sleepDialog?.showModal();
+	}
+
+	function closeSleepModal() {
+		sleepDialog?.close();
+		sleepTarget = null;
 	}
 
 	function toggleNoteDrawer(personId) {
@@ -422,7 +436,8 @@
 												<input type="hidden" name="csrf" value={data.csrf} />
 												<input type="hidden" name="userId" value={person.userId} />
 												<button
-													type="submit"
+													type={person.sleeping ? 'submit' : 'button'}
+													onclick={person.sleeping ? undefined : () => openSleepModal(person)}
 													class="icon-button sleep-btn"
 													class:is-sleeping={person.sleeping}
 													aria-pressed={person.sleeping}
@@ -1252,15 +1267,22 @@
 		{#if deleteTarget.category === 'BROTHER'}
 			<div class="purge-warning-box">
 				<p style="margin:0 0 0.75rem">
-					{t('admin.deleteBrotherWarningAbout')} <strong>{deleteTarget.displayName}</strong>.
-				</p>
-				<p style="margin:0">
-					{t('admin.deleteBrotherLoginRemoved')}
 					{#if deleteTarget.family?.length}
-						{deleteTarget.family.length === 1
-							? t('admin.deleteBrotherFamilyRemainOne')
-							: t('admin.deleteBrotherFamilyRemainMany', { count: deleteTarget.family.length })}
+						{t('brothers.purgeWarning1', {
+							name: deleteTarget.displayName,
+							count: deleteTarget.family.length,
+							familyWord:
+								deleteTarget.family.length === 1
+									? t('brothers.familyWordOne')
+									: t('brothers.familyWordMany')
+						})}
+					{:else}
+						{t('admin.deleteBrotherWarningAbout')}
+						<strong>{deleteTarget.displayName}</strong>.
 					{/if}
+				</p>
+				<p style="margin:0 0 0.75rem">{t('brothers.purgeWarning2')}</p>
+				<p style="margin:0">
 					{t('admin.deleteBrotherSleepingAlternativePart1')}
 					<strong>{t('brothers.sleeping').toLowerCase()}</strong>
 					{t('admin.deleteBrotherSleepingAlternativePart2')}
@@ -1285,11 +1307,29 @@
 				<input type="hidden" name="csrf" value={data.csrf} />
 				<input type="hidden" name="userId" value={deleteTarget.userId} />
 
+				<div>
+					<label for="confirm-name">
+						{t('brothers.typeToConfirm', { name: deleteTarget.fullName })}
+					</label>
+					<input
+						id="confirm-name"
+						name="confirmName"
+						bind:value={deleteTypedName}
+						autocomplete="off"
+						required
+					/>
+				</div>
+
 				<div class="modal-actions">
 					<button type="button" class="secondary" onclick={closeDeleteModal}
 						>{t('admin.cancel')}</button
 					>
-					<button type="submit" class="danger">{t('admin.deleteBrother')}</button>
+					<button
+						type="submit"
+						class="danger"
+						disabled={deleteTypedName.trim() !== deleteTarget.fullName}
+						>{t('brothers.deletePermanently')}</button
+					>
 				</div>
 			</form>
 		{:else}
@@ -1327,6 +1367,45 @@
 				</div>
 			</form>
 		{/if}
+	{/if}
+</dialog>
+
+<dialog bind:this={sleepDialog} class="modal-dialog" onclose={() => (sleepTarget = null)}>
+	{#if sleepTarget}
+		<div class="modal-heading">
+			<h2>{t('admin.sleepConfirmTitle', { name: sleepTarget.displayName })}</h2>
+			<button
+				type="button"
+				class="icon-button"
+				onclick={closeSleepModal}
+				aria-label={t('admin.cancelAndClose')}
+			>
+				<Icon name="close" />
+			</button>
+		</div>
+		<p>{t('admin.sleepConfirmBody')}</p>
+		<form
+			method="POST"
+			action="?/toggleSleep"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					await update();
+					closeSleepModal();
+					if (result.type === 'success') {
+						toastKey = Temporal.Now.instant().epochMilliseconds;
+					}
+				};
+			}}
+		>
+			<input type="hidden" name="csrf" value={data.csrf} />
+			<input type="hidden" name="userId" value={sleepTarget.userId} />
+			<div class="modal-actions">
+				<button type="button" class="secondary" onclick={closeSleepModal}
+					>{t('admin.cancel')}</button
+				>
+				<button type="submit">{t('admin.sleepConfirmButton')}</button>
+			</div>
+		</form>
 	{/if}
 </dialog>
 

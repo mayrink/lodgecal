@@ -39,7 +39,7 @@ export function nowEpochMs() {
 export function nowPlainDateTime(timeZone) {
 	const tz =
 		timeZone ||
-		process.env.TZ ||
+		globalThis.process?.env?.TZ ||
 		Intl.DateTimeFormat().resolvedOptions().timeZone ||
 		'America/Sao_Paulo';
 	return Temporal.Now.plainDateTimeISO(tz);
@@ -65,7 +65,7 @@ export function plainDate(iso) {
 export function today(timeZone) {
 	const tz =
 		timeZone ||
-		process.env.TZ ||
+		globalThis.process?.env?.TZ ||
 		Intl.DateTimeFormat().resolvedOptions().timeZone ||
 		'America/Sao_Paulo';
 	return Temporal.Now.plainDateISO(tz);
