@@ -1,32 +1,34 @@
 ---
 name: LodgeCal
-description: A dignified Masonic Lodge birthday, household, and milestone register with Deep Indigo and Warm Gold accents
+description: A plain, dignified register of a Masonic Lodge's Brothers, families and dates
 colors:
-  primary-indigo: "#2E3A8C"
-  primary-indigo-hover: "#232D70"
-  primary-indigo-dark: "#6A78D9"
-  header-indigo-dark: "#1F2658"
-  on-primary: "#FFFFFF"
-  accent-gold: "#C1912E"
-  accent-gold-hover: "#A87C24"
-  accent-gold-dark: "#E8C86A"
-  on-accent: "#1A1B1E"
-  bg-light: "#F9FAFC"
-  bg-dark: "#1A1B1E"
-  surface-light: "#FFFFFF"
-  surface-dark: "#25272B"
-  text-primary-light: "#212529"
-  text-primary-dark: "#E1E3E8"
-  text-secondary-light: "#495057"
-  text-secondary-dark: "#A1A3A8"
-  border-light: "#E2E5E9"
-  border-dark: "#3A3C42"
-  tint-indigo-light: "#EEF0FA"
-  tint-indigo-dark: "#2D3050"
-  tint-gold-light: "#FBF3E0"
-  tint-gold-dark: "#3A3322"
-  success: "#28A745"
-  danger: "#D9534F"
+  blue-lodge-indigo: "#2e3a8c"
+  blue-lodge-indigo-hover: "#232d70"
+  blue-lodge-indigo-dark: "#6a78d9"
+  header-indigo-dark: "#1f2658"
+  working-tool-gold: "#c1912e"
+  working-tool-gold-hover: "#a87c24"
+  working-tool-gold-dark: "#e8c86a"
+  on-primary: "#ffffff"
+  on-accent: "#1a1b1e"
+  page: "#f9fafc"
+  page-dark: "#1a1b1e"
+  surface: "#ffffff"
+  surface-dark: "#25272b"
+  ink: "#212529"
+  ink-dark: "#e1e3e8"
+  ink-secondary: "#495057"
+  ink-secondary-dark: "#a1a3a8"
+  rule: "#e2e5e9"
+  rule-dark: "#3a3c42"
+  indigo-tint: "#eef0fa"
+  indigo-tint-dark: "#2d3050"
+  gold-tint: "#fbf3e0"
+  gold-tint-dark: "#3a3322"
+  success: "#28a745"
+  success-dark: "#5fc27e"
+  danger: "#d9534f"
+  danger-dark: "#e57373"
 typography:
   hero:
     fontFamily: "Source Serif 4, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
@@ -38,30 +40,19 @@ typography:
     fontSize: "2.375rem"
     fontWeight: 600
     lineHeight: 1.15
-  title-lg:
-    fontFamily: "Source Serif 4, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "1.75rem"
-    fontWeight: 600
-  title-md:
-    fontFamily: "Source Serif 4, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "1.5rem"
-    fontWeight: 600
   headline:
     fontFamily: "Source Serif 4, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
     fontSize: "1.375rem"
     fontWeight: 600
     lineHeight: 1.2
-  brand:
+  date:
     fontFamily: "Source Serif 4, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
     fontSize: "1.3125rem"
     fontWeight: 600
-  subhead:
-    fontFamily: "Source Serif 4, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-  lead:
+    lineHeight: 1.2
+  title:
     fontFamily: "Source Sans 3, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.0625rem"
+    fontSize: "1rem"
     fontWeight: 600
   body:
     fontFamily: "Source Sans 3, system-ui, -apple-system, Segoe UI, sans-serif"
@@ -71,7 +62,7 @@ typography:
   ui:
     fontFamily: "Source Sans 3, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.9375rem"
-    fontWeight: 500
+    fontWeight: 600
   meta:
     fontFamily: "Source Sans 3, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.875rem"
@@ -80,56 +71,202 @@ typography:
     fontFamily: "Source Sans 3, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 600
-  caption:
-    fontFamily: "Source Sans 3, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 400
+    letterSpacing: "0.04em"
   mono:
     fontFamily: "IBM Plex Mono, ui-monospace, monospace"
-    fontSize: "0.85em"
 rounded:
   xs: "4px"
   sm: "6px"
   md: "8px"
-  inner: "10px"
-  card: "12px"
   lg: "14px"
   pill: "999px"
-  full: "50%"
+spacing:
+  xs: "0.5rem"
+  sm: "0.75rem"
+  md: "1rem"
+  lg: "1.75rem"
+  xl: "2rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.blue-lodge-indigo}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.ui}"
+    rounded: "{rounded.md}"
+    padding: "0 1.375rem"
+    height: "2.875rem"
+  button-primary-hover:
+    backgroundColor: "{colors.blue-lodge-indigo-hover}"
+  button-accent:
+    backgroundColor: "{colors.working-tool-gold}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.md}"
+    height: "2.875rem"
+  button-accent-hover:
+    backgroundColor: "{colors.working-tool-gold-hover}"
+  button-secondary:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    height: "2.875rem"
+  button-secondary-hover:
+    backgroundColor: "{colors.indigo-tint}"
+  input:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0 0.875rem"
+    height: "2.875rem"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.lg}"
+    padding: "1.75rem 2rem"
+  pill:
+    textColor: "{colors.ink-secondary}"
+    typography: "{typography.meta}"
+    rounded: "{rounded.pill}"
+    padding: "0.2rem 0.65rem"
+  table-header:
+    backgroundColor: "{colors.indigo-tint}"
+    textColor: "{colors.ink-secondary}"
+    typography: "{typography.label}"
+    padding: "0.875rem 1.5rem"
 ---
 
-# Design System: LodgeCal ("Masonic Lecture Palette")
+# Design System: LodgeCal
 
 ## Overview
 
-LodgeCal is a private, self-hosted register for a Masonic Lodge's Brothers, their families, birthdays, personal notes, and Lodge milestones. Its visual language blends classic Masonic colours—**Deep Indigo** (`#2E3A8C`) and **Warm Gold** (`#C1912E`)—with a clean, high-contrast, modern editorial layout on an airy `#F9FAFC` background (and `#1A1B1E` / `#25272B` in dark mode).
+**Creative North Star: "The Secretary's Desk"**
+
+LodgeCal is the working desk of a Lodge Secretary: the book is open, the names are legible, and everything needed for the next greeting or the next meeting is within reach. It is a tool first. Ceremony shows only in the two Lodge colours and in serif names and dates.
+
+The mood is dignified and plain: calm, formal and readable. No Masonic ornament, textures or decorative effects. Density is moderate, with enough room to read on a phone and enough on one screen to scan a month. Light and dark themes carry the same hierarchy.
 
 **Key Characteristics:**
-- **Top Indigo Header Bar** with a Warm Gold active tab underline (`3px solid #E8C86A`) and a persistent Light/Dark mode toggle
-- **Split Two-Column Auth Shell** pairing an Indigo mission panel with a crisp Sign-in / Setup card
-- **Serif Headings (`Source Serif 4`) + Clean Sans Body (`Source Sans 3`)**
-- **Zero-Modal Inline Workflows:** Household cards, dated birthday notes, and administration panels expand inline rather than interrupting with stacked modal dialogs
-- **Gold Top-Border Accents (`border-top: 3px solid var(--accent)`)** on primary feature cards (Lodge events sidebar, Family member cards, inline Admin creation panels)
+- Indigo header bar with a gold underline on the current page
+- Serif headings and dates, sans-serif for everything you operate
+- Flat white surfaces separated by hairline rules and pale tints
+- Editing happens in place or in a side pane
+- Controls at least 2.75rem tall, for touch and for older eyes
 
 ## Colors
 
-| Role | Light Mode | Dark Mode | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Primary (Brand)** | `#2E3A8C` | `#6A78D9` (`#1F2658` header) | Top navigation bar, auth hero panel, primary buttons, active look-ahead selector |
-| **Accent / Highlight** | `#C1912E` | `#E8C86A` | Active nav underline, card top borders, week dividers, link underlines, secondary CTAs |
-| **Background** | `#F9FAFC` | `#1A1B1E` | Page canvas |
-| **Surface / Card** | `#FFFFFF` | `#25272B` | Cards, panels, tables, and form surfaces |
-| **Text – Primary** | `#212529` | `#E1E3E8` | Headings, names, primary copy |
-| **Text – Secondary** | `#495057` | `#A1A3A8` | Subtitles, relationship labels, dates, helper copy |
-| **Indigo Tint** | `#EEF0FA` | `#2D3050` | Birthday note pills, directory header row, hover fills |
-| **Gold Tint** | `#FBF3E0` | `#3A3322` | Soon-countdown pills (`<= 7 days`), "You" badge, helpful callout boxes |
-| **Success** | `#28A745` | `#5FC27E` | Confirmations and temporary password banners |
-| **Danger / Warning** | `#D9534F` | `#E57373` | Destructive confirmations and validation alerts |
-| **Border** | `#E2E5E9` | `#3A3C42` | Hairline card and row dividers |
+Blue Lodge and brass: one deep indigo for action, one gold for marking the place, on near-white paper.
 
-## Information Architecture
+### Primary
+- **Blue Lodge Indigo** (`blue-lodge-indigo`): header bar, sign-in panel, primary buttons, checked controls, sorted-column arrows. In dark mode buttons use the lighter indigo and the header the deeper one.
 
-1. **Birthdays (`/`)**: Two-column layout with **Upcoming birthdays** on the left (searchable, switchable `4–8` weeks look-ahead, grouped by week with gold section rules, showing dated birthday notes and contact info to the Admin and the Brother's own household) and **Lodge events** on the right.
-2. **My family (`/family`)**: Stacked gold-top cards for the logged-in Brother, his Spouse, and his Children, with inline detail editing, inline **Add family member**, and dated **Notes for the birthday card**.
-3. **Brothers (`/brothers`)**: Directory of Lodge Brothers with name search (`Include sleeping brothers` toggle restricted strictly to Admins).
-4. **Admin (`/admin`)**: Tabbed administration view (*Brothers and families*, *Lodge events*, *Settings*) with inline expandable drawers.
+### Secondary
+- **Working-Tool Gold** (`working-tool-gold`): card top borders, week rules, link underlines, focus outlines, and the "add" button. On the indigo header it is always the pale gold (`working-tool-gold-dark`), in both themes.
+
+### Neutral
+- **Page** and **Surface**: near-white canvas under white cards.
+- **Ink** and **Secondary Ink**: names and copy; then dates, relationships and helper text.
+- **Rule**: hairline borders and row dividers.
+- **Indigo Tint**: table header rows and hover fills.
+- **Gold Tint**: the "You" pill and callout boxes.
+
+### Semantic
+- **Success** and **Danger**: confirmations, errors, destructive actions, failed sign-ins.
+
+### Named Rules
+**The Bookmark Rule.** Gold marks a place or an edge. It is never body text and never a large background.
+
+## Typography
+
+**Display Font:** Source Serif 4 (with Iowan Old Style, Palatino, Georgia)
+**Body Font:** Source Sans 3 (with system-ui)
+**Mono Font:** IBM Plex Mono (with ui-monospace), for temporary passwords only
+
+**Character:** A bookish serif for what the Lodge records, a quiet sans for what you do with it. Both web fonts load from Google Fonts.
+
+### Hierarchy
+- **Hero** (500, 2.75rem): the sign-in panel headline only.
+- **Display** (600, 2.375rem; 1.875rem at 768px and below): page titles.
+- **Headline** (600, 1.375rem): section and week headings, card names.
+- **Date** (600, 1.3125rem, serif): the birthday date in each row, and the Lodge name in the header.
+- **Title** (600, 1rem, sans): third-level headings.
+- **Body** (400, 1rem, 1.5): copy. Page introductions stop at 50.5rem wide.
+- **UI** (600, 0.9375rem): buttons; inputs and navigation use the same size.
+- **Meta** (400, 0.875rem): secondary lines, labels, pills.
+- **Label** (600, 0.8125rem, uppercase, 0.04em): table column headers.
+
+### Named Rules
+**The Two Voices Rule.** Serif for names, dates and headings; sans for controls, tables and labels. Numbers that line up use tabular figures.
+
+Use `--font-ui` for interface text. Despite its name, `--font-sans` currently holds the serif stack.
+
+## Layout
+
+One centred column, 1200px at most, with 2rem side padding (1rem at 768px and below). A single-row header sits above; a ruled footer below.
+
+- **Birthdays:** main list beside a narrow events column (3rem gap), wrapping to one column when space runs out. Rows are grouped by week under a gold rule. A row stacks date and person, and goes to three columns once its container reaches 46rem.
+- **Family and person pages:** a vertical stack of cards, one per person.
+- **Administration:** a tab row (members, events, settings, access log), then a list or table.
+- **Sign-in and setup:** two equal panels that wrap on narrow screens.
+
+At 768px and below the navigation becomes a hamburger menu, forms go to one column, and the member lists become stacked cards. Other tables, such as the access log, scroll sideways inside their frame.
+
+## Elevation & Depth
+
+Flat. Depth comes from hairline borders and tints. A soft shadow is reserved for what floats above the page or stands alone: the sign-in card, dialogs, the side pane and toasts.
+
+### Shadow Vocabulary
+- **Floating** (`box-shadow: 0 1px 3px rgba(33, 37, 41, 0.06), 0 8px 24px rgba(33, 37, 41, 0.05)`): the `--shadow` variable; darker in dark mode.
+
+### Named Rules
+**The Flat Desk Rule.** A card resting on the page has a border and no shadow.
+
+## Shapes
+
+Modest corners. Controls are gently rounded (8px), cards and table frames more so (14px), pills are fully round. The one signature edge is a 3px gold line along the top of a card. Current navigation is marked with a 3px bar: below the link on desktop, to its left in the mobile menu.
+
+## Components
+
+Plain and practical: clear labels, modest corners, no flourishes.
+
+### Buttons
+- **Shape:** 8px corners, 2.875rem tall.
+- **Primary:** indigo fill, white text.
+- **Accent:** gold fill, dark text; used for adding things.
+- **Secondary:** transparent with a rule border; hover adds indigo tint and an indigo border.
+- **Danger:** solid red to confirm a deletion; outlined to start one.
+- **States:** hover darkens, press moves down 1px, disabled is 45% opacity. Transitions are 140ms.
+
+### Inputs / Fields
+- **Style:** surface fill, rule border, 8px corners, 2.875rem tall, label above.
+- **Focus:** 2px gold outline.
+- **Error:** a red-bordered message box on a pale red fill.
+
+### Cards / Containers
+- **Style:** surface fill, rule border, 14px corners, 1.75rem by 2rem padding.
+- **Gold top:** for a person's card, inline creation forms and the events sidebar.
+- **Callout:** gold tint, no border, for an aside.
+
+### Pills
+- Small, fully round, outlined. The "You" pill takes a gold tint and border. Countdowns are plain text, bold when the birthday is near.
+
+### Tables
+- Framed with a 14px radius, indigo-tint header in uppercase labels, hairline row dividers.
+
+### Navigation
+- Indigo bar, 0.9375rem links. Hover adds a 14% white wash; the current page gets a pale gold bar and bold text.
+
+### Overlays
+- A side pane for viewing and editing without losing the list; a dialog to confirm something destructive; a toast, bottom right, to confirm a save.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use the CSS variables, so both themes follow.
+- **Do** keep controls at least 2.75rem tall on touch screens.
+- **Do** show a visible focus outline on every control.
+- **Do** write every new label in Portuguese, English and Spanish, and allow for the longest.
+- **Do** honour reduced-motion settings.
+
+### Don't:
+- **Don't** add Masonic symbols as decoration, background textures or decorative effects.
+- **Don't** use gold as text on light surfaces.
+- **Don't** shadow a card that sits on the page.
+- **Don't** open a dialog for routine editing that can happen in place.
+- **Don't** rely on colour alone to say something failed or is inactive.
